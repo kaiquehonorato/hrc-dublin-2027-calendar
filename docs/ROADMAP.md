@@ -1,0 +1,106 @@
+# Roadmap & Status
+
+## Status
+- [x] Phase 0: Foundation docs (Opus)
+- [ ] Phase 1: Scaffold + safety net (Haiku/high)
+- [ ] R1: Review Phase 1 + write phase-2 handoff (Opus/xhigh)
+- [ ] Phase 2: Design system + static year poster (Haiku/high + frontend-design)
+- [ ] R2: Design & code review (Opus/xhigh)
+- [ ] Phase 3: Event research → data/events-2027.json (Sonnet recommended)
+- [ ] Phase 4: Month / Week / Dashboard views, gap finder, filters (Haiku/high)
+- [ ] Phase 5: Drag & drop, edit drawer, placeholders, undo (Haiku/high)
+- [ ] Phase 5T: Training module: Training view, planner, clash warnings (Haiku/high)
+- [ ] R5: Review (Opus/xhigh)
+- [ ] Phase 6: Supabase, shared password, "Who's here?", audit log (Sonnet recommended)
+- [ ] R6: Code + security review (Opus/xhigh)
+- [ ] Phase 7: A1 print / PDF poster, legend, QR (Haiku/high)
+- [ ] Phase 8: Final hardening (Opus/xhigh)
+- [ ] Phase 9: Netlify publish (ONLY when user says "publish")
+
+---
+
+## Decisions already made (with the user)
+| Topic | Decision |
+|---|---|
+| Editing | Team, shared → **Supabase** (Postgres + realtime) |
+| Access | **One shared password**, then a "Who's here?" name picker. Every edit is stamped with that name in an audit log. (Names are self-reported, so this is an honesty log, not security.) |
+| Main view | **Year poster**. Switch to Month, Week and Dashboard from a top bar. |
+| Event data | Research **anything that affects HRC or Temple Bar sales**. Confirmed events need a source URL; unconfirmed ones are marked TBC. |
+| Impact | 4-level scale: Low / Medium / High / Peak. Gold intensity shows the level on the poster. |
+| Brand | The user supplies the logo (white HRC roundel with gold "DUBLIN" on black, already shared in chat). It must be committed to `public/brand/` as SVG or PNG. |
+| **Training** | **A core feature with its own module**: a dedicated `trainings` table, a Training view/planner, a training band on the poster, and warnings when training clashes with High/Peak days. |
+| Accounts | Supabase and Netlify are hooked up later. Everything is built and tested locally first. |
+
+## Stack (chosen so Haiku can execute it reliably)
+Vite + React 18 + TypeScript (strict), plus:
+- Tailwind CSS with design tokens in `src/theme/tokens.css`
+- `@dnd-kit` for drag and drop
+- `date-fns` for dates
+- `zod` to validate all event data
+- `@supabase/supabase-js`
+- Tests: Vitest + Testing Library (unit) and Playwright (e2e plus visual snapshots)
+- Netlify static hosting; no Netlify builds (see Deploy).
+
+## Data model (`src/domain/types.ts` + Supabase `events` table)
+`id, title, start_date, end_date, category, venue, impact(low|medium|high|peak), status(confirmed|tbc|placeholder), expected_attendance?, source_url?, notes?, created_by, updated_by, updated_at, deleted_at`
+
+Categories: Concert, Sport, Festival, Bank/School Holiday, Conference, Cruise Call, Tourism Peak, HRC Promo, Private Event. (Training lives in its own `trainings` table.)
+
+Other tables:
+- `trainings(id, title, department FOH|BOH|Bar|Rock Shop|Management|All, trainer, date, start_time, end_time, location, capacity, attendees[], mandatory, status planned|confirmed|done|cancelled, notes, created_by, updated_by, deleted_at)` — **training is its own entity, not just an event category**
+- `audit_log(who, action, before, after, at)`
+- `staff_names(name)` for the picker
+
+Deleting an event is a soft delete, so an Undo / restore is always possible.
+
+## Safety net
+1. **`npm run check`** runs typecheck + lint + unit tests + build. It must pass before every commit (rule in CLAUDE.md).
+2. **GitHub Actions CI** runs `check` and the Playwright e2e tests on every push and PR.
+3. **Visual snapshot tests** cover the year poster and the A1 print layout, so design regressions fail CI.
+4. **Zod validation** on all data. Bad rows are rejected with a clear message and never crash the UI. An error boundary catches the rest.
+5. **One branch per phase, then a PR.** Opus reviews with `/code-review` (and `/security-review` for the Supabase phase) before merge. `main` is protected.
+6. **Data safety**: Supabase RLS (nothing readable without the shared login), soft deletes, the audit log, and a one-click **Export JSON backup** button.
+7. **Small phases.** Each executor chat gets a handoff file with exact scope, files and "done when" checks, so Haiku never improvises architecture.
+
+## Model workflow
+- **Opus 5.5, effort xhigh** (master): this chat, plus one review chat after each build phase. It runs `/code-review`, writes the fix list and writes the next handoff.
+- **Haiku 5.5, effort high** (executor): one new chat per build phase. Opening message: "Read `docs/handoffs/phase-N.md` and execute it."
+- **Exceptions**:
+  - Phase 3 (event research): Haiku tends to invent dates, so I recommend **Sonnet** for it.
+  - Phase 6 (Supabase auth/RLS): security-sensitive, so I recommend Sonnet. The user can still pick Haiku; the Opus review then catches the issues.
+- I tell the user at the end of every chat: which model and effort to switch to (`/model`), and which handoff file to paste.
+
+## Previews without spending Netlify credits
+- The executor sends **screenshots and the rendered page via the file viewer** in chat. You can look and comment without a deploy.
+- Local `npm run dev` / `npm run preview` with Playwright screenshots, sent to you after each UI phase.
+
+## Phases
+| # | Chat / model | Deliverable |
+|---|---|---|
+| 0 | **This chat (Opus)** | `CLAUDE.md`, `docs/ROADMAP.md`, `docs/handoffs/_TEMPLATE.md`, `docs/handoffs/phase-1.md`. Commit and push to `claude/happy-hypatia-5o18n6`. |
+| 1 | Haiku | Scaffold + full safety net (tooling, CI, `npm run check`, sample test), brand tokens, logo in `public/brand/` |
+| 2 | Haiku (+ frontend-design skill) | Design system + **static year poster** with sample data. Screenshots go to the user for approval. |
+| R2 | Opus | Design and code review; handoff for phase 3 |
+| 3 | Sonnet (recommended) | Event research → `data/events-2027.json`. Every row has a source URL or is marked TBC. Covers: 3Arena, Aviva, Croke Park, Bord Gáis, Olympia, Vicar St, Marlay Park, Malahide; Six Nations; GAA finals; St Patrick's Festival; bank and school holidays; Convention Centre Dublin conferences; Dublin Port cruise calls; Pride; Halloween; Christmas; US college football in Dublin. |
+| 4 | Haiku | Month, week and dashboard views, plus the view switcher, gap finder ("opportunity" slots) and filters |
+| 5 | Haiku | Drag and drop, an add/edit drawer, placeholder "future event" chips and undo — all on local state |
+| 5T | Haiku | **Training module**: a Training view (list + calendar by department), add/edit/duplicate training, drag to reschedule, a training band on the year poster (its own row per month), **clash warnings** when training lands on High/Peak days, a "suggest quiet days" helper, per-department hours totals on the Dashboard, and A4 print of the training schedule |
+| R5 | Opus | Review |
+| 6 | Sonnet (recommended) | Supabase: migrations, RLS, shared-password login, "Who's here?", audit log, realtime, JSON export/import |
+| R6 | Opus | `/code-review` + `/security-review` |
+| 7 | Haiku | **A1 print**: `@page` A1 landscape (841×594 mm) vector PDF via "Print poster", plus `npm run poster` (Playwright PDF). Also a legend and a QR code to the live site. |
+| 8 | Opus | Final hardening: accessibility, performance, e2e pass |
+| 9 | Only when the user says "publish" | Netlify site created; `netlify deploy --prod --dir=dist` with a locally built bundle (no Netlify build minutes); `noindex` headers |
+
+## Ideas for you to accept or reject later
+- An **.ics feed** so the calendar shows up in Google or Outlook.
+- An **A4 weekly print** for the staff room.
+- **Rock Shop merch prompts** on concert days, e.g. "band tee in window".
+- A **staffing hint** per impact level, e.g. Peak = +2 FOH, +1 bar.
+- **Gap finder suggestions**: "Mar 8–14 has no High or Peak event; consider a tribute night."
+- **"Last year" ghost markers**, if you have 2026 sales peaks.
+- **Countdown chips** on the poster for the biggest gigs.
+
+## Verification
+- Phase 0: the files exist, are pushed, and `docs/handoffs/phase-1.md` reads standalone.
+- Every later phase: `npm run check` green, CI green, screenshots sent to the user, and an Opus review before merge.
