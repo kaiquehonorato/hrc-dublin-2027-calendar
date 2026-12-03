@@ -20,12 +20,18 @@ function normaliseText(text: string): string {
   return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 }
 
+/** The query as it is matched: normalised first, then trimmed, so " ^ · " is empty. */
+function searchText(query: string): string {
+  return normaliseText(query).trim()
+}
+
+/** True when any filter narrows the list. A query of only accents ("^", "·") filters nothing, so it doesn't count. */
 export function isFiltering(filters: EventFilters): boolean {
   return (
     filters.categories.length > 0 ||
     filters.impacts.length > 0 ||
     filters.statuses.length > 0 ||
-    filters.query.trim() !== ''
+    searchText(filters.query) !== ''
   )
 }
 
@@ -33,7 +39,7 @@ export function matchesFilters(event: CalendarEvent, filters: EventFilters): boo
   if (filters.categories.length > 0 && !filters.categories.includes(event.category)) return false
   if (filters.impacts.length > 0 && !filters.impacts.includes(event.impact)) return false
   if (filters.statuses.length > 0 && !filters.statuses.includes(event.status)) return false
-  const query = normaliseText(filters.query.trim())
+  const query = searchText(filters.query)
   if (query === '') return true
   return [event.title, event.short_title, event.venue].some(
     (text) => text !== undefined && normaliseText(text).includes(query),

@@ -57,9 +57,10 @@ export function EventBar({ bar }: EventBarProps) {
         <span
           aria-hidden="true"
           title={description}
-          className={`absolute inset-0 flex items-center px-poster-gap italic text-gold-soft ${text} truncate`}
+          className={`absolute inset-0 flex items-center px-poster-gap italic text-gold-soft ${text}`}
         >
-          {label}
+          {/* text-overflow needs a block box, so the ellipsis sits on an inner span. */}
+          <span className="min-w-0 flex-1 truncate">{label}</span>
         </span>
       )}
       {isFirstSegment && <span className="sr-only">{description}</span>}

@@ -78,7 +78,7 @@ describe('MonthView', () => {
 
   it('opens the week of the clicked day', () => {
     const props = renderMonth()
-    fireEvent.click(screen.getByRole('button', { name: 'Open the week of Wednesday 17 March' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open week of Wednesday 17 March' }))
     expect(props.onOpenWeek).toHaveBeenCalledWith('2027-03-17')
   })
 

@@ -25,6 +25,10 @@ interface DashboardProps {
 }
 
 const SECTION_HEADING = 'font-display text-lg uppercase tracking-widest text-gold'
+/*
+ * Every "Open week" button's name starts with its visible text (so voice control
+ * finds it) and says which list it is in (so each name is unique).
+ */
 const OPEN_WEEK_BUTTON =
   'border border-line px-2 py-0.5 text-sm text-bone/80 hover:text-gold focus-visible:outline-2 focus-visible:outline-gold'
 
@@ -99,7 +103,7 @@ export function Dashboard({
               </span>
               <button
                 type="button"
-                aria-label={`Open the week of ${formatDayLong(day.date)}`}
+                aria-label={`Open week of ${formatDayLong(day.date)}`}
                 onClick={() => onOpenWeek(day.date)}
                 className={OPEN_WEEK_BUTTON}
               >
@@ -135,7 +139,7 @@ export function Dashboard({
               )}
               <button
                 type="button"
-                aria-label={`Open the week of ${formatDayLong(gap.start)}`}
+                aria-label={`Open week of the opportunity from ${formatDayLong(gap.start)}`}
                 onClick={() => onOpenWeek(gap.start)}
                 className={OPEN_WEEK_BUTTON}
               >
@@ -156,7 +160,7 @@ export function Dashboard({
                 <span>{`${formatDayShort(friday)} – ${formatDayShort(saturday)}`}</span>
                 <button
                   type="button"
-                  aria-label={`Open the week of ${formatDayLong(friday)}`}
+                  aria-label={`Open week of the quiet weekend from ${formatDayLong(friday)}`}
                   onClick={() => onOpenWeek(friday)}
                   className={OPEN_WEEK_BUTTON}
                 >

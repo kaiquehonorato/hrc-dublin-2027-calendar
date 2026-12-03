@@ -78,6 +78,12 @@ describe('isFiltering', () => {
     expect(isFiltering({ ...NO_FILTERS, query: 'x' })).toBe(true)
     expect(isFiltering({ ...NO_FILTERS, query: '   ' })).toBe(false)
   })
+
+  it('is false for a query of accents only, which matches everything (R4 fix)', () => {
+    const accentsOnly = { ...NO_FILTERS, query: ' ^ · ' }
+    expect(isFiltering(accentsOnly)).toBe(false)
+    expect(filterEvents(events, accentsOnly)).toHaveLength(events.length)
+  })
 })
 
 describe('toggleValue', () => {

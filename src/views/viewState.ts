@@ -68,7 +68,7 @@ function parseGap(raw: string | null): number {
 
 export function parseViewState(search: string): ViewState {
   const params = new URLSearchParams(search)
-  return {
+  const state: ViewState = {
     view: parseView(params.get('view')),
     month: parseMonth(params.get('month')),
     week: parseWeek(params.get('week')),
@@ -80,6 +80,8 @@ export function parseViewState(search: string): ViewState {
     },
     gapMinDays: parseGap(params.get('gap')),
   }
+  // Month and week are always in step. The Week view's week wins; in every other view the month wins.
+  return state.view === 'week' ? changeWeek(state, state.week) : changeMonth(state, state.month)
 }
 
 /** The query string without the leading '?'. Parameters at their default are left out. */
@@ -97,26 +99,45 @@ export function serializeViewState(state: ViewState, isSample: boolean): string 
   return parts.join('&')
 }
 
+/** The month a week belongs to: the month of its Thursday, clamped into 2027. */
+function monthOfWeek(monday: string): number {
+  const thursday = addDaysIso(monday, 3)
+  if (thursday < YEAR_START) return 0
+  if (thursday > YEAR_END) return 11
+  return parseISO(thursday).getMonth()
+}
+
 /**
- * Changes the view and keeps month and week in step: the week view opens on the
- * week of the current month, and the month view opens on the month of the week.
+ * Shows `month` (0-based). The week moves to the week holding the 1st when it
+ * doesn't touch the month, so the Week view follows the Month view.
+ */
+export function changeMonth(state: ViewState, month: number): ViewState {
+  if (weekTouchesMonth(state.week, month)) return { ...state, month }
+  const firstOfMonth = `2027-${String(month + 1).padStart(2, '0')}-01`
+  return { ...state, month, week: mondayOf(firstOfMonth) }
+}
+
+/**
+ * Shows the week holding `iso`. The month stays when the week still touches it
+ * (a week across two months keeps the month you came from); otherwise it
+ * becomes the month of the week's Thursday.
+ */
+export function changeWeek(state: ViewState, iso: string): ViewState {
+  const week = clampWeek(mondayOf(iso))
+  const month = weekTouchesMonth(week, state.month) ? state.month : monthOfWeek(week)
+  return { ...state, week, month }
+}
+
+/**
+ * Changes only the view. Month and week are already in step (changeMonth,
+ * changeWeek and parseViewState keep them so), so every view opens where the
+ * user last was.
  */
 export function switchView(state: ViewState, view: View): ViewState {
-  if (view === 'week') {
-    if (weekTouchesMonth(state.week, state.month)) return { ...state, view }
-    const firstOfMonth = `2027-${String(state.month + 1).padStart(2, '0')}-01`
-    return { ...state, view, week: mondayOf(firstOfMonth) }
-  }
-  if (view === 'month') {
-    // The Thursday of the week decides the month, so a week straddling two months goes with the bigger share.
-    const thursday = addDaysIso(state.week, 3)
-    const month = thursday < YEAR_START ? 0 : thursday > YEAR_END ? 11 : parseISO(thursday).getMonth()
-    return { ...state, view, month }
-  }
   return { ...state, view }
 }
 
 /** Week view on the week holding `iso`. */
 export function openWeek(state: ViewState, iso: string): ViewState {
-  return { ...state, view: 'week', week: clampWeek(mondayOf(iso)) }
+  return { ...changeWeek(state, iso), view: 'week' }
 }

@@ -89,7 +89,7 @@ export function MonthView({ month, events, trainings, gaps, gapMinDays, onMonthC
               <div className="flex items-center justify-between gap-1">
                 <button
                   type="button"
-                  aria-label={`Open the week of ${formatDayLong(iso)}`}
+                  aria-label={`Open week of ${formatDayLong(iso)}`}
                   onClick={() => onOpenWeek(iso)}
                   className="px-1 text-sm tabular-nums text-bone hover:text-gold focus-visible:outline-2 focus-visible:outline-gold"
                 >

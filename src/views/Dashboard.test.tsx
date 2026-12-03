@@ -84,7 +84,24 @@ describe('Dashboard', () => {
   it('opens the week of a gap start', () => {
     const gap: Gap = { start: '2027-03-11', end: '2027-03-13', days: 3, weekends: 1, planned: [] }
     const props = renderDashboard({ gaps: [gap] })
-    fireEvent.click(screen.getByRole('button', { name: 'Open the week of Thursday 11 March' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open week of the opportunity from Thursday 11 March' }))
     expect(props.onOpenWeek).toHaveBeenCalledWith('2027-03-11')
+  })
+
+  it('gives every Open week button a unique name that starts with its visible text (R4 fix)', () => {
+    // The gap and the quiet weekend both start on Friday 1 January.
+    const gap: Gap = { start: '2027-01-01', end: '2027-01-08', days: 8, weekends: 1, planned: [] }
+    renderDashboard({
+      events: [makeEvent({ id: 'a', impact: 'peak', start_date: '2027-01-01', end_date: '2027-01-01' })],
+      gaps: [gap],
+      quietWeekends: ['2027-01-01'],
+    })
+    const names = screen.getAllByRole('button', { name: /^Open week/ }).map((button) => button.getAttribute('aria-label'))
+    expect(names).toEqual([
+      'Open week of Friday 1 January',
+      'Open week of the opportunity from Friday 1 January',
+      'Open week of the quiet weekend from Friday 1 January',
+    ])
+    expect(screen.getAllByText('Open week')).toHaveLength(3)
   })
 })

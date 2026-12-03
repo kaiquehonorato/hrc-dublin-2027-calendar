@@ -5,7 +5,8 @@ import type { CalendarEvent } from './types'
 
 /*
  * The gap finder. An opportunity gap is a run of 2027 days with no High or
- * Peak event, at least `minDays` long. Placeholders never count as demand.
+ * Peak event, at least `minDays` long. Our own entries (promos, private
+ * bookings, placeholders) never count as demand; they are listed as planned.
  * Gaps are always found from ALL events, never from a filtered list.
  */
 
@@ -22,13 +23,18 @@ export interface Gap {
   planned: CalendarEvent[]
 }
 
-export function isBusyDay(events: readonly CalendarEvent[], iso: string): boolean {
-  const impact = dayImpact(events, iso)
-  return impact === 'high' || impact === 'peak'
+/** Our own entries: promos, private bookings and placeholder slots. They are plans, not outside demand. */
+export function isOwnEntry(event: CalendarEvent): boolean {
+  return event.category === 'hrc_promo' || event.category === 'private_event' || event.status === 'placeholder'
 }
 
-function isOwnEntry(event: CalendarEvent): boolean {
-  return event.category === 'hrc_promo' || event.category === 'private_event' || event.status === 'placeholder'
+/** True when an outside event at High or Peak covers the day. Our own entries never make a day busy. */
+export function isBusyDay(events: readonly CalendarEvent[], iso: string): boolean {
+  const impact = dayImpact(
+    events.filter((event) => !isOwnEntry(event)),
+    iso,
+  )
+  return impact === 'high' || impact === 'peak'
 }
 
 /** Our own entries that touch the range, in date order. */

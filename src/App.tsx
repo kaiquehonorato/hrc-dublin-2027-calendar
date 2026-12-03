@@ -10,6 +10,8 @@ import { MonthView } from './views/MonthView'
 import { WeekView } from './views/WeekView'
 import { YearPoster } from './views/YearPoster'
 import {
+  changeMonth,
+  changeWeek,
   openWeek,
   parseViewState,
   serializeViewState,
@@ -23,10 +25,12 @@ function App() {
   const data = useMemo(() => loadData(dataSourceFromSearch(window.location.search)), [])
   const [state, setState] = useState<ViewState>(() => parseViewState(window.location.search))
 
-  // The URL holds the screen, so a reload or a shared link opens the same view. replaceState keeps typing out of the history.
+  // The URL holds the screen, so a reload or a shared link opens the same view. replaceState keeps typing out of the
+  // history. The hash is kept for links that use one.
   useEffect(() => {
     const search = serializeViewState(state, data.isSample)
-    window.history.replaceState(null, '', window.location.pathname + (search ? `?${search}` : ''))
+    const { pathname, hash } = window.location
+    window.history.replaceState(null, '', pathname + (search ? `?${search}` : '') + hash)
   }, [state, data.isSample])
 
   const shown = useMemo(() => filterEvents(data.events, state.filters), [data.events, state.filters])
@@ -51,7 +55,7 @@ function App() {
           trainings={data.trainings}
           gaps={gaps}
           gapMinDays={state.gapMinDays}
-          onMonthChange={(month) => setState((current) => ({ ...current, month }))}
+          onMonthChange={(month) => setState((current) => changeMonth(current, month))}
           onOpenWeek={(iso) => setState((current) => openWeek(current, iso))}
         />
       )}
@@ -61,7 +65,7 @@ function App() {
           events={shown}
           trainings={data.trainings}
           gaps={gaps}
-          onWeekChange={(week) => setState((current) => ({ ...current, week }))}
+          onWeekChange={(week) => setState((current) => changeWeek(current, week))}
         />
       )}
       {state.view === 'dashboard' && (

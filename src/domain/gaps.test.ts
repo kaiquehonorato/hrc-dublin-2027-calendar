@@ -52,6 +52,30 @@ describe('findGaps', () => {
     expect(gaps[0]?.planned.map((event) => event.id)).toEqual(['p'])
   })
 
+  it('does not count our own promos and private bookings as demand (R4 fix)', () => {
+    const promo = makeEvent({
+      id: 'promo',
+      title: 'Sample: Promo night',
+      start_date: '2027-03-10',
+      end_date: '2027-03-10',
+      impact: 'peak',
+      category: 'hrc_promo',
+    })
+    const booking = makeEvent({
+      id: 'booking',
+      title: 'Sample: Private party',
+      start_date: '2027-03-12',
+      end_date: '2027-03-12',
+      impact: 'high',
+      category: 'private_event',
+    })
+    const gaps = findGaps([booking, promo])
+    expect(gaps).toHaveLength(1)
+    expect(gaps[0]?.days).toBe(365)
+    expect(gaps[0]?.planned.map((event) => event.id)).toEqual(['promo', 'booking'])
+    expect(quietWeekends([promo, booking])).toHaveLength(52)
+  })
+
   it('respects the minimum length', () => {
     const highs = [
       makeEvent({ id: 'h1', start_date: '2027-03-10', end_date: '2027-03-10', impact: 'high' }),

@@ -4,6 +4,8 @@ import { DEFAULT_GAP_MIN_DAYS } from '../domain/gaps'
 import { NO_FILTERS } from '../domain/filters'
 import {
   DEFAULT_VIEW_STATE,
+  changeMonth,
+  changeWeek,
   openWeek,
   parseViewState,
   serializeViewState,
@@ -27,9 +29,9 @@ describe('parseViewState', () => {
   })
 
   it('clamps weeks into 2027 and rejects invalid dates', () => {
-    expect(parseViewState('?week=2026-12-01').week).toBe(FIRST_WEEK)
-    expect(parseViewState('?week=2028-01-05').week).toBe(LAST_WEEK)
-    expect(parseViewState('?week=2027-02-30').week).toBe(FIRST_WEEK)
+    expect(parseViewState('?view=week&week=2026-12-01').week).toBe(FIRST_WEEK)
+    expect(parseViewState('?view=week&week=2028-01-05').week).toBe(LAST_WEEK)
+    expect(parseViewState('?view=week&week=2027-02-30').week).toBe(FIRST_WEEK)
   })
 
   it('keeps only known filter values, in enum order, without duplicates', () => {
@@ -46,6 +48,12 @@ describe('parseViewState', () => {
     expect(parseViewState('?gap=3').gapMinDays).toBe(3)
     expect(parseViewState('?gap=7').gapMinDays).toBe(7)
     expect(parseViewState('?gap=7').gapMinDays).not.toBe(DEFAULT_GAP_MIN_DAYS)
+  })
+
+  it('puts month and week in step: the week wins in the Week view, the month everywhere else', () => {
+    expect(parseViewState('?view=week&week=2027-06-23')).toMatchObject({ week: '2027-06-21', month: 5 })
+    expect(parseViewState('?view=month&month=6')).toMatchObject({ month: 5, week: '2027-05-31' })
+    expect(parseViewState('?month=3&week=2027-03-29')).toMatchObject({ month: 2, week: '2027-03-29' })
   })
 
   it('decodes the search text', () => {
@@ -80,7 +88,7 @@ describe('serializeViewState', () => {
   it('survives a round trip with every field set', () => {
     const state: ViewState = {
       view: 'week',
-      month: 6,
+      month: 5,
       week: '2027-06-21',
       filters: { categories: ['concert', 'tourism_peak'], impacts: ['high', 'peak'], statuses: ['tbc'], query: 'a&b c+d' },
       gapMinDays: 7,
@@ -89,32 +97,60 @@ describe('serializeViewState', () => {
   })
 })
 
-describe('switchView', () => {
-  it('opens the week of the current month when the week is outside it', () => {
-    expect(switchView({ ...DEFAULT_VIEW_STATE, month: 2 }, 'week').week).toBe('2027-03-01')
+describe('changeMonth', () => {
+  it('moves the week to the week holding the 1st when the week is outside the month', () => {
+    expect(changeMonth(DEFAULT_VIEW_STATE, 2)).toMatchObject({ month: 2, week: '2027-03-01' })
   })
 
   it('keeps the week when it already touches the month', () => {
-    expect(switchView({ ...DEFAULT_VIEW_STATE, month: 2, week: '2027-03-15' }, 'week').week).toBe('2027-03-15')
+    expect(changeMonth({ ...DEFAULT_VIEW_STATE, week: '2027-03-29' }, 2).week).toBe('2027-03-29')
+  })
+})
+
+describe('changeWeek', () => {
+  it('snaps to the Monday and takes the month of the Thursday', () => {
+    expect(changeWeek(DEFAULT_VIEW_STATE, '2027-03-31')).toMatchObject({ week: '2027-03-29', month: 3 })
   })
 
-  it('takes the month from the Thursday of the week', () => {
-    expect(switchView({ ...DEFAULT_VIEW_STATE, week: '2027-03-29' }, 'month').month).toBe(3)
+  it('keeps the month while the week still touches it', () => {
+    expect(changeWeek({ ...DEFAULT_VIEW_STATE, month: 2 }, '2027-03-31')).toMatchObject({ week: '2027-03-29', month: 2 })
   })
 
-  it('clamps the month into 2027', () => {
-    expect(switchView(DEFAULT_VIEW_STATE, 'month').month).toBe(0)
+  it('clamps into the weeks of 2027', () => {
+    expect(changeWeek(DEFAULT_VIEW_STATE, '2026-12-01').week).toBe(FIRST_WEEK)
+    expect(changeWeek(DEFAULT_VIEW_STATE, '2028-01-05')).toMatchObject({ week: LAST_WEEK, month: 11 })
+  })
+})
+
+describe('switchView', () => {
+  it('changes only the view', () => {
+    const state: ViewState = { ...DEFAULT_VIEW_STATE, month: 5, week: '2027-05-31' }
+    for (const view of ['year', 'month', 'week', 'dashboard'] as const) {
+      expect(switchView(state, view)).toEqual({ ...state, view })
+    }
   })
 
-  it('changes only the view for the year and dashboard', () => {
-    const state: ViewState = { ...DEFAULT_VIEW_STATE, month: 5 }
-    expect(switchView(state, 'dashboard')).toEqual({ ...state, view: 'dashboard' })
-    expect(switchView(state, 'year')).toEqual({ ...state, view: 'year' })
+  it('comes back to the month you left (R4 fix)', () => {
+    const june = changeMonth({ ...DEFAULT_VIEW_STATE, view: 'month' }, 5)
+    const back = switchView(switchView(june, 'year'), 'month')
+    expect(back.month).toBe(5)
+    expect(switchView(june, 'week').week).toBe('2027-05-31')
+  })
+
+  it('comes back to the week you left (R4 fix)', () => {
+    const week = changeWeek({ ...DEFAULT_VIEW_STATE, view: 'week' }, '2027-02-08')
+    expect(switchView(switchView(week, 'dashboard'), 'week').week).toBe('2027-02-08')
+    expect(switchView(week, 'month').month).toBe(1)
+  })
+
+  it('keeps March after opening the week of 31 March from the March view (R4 fix)', () => {
+    const march = changeMonth({ ...DEFAULT_VIEW_STATE, view: 'month' }, 2)
+    expect(switchView(openWeek(march, '2027-03-31'), 'month').month).toBe(2)
   })
 })
 
 describe('openWeek', () => {
   it('opens the week view on the Monday of the clicked day', () => {
-    expect(openWeek(DEFAULT_VIEW_STATE, '2027-06-26')).toMatchObject({ view: 'week', week: '2027-06-21' })
+    expect(openWeek(DEFAULT_VIEW_STATE, '2027-06-26')).toMatchObject({ view: 'week', week: '2027-06-21', month: 5 })
   })
 })
