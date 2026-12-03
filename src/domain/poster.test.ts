@@ -171,6 +171,38 @@ describe('layoutMonth', () => {
     expect(layout.hiddenEvents.map((event) => event.title)).toEqual(['Sample: Slot C'])
   })
 
+  it('lets a lone one-day label run on three free columns past its day', () => {
+    const layout = layoutMonth([makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3390', start_date: '2027-03-10', end_date: '2027-03-10' })], 2)
+    expect(layout.bars).toMatchObject([{ startColumn: 10, endColumn: 10, lane: 0, labelEndColumn: 13 }])
+  })
+
+  it('stops a run-on label at the end of the month', () => {
+    const layout = layoutMonth([makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3391', start_date: '2027-03-30', end_date: '2027-03-30' })], 2)
+    expect(layout.bars).toMatchObject([{ startColumn: 30, endColumn: 30, labelEndColumn: 31 }])
+  })
+
+  it('stops a run-on label before the next event in the same lane', () => {
+    const layout = layoutMonth(
+      [
+        makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3392', start_date: '2027-03-10', end_date: '2027-03-10' }),
+        makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3393', start_date: '2027-03-12', end_date: '2027-03-12' }),
+      ],
+      2,
+    )
+    expect(layout.bars).toMatchObject([
+      { startColumn: 10, lane: 0, labelEndColumn: 11 },
+      { startColumn: 12, lane: 0, labelEndColumn: 15 },
+    ])
+  })
+
+  it('keeps a continuing bar label at its own end, and runs the next month on from its start', () => {
+    const long = makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3394', start_date: '2027-03-30', end_date: '2027-04-02' })
+    const march = layoutMonth([long], 2).bars
+    const april = layoutMonth([long], 3).bars
+    expect(march).toMatchObject([{ startColumn: 30, endColumn: 31, continuesAfter: true, labelEndColumn: 31 }])
+    expect(april).toMatchObject([{ startColumn: 4, endColumn: 5, continuesBefore: true, labelEndColumn: 8 }])
+  })
+
   it('splits a long event around a full day instead of hiding it for the whole month', () => {
     const market = makeEvent({
       id: '3f2504e0-4f89-41d3-9a0c-0305e82c3370',
@@ -186,8 +218,8 @@ describe('layoutMonth', () => {
     const pieces = layout.bars.filter((bar) => bar.event.id === market.id)
     // December starts on a Wednesday (offset 2): 1 Dec is column 3, 10 Dec is column 12.
     expect(pieces).toMatchObject([
-      { startColumn: 3, endColumn: 11, continuesBefore: false, continuesAfter: true, isFirstSegment: true },
-      { startColumn: 13, endColumn: 26, continuesBefore: true, continuesAfter: false, isFirstSegment: false },
+      { startColumn: 3, endColumn: 11, continuesBefore: false, continuesAfter: true, isFirstSegment: true, labelEndColumn: 11 },
+      { startColumn: 13, endColumn: 26, continuesBefore: true, continuesAfter: false, isFirstSegment: false, labelEndColumn: 29 },
     ])
     expect([...layout.hiddenByDay]).toEqual([[10, 1]])
     expect(layout.hiddenEvents).toEqual([])

@@ -15,6 +15,8 @@ export const POSTER_COLUMNS = 37
 export const MAX_LANES = 3
 /** Grid row of the training band: day numbers, the lanes, then the band. */
 export const BAND_ROW = MAX_LANES + 2
+/** How many free columns a short label may run on into, past its event's last day. */
+export const LABEL_RUN_ON_MAX = 3
 
 /** Grid row of an event lane (lane 0 sits under the day-number row). */
 export function laneRow(lane: number): number {
@@ -31,6 +33,8 @@ export interface Bar {
   continuesBefore: boolean
   /** The event goes on after this bar (next month or a crowded day), so the right edge is square. */
   continuesAfter: boolean
+  /** Last column the label may use. Past endColumn it runs on into free cells of the same lane. */
+  labelEndColumn: number
   /**
    * True for the event's first bar in this month. Only that bar carries the
    * screen-reader description, so a split event is announced once.
@@ -226,8 +230,22 @@ export function layoutMonth(
         continuesBefore: candidate.continuesBefore || piece.startColumn > startColumn,
         continuesAfter: candidate.continuesAfter || piece.endColumn < endColumn,
         isFirstSegment: index === 0,
+        labelEndColumn: piece.endColumn,
       })
     })
+  }
+
+  // Occupancy is final now, so each label can run on into the cells that are still free.
+  const monthEndColumn = offset + daysInMonth(month)
+  for (const bar of bars) {
+    if (bar.continuesAfter) continue
+    while (
+      bar.labelEndColumn - bar.endColumn < LABEL_RUN_ON_MAX &&
+      bar.labelEndColumn + 1 <= monthEndColumn &&
+      isFree(bar.lane, bar.labelEndColumn + 1)
+    ) {
+      bar.labelEndColumn++
+    }
   }
 
   bars.sort((a, b) => a.startColumn - b.startColumn || a.lane - b.lane)

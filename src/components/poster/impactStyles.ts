@@ -20,3 +20,11 @@ export const IMPACT_HEAT: Record<Impact, string> = {
   high: 'bg-impact-high',
   peak: 'bg-impact-peak',
 }
+
+/** Outline colour for a left-edge accent (the week view's event cards). */
+export const IMPACT_BORDER: Record<Impact, string> = {
+  low: 'border-impact-low',
+  medium: 'border-impact-medium',
+  high: 'border-impact-high',
+  peak: 'border-impact-peak',
+}

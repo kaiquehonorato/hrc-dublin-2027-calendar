@@ -21,8 +21,23 @@
 /*
  * Day-number line, 3 event lanes, training band.
  * The 3 must match MAX_LANES in src/domain/poster.ts (BAND_ROW is derived from it).
+ * Lanes share the month row's spare height.
  */
 .poster-month-rows {
   grid-template-rows:
-    var(--spacing-poster-daynum) repeat(3, var(--spacing-poster-lane)) var(--spacing-poster-band);
+    var(--spacing-poster-daynum)
+    repeat(3, minmax(var(--spacing-poster-lane), 1fr))
+    var(--spacing-poster-band);
+}
+
+/*
+ * Run-on copy of a label. CSS draws the text from data-label, so the DOM holds
+ * each label's text once (tests and screen readers find it there).
+ */
+.poster-runon::before {
+  content: attr(data-label);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
