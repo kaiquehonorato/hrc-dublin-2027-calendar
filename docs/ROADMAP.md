@@ -8,7 +8,7 @@
 - [x] R2: Design & code review (Opus/xhigh)
 - [x] Phase 3: Event research → data/events-2027.json (Sonnet recommended)
 - [x] R3: Data spot-check + phase-4 handoff (Opus/xhigh)
-- [ ] Phase 4: Month / Week / Dashboard views, gap finder, filters, poster labels (Haiku/high)
+- [x] Phase 4: Month / Week / Dashboard views, gap finder, filters, poster labels (Haiku/high)
 - [ ] R4: Review Phase 4 + write the phase-5 and phase-5T handoffs (Opus/xhigh)
 - [ ] Phase 5: Drag & drop, edit drawer, placeholders, undo (Haiku/high)
 - [ ] Phase 5T: Training module: Training view, planner, clash warnings (Haiku/high)
