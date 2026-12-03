@@ -2,7 +2,7 @@
 
 ## Status
 - [x] Phase 0: Foundation docs (Opus)
-- [ ] Phase 1: Scaffold + safety net (Haiku/high)
+- [x] Phase 1: Scaffold + safety net (Haiku/high)
 - [ ] R1: Review Phase 1 + write phase-2 handoff (Opus/xhigh)
 - [ ] Phase 2: Design system + static year poster (Haiku/high + frontend-design)
 - [ ] R2: Design & code review (Opus/xhigh)

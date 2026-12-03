@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@import "./theme/tokens.css";
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-ink text-bone font-sans antialiased;
+}
