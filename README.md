@@ -2,6 +2,10 @@
 
 Internal business calendar for 2027. See `CLAUDE.md` and `docs/ROADMAP.md`.
 
+## Requirements
+
+Node 22 (see `.nvmrc`; `package.json` `engines` lists the supported range). The test tooling does not run on Node 20.
+
 ## Commands
 
 | Command | What it does |

@@ -14,5 +14,6 @@ export type EventStatus = z.infer<typeof EventStatusSchema>
 export type EventCategory = z.infer<typeof EventCategorySchema>
 export type Department = z.infer<typeof DepartmentSchema>
 export type TrainingStatus = z.infer<typeof TrainingStatusSchema>
-export type Event = z.infer<typeof EventSchema>
+/** Named CalendarEvent so it never shadows the DOM `Event` type. */
+export type CalendarEvent = z.infer<typeof EventSchema>
 export type Training = z.infer<typeof TrainingSchema>

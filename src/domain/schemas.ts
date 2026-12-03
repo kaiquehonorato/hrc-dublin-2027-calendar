@@ -19,8 +19,8 @@ export const EVENT_CATEGORIES = [
   'hrc_promo',
   'private_event',
 ] as const
-/** Categories that may be confirmed without a source URL. */
-export const CATEGORIES_WITHOUT_SOURCE = ['holiday', 'hrc_promo'] as const
+/** Categories that may be confirmed without a source URL: only our own promos. */
+export const CATEGORIES_WITHOUT_SOURCE = ['hrc_promo'] as const
 export const DEPARTMENTS = ['FOH', 'BOH', 'Bar', 'Rock Shop', 'Management', 'All'] as const
 export const TRAINING_STATUSES = ['planned', 'confirmed', 'done', 'cancelled'] as const
 
@@ -53,10 +53,13 @@ const IsoTimestampSchema = z.iso.datetime({ offset: true })
 
 const SourceUrlSchema = z.url({ protocol: /^https?$/ })
 
+/** Required free text: surrounding whitespace is trimmed, and blank is rejected. */
+const RequiredTextSchema = z.string().trim().min(1)
+
 export const EventSchema = z
   .object({
     id: z.uuid(),
-    title: z.string().min(1).max(120),
+    title: RequiredTextSchema.max(120),
     start_date: IsoDateIn2027Schema,
     end_date: IsoDateIn2027Schema,
     category: EventCategorySchema,
@@ -66,6 +69,7 @@ export const EventSchema = z
     expected_attendance: z.int().min(0).optional(),
     source_url: SourceUrlSchema.optional(),
     notes: z.string().optional(),
+    created_by: z.string().optional(),
     updated_by: z.string().optional(),
     updated_at: IsoTimestampSchema.optional(),
     deleted_at: IsoTimestampSchema.nullable().optional(),
@@ -91,9 +95,9 @@ export const EventSchema = z
 export const TrainingSchema = z
   .object({
     id: z.uuid(),
-    title: z.string().min(1).max(120),
+    title: RequiredTextSchema.max(120),
     department: DepartmentSchema,
-    trainer: z.string().min(1),
+    trainer: RequiredTextSchema,
     date: IsoDateIn2027Schema,
     start_time: TimeSchema,
     end_time: TimeSchema,
@@ -103,6 +107,7 @@ export const TrainingSchema = z
     mandatory: z.boolean().default(false),
     status: TrainingStatusSchema,
     notes: z.string().optional(),
+    created_by: z.string().optional(),
     updated_by: z.string().optional(),
     updated_at: IsoTimestampSchema.optional(),
     deleted_at: IsoTimestampSchema.nullable().optional(),
@@ -138,16 +143,34 @@ function describeIssues(error: z.ZodError): string {
     .join('; ')
 }
 
-function parseRows<T>(input: unknown, schema: z.ZodType<T>): ParseResult<T> {
+/**
+ * Database rows use null for an empty column; the domain uses a missing key.
+ * Dropping null fields lets Supabase rows and JSON rows share one schema.
+ */
+function dropNullFields(row: unknown): unknown {
+  if (typeof row !== 'object' || row === null || Array.isArray(row)) {
+    return row
+  }
+  return Object.fromEntries(Object.entries(row).filter(([, value]) => value !== null))
+}
+
+function parseRows<T extends { id: string }>(input: unknown, schema: z.ZodType<T>): ParseResult<T> {
   if (!Array.isArray(input)) {
     return { valid: [], errors: [{ index: -1, message: 'Expected an array of rows' }] }
   }
   const valid: T[] = []
   const errors: ParseError[] = []
+  const firstIndexById = new Map<string, number>()
   input.forEach((row: unknown, index: number) => {
     try {
-      const result = schema.safeParse(row)
+      const result = schema.safeParse(dropNullFields(row))
       if (result.success) {
+        const firstIndex = firstIndexById.get(result.data.id)
+        if (firstIndex !== undefined) {
+          errors.push({ index, message: `id: duplicate of row ${firstIndex}` })
+          return
+        }
+        firstIndexById.set(result.data.id, index)
         valid.push(result.data)
       } else {
         errors.push({ index, message: describeIssues(result.error) })

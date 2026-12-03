@@ -26,6 +26,9 @@ dist-ssr
 # Environment secrets
 .env.local
 
+# Personal Claude Code settings
+.claude/settings.local.json
+
 # Test output
 test-results
 playwright-report
