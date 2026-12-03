@@ -98,6 +98,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "3944835e-5dae-4e13-8231-369222f5b229",
+    "title": "Leinster v Ulster (URC)",
+    "short_title": "LEI v ULS",
+    "start_date": "2027-01-02",
+    "end_date": "2027-01-02",
+    "category": "sport",
+    "venue": "Laya Arena (RDS)",
+    "impact": "high",
+    "status": "confirmed",
+    "expected_attendance": 20000,
+    "source_url": "https://www.leinsterrugby.ie/fixture/view/493",
+    "notes": "Impact: Laya Arena (the RDS, Ballsbridge, about 3 km from Temple Bar) holds 20,000+, so high with no proximity uplift. Status: leinsterrugby.ie match page states 02.01.27, kick-off 19:45, Laya Arena; the URC \"2026/27 Fixtures in Full\" list (unitedrugby.com, 19 May 2026) gives Saturday 2 January, Round 9. Expected attendance is the published capacity (\"20,000+ capacity Laya Arena\", rds.ie). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "95d04393-d556-414e-acee-a9b4d40c3dc6",
     "title": "Young Scientist & Technology Exhibition",
     "short_title": "Young Sci",
@@ -137,6 +152,21 @@
     "status": "confirmed",
     "source_url": "https://www.bordgaisenergytheatre.ie/show/nos-luail/",
     "notes": "Impact: Theatre of roughly 2,000 seats (capacity not read from a page), so medium; Grand Canal Dock is about 1.5 km from Temple Bar. Status: Bord Gáis Energy Theatre show page lists the 2027 dates. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "3d810c1c-fc23-4637-972f-91aeec6211af",
+    "title": "Leinster v Section Paloise (Champions Cup)",
+    "short_title": "LEI v PAU",
+    "start_date": "2027-01-09",
+    "end_date": "2027-01-09",
+    "category": "sport",
+    "venue": "Laya Arena (RDS)",
+    "impact": "high",
+    "status": "confirmed",
+    "expected_attendance": 20000,
+    "source_url": "https://www.leinsterrugby.ie/fixture/view/158",
+    "notes": "Impact: Laya Arena (the RDS, Ballsbridge, about 3 km from Temple Bar) holds 20,000+, so high with no proximity uplift; the 17:30 kick-off ends around 19:30, so it is not treated as a daytime event. Status: leinsterrugby.ie match page states 09.01.27, kick-off 17:30, Laya Arena (Investec Champions Cup pool match); the RDS What's On lists pre-match rugby hospitality on Saturday 9 January 2027. Expected attendance is the published capacity (\"20,000+ capacity Laya Arena\", rds.ie). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -309,6 +339,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "9af14872-555e-4c69-b9e0-bb17470968d0",
+    "title": "Leinster v Dragons (URC)",
+    "short_title": "LEI v DRA",
+    "start_date": "2027-01-23",
+    "end_date": "2027-01-23",
+    "category": "sport",
+    "venue": "Laya Arena (RDS)",
+    "impact": "high",
+    "status": "confirmed",
+    "expected_attendance": 20000,
+    "source_url": "https://www.leinsterrugby.ie/fixture/view/485",
+    "notes": "Impact: Laya Arena (the RDS, Ballsbridge, about 3 km from Temple Bar) holds 20,000+, so high with no proximity uplift; the 17:30 kick-off ends around 19:30, so it is not treated as a daytime event. Status: leinsterrugby.ie match page states 23.01.27, kick-off 17:30, Laya Arena; the URC \"2026/27 Fixtures in Full\" list (unitedrugby.com, 19 May 2026) gives Saturday 23 January, Round 10. Expected attendance is the published capacity (\"20,000+ capacity Laya Arena\", rds.ie). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "22c7747a-53d0-4786-bc34-fad67aa77d6f",
     "title": "NPAS presents Born to Be Brave",
     "short_title": "Born Brave",
@@ -421,6 +466,21 @@
     "status": "confirmed",
     "source_url": "https://www.leopardstown.com/dublinracingfestival",
     "notes": "Impact: Crowd likely 10,000+ per day (high) but daytime-only and far from the centre, so one level down. Status: Leopardstown site states 30th and 31st January 2027. No attendance figure on the page. Followed by the 1 February bank holiday. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "64033a89-5c91-4d7f-adee-eff94671496a",
+    "title": "Leinster v Vodacom Bulls (URC)",
+    "short_title": "LEI v BUL",
+    "start_date": "2027-01-30",
+    "end_date": "2027-01-30",
+    "category": "sport",
+    "venue": "Laya Arena (RDS)",
+    "impact": "high",
+    "status": "confirmed",
+    "expected_attendance": 20000,
+    "source_url": "https://www.leinsterrugby.ie/fixture/view/478",
+    "notes": "Impact: Laya Arena (the RDS, Ballsbridge, about 3 km from Temple Bar) holds 20,000+, so high with no proximity uplift; the 17:30 kick-off ends around 19:30, so it is not treated as a daytime event. Status: leinsterrugby.ie match page states 30.01.27, kick-off 17:30, Laya Arena; the URC \"2026/27 Fixtures in Full\" list (unitedrugby.com, 19 May 2026) gives Saturday 30 January, Round 11. Expected attendance is the published capacity (\"20,000+ capacity Laya Arena\", rds.ie). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1064,6 +1124,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "2a8a35a7-4522-436c-b2c8-cb010b4aa232",
+    "title": "Leinster v Benetton (URC)",
+    "short_title": "LEI v BEN",
+    "start_date": "2027-03-20",
+    "end_date": "2027-03-20",
+    "category": "sport",
+    "venue": "Laya Arena (RDS)",
+    "impact": "high",
+    "status": "confirmed",
+    "expected_attendance": 20000,
+    "source_url": "https://www.leinsterrugby.ie/fixture/view/458",
+    "notes": "Impact: Laya Arena (the RDS, Ballsbridge, about 3 km from Temple Bar) holds 20,000+, so high with no proximity uplift. Status: leinsterrugby.ie match page states 20.03.27, kick-off 19:45, Laya Arena; the URC \"2026/27 Fixtures in Full\" list (unitedrugby.com, 19 May 2026) gives Saturday 20 March, Round 13. Expected attendance is the published capacity (\"20,000+ capacity Laya Arena\", rds.ie). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "27446b41-5244-40d9-a9f2-2a9c3ae92844",
     "title": "School Easter Holidays",
     "short_title": "Easter hols",
@@ -1507,6 +1582,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "77087823-89e0-4713-a0b7-3f175072528a",
+    "title": "Leinster v Connacht (URC)",
+    "short_title": "LEI v CON",
+    "start_date": "2027-04-17",
+    "end_date": "2027-04-17",
+    "category": "sport",
+    "venue": "Laya Arena (RDS)",
+    "impact": "high",
+    "status": "confirmed",
+    "expected_attendance": 20000,
+    "source_url": "https://www.leinsterrugby.ie/fixture/view/443",
+    "notes": "Impact: Laya Arena (the RDS, Ballsbridge, about 3 km from Temple Bar) holds 20,000+, so high with no proximity uplift; the 17:45 kick-off ends around 19:30, so it is not treated as a daytime event. Status: leinsterrugby.ie match page states 17.04.27, kick-off 17:45, Laya Arena; the URC \"2026/27 Fixtures in Full\" list (unitedrugby.com, 19 May 2026) gives Saturday 17 April, Round 15. Expected attendance is the published capacity (\"20,000+ capacity Laya Arena\", rds.ie). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "06596210-f9f5-4fca-8422-783e9aa83131",
     "title": "Gracie Abrams",
     "short_title": "G Abrams",
@@ -1849,6 +1939,21 @@
     "status": "confirmed",
     "source_url": "https://www.irishrugby.ie/fixture/list/106",
     "notes": "Impact: Women's Six Nations crowd at the last Aviva game was a record 31,294 (high, 10,000 to 39,999). Status: IRFU Women fixtures page states 08/05/2027 at Aviva Stadium, 14:45. Kick-off 14:45. No official 2027 attendance figure yet. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "99ddbe56-ef0a-41c4-ba69-a961ba0af5fc",
+    "title": "Leinster v DHL Stormers (URC)",
+    "short_title": "LEI v STO",
+    "start_date": "2027-05-08",
+    "end_date": "2027-05-08",
+    "category": "sport",
+    "venue": "Laya Arena (RDS)",
+    "impact": "high",
+    "status": "confirmed",
+    "expected_attendance": 20000,
+    "source_url": "https://www.leinsterrugby.ie/fixture/view/427",
+    "notes": "Impact: Laya Arena (the RDS, Ballsbridge, about 3 km from Temple Bar) holds 20,000+, so high with no proximity uplift. Status: leinsterrugby.ie match page states 08.05.27, kick-off 19:45, Laya Arena; the URC \"2026/27 Fixtures in Full\" list (unitedrugby.com, 19 May 2026) gives Saturday 8 May, Round 17. Expected attendance is the published capacity (\"20,000+ capacity Laya Arena\", rds.ie). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -4681,7 +4786,7 @@
     "venue": "Dublin city centre",
     "impact": "high",
     "status": "tbc",
-    "notes": "Impact: Biggest Christmas party night out in the city centre; judged high. Status: Trading pattern with no organiser. The last Friday before Christmas Day (Saturday 25 Dec) is Christmas Eve itself (24 Dec), which has its own row, so 17 December is used; locals may mean 24 December. No source describes \"Mad Friday\" as an Irish term; see the research log (Judgement calls). Checked 2026-12-03.",
+    "notes": "Impact: Biggest Christmas party night out in the city centre; judged high. Status: Trading pattern with no organiser, so it stays tbc. The last Friday before Christmas Day (Saturday 25 Dec) is Christmas Eve itself (24 Dec), which has its own row. The team chose 17 December (R3 follow-up, 2026-12-03). No source describes \"Mad Friday\" as an Irish term; see the research log (Judgement calls). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {

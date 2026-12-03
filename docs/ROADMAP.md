@@ -146,9 +146,9 @@ Deleting an event is a soft delete, so an Undo / restore is always possible.
   - **Capacities and the RDS listing:** accepted as they are. The notes say which figures are judgements. (The rds.ie month filter shows dates a day early in summer time, so use the unfiltered list.)
   - **Start times:** no schema change in Phase 4; times stay in `notes`. R4 decides whether Phase 5's edit drawer adds an optional `start_time`.
   - **Overflow (`+N`) in January and June:** the Phase 4 filters, run-on labels and taller lanes address it. Real events already take lanes before cruise calls, because higher impact wins.
-  - **Mad Friday:** stays `tbc` on 17 Dec until the team says which Friday they mean (24 Dec is Christmas Eve).
+  - **Mad Friday:** the team chose 17 Dec (24 Dec is Christmas Eve). The row stays `tbc` because no organiser publishes it.
 - **Coverage gaps for the next data refresh:**
-  - Leinster Rugby home matches at the RDS (about 18,500 seats). The Phase 3 list only named the Aviva and Croke Park.
+  - ~~Leinster Rugby home matches at the RDS~~: done in the R3 follow-up. 7 matches at Laya Arena (the RDS, 20,000+) were added, all `high` and confirmed from leinsterrugby.ie. The file now has 340 rows, 228 confirmed. Knockout matches get added once they are scheduled.
   - GAA football quarter-finals.
   - New bookings: venues add shows weekly, so re-run the listing checks each quarter.
 - **Workflow:** added **R4** (Opus) after Phase 4. Without it, nothing between Phase 4 and R5 writes the phase-5 and phase-5T handoffs.

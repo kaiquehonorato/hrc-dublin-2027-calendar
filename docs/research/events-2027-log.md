@@ -4,26 +4,26 @@
 - **2026-12-03.** Every page was opened this session with a headless browser (Chromium). Ticketmaster and MCD returned 403, so venue, organiser and Transport for Ireland (TFI) event pages were used instead.
 - Self-audit re-opened a second time the same day (see below).
 
-## Totals (`data/events-2027.json`, after the R3 fixes)
+## Totals (`data/events-2027.json`, after R3 and the Leinster rows)
 | Category | Rows | Confirmed | TBC |
 |---|---|---|---|
 | holiday | 22 | 22 | 0 |
-| sport | 24 | 16 | 8 |
+| sport | 31 | 23 | 8 |
 | concert | 158 | 157 | 1 |
 | festival | 17 | 8 | 9 |
 | conference | 20 | 18 | 2 |
 | cruise | 87 | 0 | 87 |
 | tourism_peak | 5 | 0 | 5 |
-|TOTAL|333|221|112|
+|TOTAL|340|228|112|
 
 | Impact | Rows |
 |---|---|
 | peak | 16 |
-| high | 81 |
+| high | 88 |
 | medium | 120 |
 | low | 116 |
 
-Phase 3 ended at 327 rows (215 confirmed). R3 split three rows that spanned dark nights (+4 rows), added Ella Langley and the GAA league finals (+2), and confirmed the Dublin Horse Show. See "R3 review" at the end.
+Phase 3 ended at 327 rows (215 confirmed). R3 split three rows that spanned dark nights (+4 rows), added Ella Langley and the GAA league finals (+2), and confirmed the Dublin Horse Show (333 rows, 221 confirmed). The R3 follow-up added 7 Leinster Rugby home matches at Laya Arena (the RDS), all confirmed (340 rows, 228 confirmed). See "R3 review" at the end.
 
 ## Per group
 
@@ -37,6 +37,7 @@ Phase 3 ended at 327 rows (215 confirmed). R3 split three rows that spanned dark
 - Sources: irishrugby.ie (men's Six Nations 2027, women's fixture list 106, Rugby World Cup page), rte.ie (RWC 2027), avivastadium.ie, crokepark.ie, collegefootballireland.com, dublinmarathon.ie, leopardstown.com, TFI event pages, 3arena.ie.
 - Confirmed (15): Ireland v England (5 Feb) and v France (13 Mar) at the Aviva; the Ireland v England women's match (8 May); Republic of Ireland v Croatia (27 Mar); Energia All Ireland League Finals (25 Apr); the Aer Lingus College Football Classic (Pitt v Wisconsin, 28 Aug); Dublin Marathon (24 Oct); Dublin Racing Festival (30 Jan); Irish Champions Festival day 1 (11 Sep); Irish Life Dublin Half Marathon (19 Sep); WWE Monday Night RAW and BetMGM Premier League Darts at 3Arena; the three Ireland RWC pool matches shown as `Broadcast` (kick-off times in `notes`).
 - TBC: the GAA Leinster finals, All-Ireland semi-finals and finals (no official 2027 fixture list found; dates come from press reports), and the Leopardstown Christmas Festival. (The Dublin Horse Show was `tbc` here; R3 confirmed it from dublinhorseshow.com.)
+- Leinster Rugby home matches at Laya Arena (the RDS): 7 rows, added in the R3 follow-up; see "R3 review".
 - Not found, so no rows: Leinster Rugby home matches at the Aviva or Croke Park in 2027, big Croke Park league days, FAI internationals other than the Croatia play-off, and any NFL game in Dublin. These were not located on the pages opened; see "Not yet announced" and re-check.
 
 ### 3. Concerts and shows: 153 rows (152 confirmed, 1 tbc)
@@ -79,7 +80,7 @@ Phase 3 ended at 327 rows (215 confirmed). R3 split three rows that spanned dark
 | Rugby World Cup 2027 knockout Irish kick-off times | After the pool stage |
 | Olympia and Vicar Street shows (added weekly) | Re-run the listing check each quarter |
 | 3Arena shows (added weekly) | Re-run the listing check each quarter; R3 found one new booking (Ella Langley) on the day of research |
-| Leinster Rugby home matches at the **RDS** (about 18,500 seats) | Not on the Phase 3 coverage list, which named only the Aviva and Croke Park; the RDS listing shows pre-match hospitality on 2 and 9 Jan 2027. Add them from leinsterrugby.ie in the next data refresh |
+| Leinster Rugby knockout matches (URC play-offs, Champions Cup knockouts, April to June 2027) | Venue and date depend on results; add once leinsterrugby.ie lists them. The 7 regular home matches at Laya Arena were added in the R3 follow-up |
 | GAA All-Ireland football quarter-finals (provisional 26/27 June) | Same Irish Examiner list; venue not published |
 | Marlay Park, Malahide and Iveagh Gardens line-ups | Typically announced between October and March |
 
@@ -96,7 +97,7 @@ Phase 3 ended at 327 rows (215 confirmed). R3 split three rows that spanned dark
 - Dublin Pride Parade `high` (crowd figure not on the page); BT Young Scientist `medium` (no figure published; an earlier version of the note quoted a past attendance figure from memory and that was removed in the audit).
 - Dublin Marathon `high` (22,500 runners plus supporters). Dublin Half Marathon `medium`.
 - US holidays `low`; RWC matches `low` (broadcast only); Christmas Day and St Stephen's Day `low` (exception stated in the rubric).
-- Mad Friday: no source defines it for Ireland. A search found only the UK usage, "the last Friday before Christmas, between 18 and 24 December". In 2027 that Friday is Christmas Eve (24 Dec), which has its own row, so Mad Friday is placed on 17 December as `tbc`. Locals may mean 24 December; to be decided by the team.
+- Mad Friday: no source defines it for Ireland. A search found only the UK usage, "the last Friday before Christmas, between 18 and 24 December". In 2027 that Friday is Christmas Eve (24 Dec), which has its own row, so Mad Friday is placed on 17 December as `tbc`. **Team decision (R3 follow-up, 2026-12-03): Mad Friday is 17 December.** It stays `tbc` because no organiser publishes it.
 - Cruise ships: 3,000+ passengers is `medium`, otherwise `low`, as the handoff says.
 
 ## Self-audit
@@ -138,5 +139,13 @@ Sources were re-opened with a headless browser and compared with the rows.
 Rule used for theatre runs from now on: one row per run of consecutive performance nights. A single dark night inside a run of 5 or more performances does not split it; any other gap does.
 
 **Checked and correct**: all dates on the other 190 rows; the GAA `tbc` dates match the Irish Examiner's provisional list; the 87 cruise rows match the cruisetimetables.com page day for day.
+
+**R3 follow-up (2026-12-03), after the team accepted the review's suggestions**
+- **Leinster Rugby: 7 home matches added, all confirmed.** Each `source_url` is the leinsterrugby.ie match page, which states the date, kick-off and venue (Laya Arena, the renamed RDS Arena). The URC rows were cross-checked against unitedrugby.com's "2026/27 Fixtures in Full" (19 May 2026). Both sources agree on every date and kick-off.
+  - URC: v Ulster on 2 Jan (19:45), v Dragons on 23 Jan (17:30), v Vodacom Bulls on 30 Jan (17:30), v Benetton on 20 Mar (19:45), v Connacht on 17 Apr (17:45), v DHL Stormers on 8 May (19:45).
+  - Champions Cup: v Section Paloise on 9 Jan (17:30). The rds.ie listing also shows pre-match hospitality that day.
+  - **Impact: high.** rds.ie gives a "20,000+ capacity", so 20,000 is `expected_attendance`. The earlier "about 18,500" in this log was the capacity before the redevelopment. Ballsbridge is about 3 km from Temple Bar, so there is no proximity uplift. The 17:30 and 17:45 kick-offs end after 19:00, so they are not treated as daytime events.
+  - **Not added:** away matches, and the knockout rounds (venue and date depend on results).
+- **Mad Friday:** the team chose 17 December. The note now says so; the row stays `tbc`.
 
 **Tip for the next refresh**: the rds.ie month filter shows dates one day early in summer time. Use the unfiltered listing ("Show more").

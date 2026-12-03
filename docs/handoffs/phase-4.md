@@ -69,7 +69,7 @@ If something seems needed but is listed here, stop and write it under **Question
 ```bash
 git fetch origin ccr-e77dea1a-hwa8kp && git merge --ff-only FETCH_HEAD
 ```
-"Already up to date" is fine. If the merge is refused, stop and ask the user. Then run `npm ci` and `npm run check`; it must be green before you change anything.
+"Already up to date" is fine. If the merge is refused, run `git log --oneline -1 -- docs/handoffs/phase-4.md`. If that prints a commit, your branch already holds this work (the pull request was squash-merged into `main`), so carry on. If it prints nothing, stop and ask the user. Then run `npm ci` and `npm run check`; it must be green before you change anything.
 
 After **each** of steps 1 to 6: run `npm run check`, commit with the message given, and push to your session branch.
 
