@@ -1,0 +1,90 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import type { Gap } from '../domain/gaps'
+import type { CalendarEvent } from '../domain/types'
+import { MonthView } from './MonthView'
+
+function makeEvent(overrides: Partial<CalendarEvent> & { id: string }): CalendarEvent {
+  return {
+    title: 'Sample: Event',
+    start_date: '2027-03-10',
+    end_date: '2027-03-10',
+    category: 'concert',
+    impact: 'medium',
+    status: 'confirmed',
+    source_url: 'https://example.com/sample',
+    ...overrides,
+  }
+}
+
+function renderMonth(overrides: Partial<Parameters<typeof MonthView>[0]> = {}) {
+  const props = {
+    month: 2,
+    events: [] as CalendarEvent[],
+    trainings: [],
+    gaps: [] as Gap[],
+    gapMinDays: 5,
+    onMonthChange: vi.fn(),
+    onOpenWeek: vi.fn(),
+    ...overrides,
+  }
+  render(<MonthView {...props} />)
+  return props
+}
+
+describe('MonthView', () => {
+  it('shows the month heading', () => {
+    renderMonth()
+    expect(screen.getByRole('heading', { level: 1, name: 'March 2027' })).toBeInTheDocument()
+  })
+
+  it('shows four event chips and a "+1 more" line for five events on one day', () => {
+    const events = ['A', 'B', 'C', 'D', 'E'].map((letter, index) =>
+      makeEvent({ id: `e${index}`, title: `Sample: ${letter}`, impact: 'high' }),
+    )
+    renderMonth({ events })
+    const list = screen.getByRole('list', { name: 'Events' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(4)
+    expect(screen.getByText('+1 more')).toBeInTheDocument()
+  })
+
+  it('disables Previous at January and Next at December', () => {
+    const { unmount } = render(
+      <MonthView
+        month={0}
+        events={[]}
+        trainings={[]}
+        gaps={[]}
+        gapMinDays={5}
+        onMonthChange={vi.fn()}
+        onOpenWeek={vi.fn()}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Previous month' })).toBeDisabled()
+    unmount()
+    render(
+      <MonthView
+        month={11}
+        events={[]}
+        trainings={[]}
+        gaps={[]}
+        gapMinDays={5}
+        onMonthChange={vi.fn()}
+        onOpenWeek={vi.fn()}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled()
+  })
+
+  it('opens the week of the clicked day', () => {
+    const props = renderMonth()
+    fireEvent.click(screen.getByRole('button', { name: 'Open the week of Wednesday 17 March' }))
+    expect(props.onOpenWeek).toHaveBeenCalledWith('2027-03-17')
+  })
+
+  it('marks each day of a seven-day gap as an opportunity', () => {
+    const gap: Gap = { start: '2027-03-01', end: '2027-03-07', days: 7, weekends: 1, planned: [] }
+    renderMonth({ gaps: [gap] })
+    expect(screen.getAllByText('Opportunity')).toHaveLength(7)
+  })
+})

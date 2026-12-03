@@ -1,0 +1,85 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import type { CalendarEvent, Training } from '../domain/types'
+import { WeekView } from './WeekView'
+
+function makeEvent(overrides: Partial<CalendarEvent> & { id: string }): CalendarEvent {
+  return {
+    title: 'Sample: Event',
+    start_date: '2027-03-16',
+    end_date: '2027-03-16',
+    category: 'sport',
+    impact: 'high',
+    status: 'confirmed',
+    source_url: 'https://example.com/sample',
+    ...overrides,
+  }
+}
+
+function renderWeek(overrides: Partial<Parameters<typeof WeekView>[0]> = {}) {
+  const props = {
+    weekStart: '2027-03-15',
+    events: [] as CalendarEvent[],
+    trainings: [] as Training[],
+    gaps: [],
+    onWeekChange: vi.fn(),
+    ...overrides,
+  }
+  render(<WeekView {...props} />)
+  return props
+}
+
+describe('WeekView', () => {
+  it('shows the week heading', () => {
+    renderWeek()
+    expect(screen.getByRole('heading', { level: 1, name: 'Week of 15 March 2027' })).toBeInTheDocument()
+  })
+
+  it('shows an event card with its venue, TBC badge and source link', () => {
+    renderWeek({
+      events: [
+        makeEvent({
+          id: 'a',
+          title: 'Sample: Match',
+          venue: 'Aviva Stadium',
+          status: 'tbc',
+          source_url: 'https://example.com/match',
+          expected_attendance: 13000,
+        }),
+      ],
+    })
+    expect(screen.getByRole('heading', { level: 3, name: 'Sample: Match' })).toBeInTheDocument()
+    expect(screen.getByText('Aviva Stadium · Sport')).toBeInTheDocument()
+    expect(screen.getByText('TBC')).toBeInTheDocument()
+    expect(screen.getByText('~13,000 people')).toBeInTheDocument()
+    const link = screen.getByRole('link', { name: /Source/ })
+    expect(link).toHaveAttribute('href', 'https://example.com/match')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('marks the days outside 2027 and disables Previous week at the first week', () => {
+    renderWeek({ weekStart: '2026-12-28' })
+    expect(screen.getAllByText('Outside 2027')).toHaveLength(4)
+    expect(screen.getByRole('button', { name: 'Previous week' })).toBeDisabled()
+  })
+
+  it('shows a training with its time range', () => {
+    renderWeek({
+      trainings: [
+        {
+          id: 't1',
+          title: 'Allergen refresher',
+          department: 'FOH',
+          trainer: 'Sample trainer',
+          date: '2027-03-17',
+          start_time: '10:00',
+          end_time: '11:30',
+          attendees: [],
+          mandatory: false,
+          status: 'planned',
+        },
+      ],
+    })
+    expect(screen.getByText('10:00 to 11:30 · Allergen refresher · FOH')).toBeInTheDocument()
+  })
+})
