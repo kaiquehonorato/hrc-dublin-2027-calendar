@@ -7,7 +7,7 @@ The main view is a black-and-gold **year poster** that prints at **A1**. Month, 
 Full plan and phase status: `docs/ROADMAP.md`. The current task is always a handoff file in `docs/handoffs/`.
 
 ## Stack
-Vite, React 18, TypeScript (strict), Tailwind CSS (tokens in `src/theme/tokens.css`), @dnd-kit, date-fns, zod, @supabase/supabase-js, Vitest + Testing Library, Playwright.
+Node 22 (`.nvmrc`), Vite, React 18, TypeScript (strict), Tailwind CSS (tokens in `src/theme/tokens.css`), @dnd-kit, date-fns, zod, @supabase/supabase-js, Vitest + Testing Library, Playwright.
 
 ## Commands
 - `npm run dev`: local dev server
@@ -44,6 +44,7 @@ supabase/       migrations (phase 6)
 ```
 
 ## Domain cheat-sheet
+- The event type is `CalendarEvent` (never `Event`, which is the DOM's). Parse data only through `parseEvents` / `parseTrainings`.
 - Impact: `low | medium | high | peak`, shown as increasing gold intensity.
 - Status: `confirmed | tbc | placeholder`. A placeholder is a future-event slot.
 - **Training is a core feature with its own entity** (`trainings`: department, trainer, date/time, attendees, mandatory, status) and its own view. Training on High/Peak days must show a clash warning.
