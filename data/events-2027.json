@@ -98,6 +98,20 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "95d04393-d556-414e-acee-a9b4d40c3dc6",
+    "title": "Young Scientist & Technology Exhibition",
+    "short_title": "Young Sci",
+    "start_date": "2027-01-06",
+    "end_date": "2027-01-09",
+    "category": "conference",
+    "venue": "RDS",
+    "impact": "medium",
+    "status": "confirmed",
+    "source_url": "https://www.rds.ie/whats-on",
+    "notes": "Impact: Large schools exhibition at the RDS; past editions drew about 40,000 over four days (Irish Times, older edition), so judged medium (about 10,000 a day is the high threshold and the 2027 figure is not published). Status: RDS what's-on listing states these 2027 dates. No 2027 visitor figure is published. Listed as \"Stripe Young Scientist & Technology Exhibition\" on the RDS site. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "edc618a0-5a78-4291-8f95-001f9de78089",
     "title": "Foil, Arms & Hog",
     "short_title": "Foil Arms Ho",
@@ -178,6 +192,20 @@
     "status": "confirmed",
     "source_url": "https://www.bordgaisenergytheatre.ie/show/paw-patrol-live/",
     "notes": "Impact: Theatre of roughly 2,000 seats (capacity not read from a page), so medium; Grand Canal Dock is about 1.5 km from Temple Bar. Status: Bord Gáis Energy Theatre show page lists the 2027 dates. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "7ecc45bb-168d-4d3f-b6b9-89b98081b2df",
+    "title": "Megacon Live Dublin",
+    "short_title": "Megacon",
+    "start_date": "2027-01-16",
+    "end_date": "2027-01-17",
+    "category": "conference",
+    "venue": "RDS",
+    "impact": "low",
+    "status": "confirmed",
+    "source_url": "https://www.rds.ie/whats-on",
+    "notes": "Impact: Fan convention at the RDS; visitor numbers not stated. Status: RDS what's-on listing states these 2027 dates. Visitor numbers are not stated on the listing. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -267,6 +295,20 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "4760851d-f375-43a1-9600-1b2ffe59bf25",
+    "title": "The Holiday World Show",
+    "short_title": "Holiday Show",
+    "start_date": "2027-01-22",
+    "end_date": "2027-01-24",
+    "category": "conference",
+    "venue": "RDS",
+    "impact": "low",
+    "status": "confirmed",
+    "source_url": "https://www.rds.ie/whats-on",
+    "notes": "Impact: Consumer travel show at the RDS; visitor numbers not stated. Status: RDS what's-on listing states these 2027 dates. Visitor numbers are not stated on the listing. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "22c7747a-53d0-4786-bc34-fad67aa77d6f",
     "title": "NPAS presents Born to Be Brave",
     "short_title": "Born Brave",
@@ -278,6 +320,20 @@
     "status": "confirmed",
     "source_url": "https://www.3olympia.ie/whats-on/born-to-be-brave",
     "notes": "Impact: 3Olympia is about 0.3 km from Temple Bar and holds under 2,000 (low), plus one level for proximity. Status: 3Olympia event page lists the 2027 dates. Only multi-night runs are included for this venue. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "d1399e3f-3aa5-4e50-b284-ffc73538d75f",
+    "title": "The Wedding Show at the RDS",
+    "short_title": "Wedding Show",
+    "start_date": "2027-01-23",
+    "end_date": "2027-01-24",
+    "category": "conference",
+    "venue": "RDS",
+    "impact": "low",
+    "status": "confirmed",
+    "source_url": "https://www.rds.ie/whats-on",
+    "notes": "Impact: Consumer show at the RDS; visitor numbers not stated. Status: RDS what's-on listing states these 2027 dates. Visitor numbers are not stated on the listing. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -323,6 +379,20 @@
     "expected_attendance": 13000,
     "source_url": "https://3arena.ie/events/adam-cohen",
     "notes": "Impact: 3Arena (Docklands, about 1.5 km from Temple Bar) holds 13,000+, so high with no proximity uplift. Status: 3Arena event page lists the 2027 date(s). Expected attendance is the published venue capacity (\"over 13,000\", 3arena.ie/about). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "0a4566d8-1e03-4d31-ac2d-c98bb70debdd",
+    "title": "European Motor Show 2027",
+    "short_title": "Motor Show",
+    "start_date": "2027-01-29",
+    "end_date": "2027-02-01",
+    "category": "conference",
+    "venue": "RDS",
+    "impact": "low",
+    "status": "confirmed",
+    "source_url": "https://www.rds.ie/whats-on",
+    "notes": "Impact: Consumer motor show at the RDS; visitor numbers not stated. Status: RDS what's-on listing states these 2027 dates. Visitor numbers are not stated on the listing. Overlaps the Dublin Racing Festival weekend. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -394,6 +464,20 @@
     "expected_attendance": 13000,
     "source_url": "https://3arena.ie/events/nothing-but-thieves",
     "notes": "Impact: 3Arena (Docklands, about 1.5 km from Temple Bar) holds 13,000+, so high with no proximity uplift. Status: 3Arena event page lists the 2027 date(s). Expected attendance is the published venue capacity (\"over 13,000\", 3arena.ie/about). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "5c048e6f-c93c-47dc-992e-6708ce5b7283",
+    "title": "UEFA Medical Symposium (10th)",
+    "short_title": "UEFA Medical",
+    "start_date": "2027-02-02",
+    "end_date": "2027-02-04",
+    "category": "conference",
+    "venue": "Convention Centre Dublin",
+    "impact": "low",
+    "status": "confirmed",
+    "source_url": "https://www.theccd.ie/event/uefa-medical-symposium/",
+    "notes": "Impact: Convention Centre Dublin (Spencer Dock, about 1.7 km from Temple Bar); delegate numbers not stated on the page, so low. Status: The CCD event page states the 2027 date(s). The page says 2-4 February 2027 (the events list shows only 2 February). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -553,6 +637,20 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "f8e488d1-70c4-4b33-9887-de5b341c3465",
+    "title": "Catex",
+    "short_title": "Catex",
+    "start_date": "2027-02-16",
+    "end_date": "2027-02-18",
+    "category": "conference",
+    "venue": "RDS",
+    "impact": "low",
+    "status": "confirmed",
+    "source_url": "https://www.rds.ie/whats-on",
+    "notes": "Impact: Hospitality trade show; visitor numbers not stated. Status: RDS what's-on listing states these 2027 dates. Visitor numbers are not stated on the listing. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "58252d89-3283-4322-bcff-44784dc624d1",
     "title": "Pride & Prejudice* (*Sort Of)",
     "short_title": "Pride & Prej",
@@ -651,6 +749,20 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "89f66a90-38d0-4cc3-9914-92565300d44f",
+    "title": "Global Expo 2027 (WHO/Europe)",
+    "short_title": "Global Expo",
+    "start_date": "2027-02-24",
+    "end_date": "2027-02-25",
+    "category": "conference",
+    "venue": "Convention Centre Dublin",
+    "impact": "low",
+    "status": "confirmed",
+    "source_url": "https://www.theccd.ie/event/global-expo-2027/",
+    "notes": "Impact: Convention Centre Dublin (Spencer Dock, about 1.7 km from Temple Bar); delegate numbers not stated on the page, so low. Status: The CCD event page states the 2027 date(s). Co-organised by WHO Regional Office for Europe and the Government of Ireland. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "e49be8e2-7ec8-4e47-af64-13913acedde6",
     "title": "Malcolm Todd",
     "short_title": "M Todd",
@@ -710,6 +822,20 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "07780387-c448-44ee-adf9-dc9bf9d3c231",
+    "title": "The Dublin Card Show 2027",
+    "short_title": "Card Show",
+    "start_date": "2027-02-27",
+    "end_date": "2027-02-28",
+    "category": "conference",
+    "venue": "Convention Centre Dublin",
+    "impact": "medium",
+    "status": "confirmed",
+    "source_url": "https://www.theccd.ie/event/the-dublin-card-show-2027/",
+    "notes": "Impact: Convention Centre Dublin (Spencer Dock); page says \"thousands of attendees\" over two days, judged medium. Status: The CCD event page states the 2027 date(s). Page: vendors from 15 countries and thousands of attendees; no exact figure. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "abc4211b-2c5b-4a34-b282-5e401f7e2380",
     "title": "Dirty Dancing",
     "short_title": "Dirty Dance",
@@ -735,6 +861,20 @@
     "status": "confirmed",
     "source_url": "https://www.3olympia.ie/whats-on/ezra-collective",
     "notes": "Impact: 3Olympia is about 0.3 km from Temple Bar and holds under 2,000 (low), plus one level for proximity. Status: 3Olympia event page lists the 2027 dates. Only multi-night runs are included for this venue. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "3a32b3ca-ebad-47db-bbd4-3c81b6b50b39",
+    "title": "Dublin Comic Con 2027",
+    "short_title": "Comic Con",
+    "start_date": "2027-03-06",
+    "end_date": "2027-03-06",
+    "category": "conference",
+    "venue": "Convention Centre Dublin",
+    "impact": "low",
+    "status": "confirmed",
+    "source_url": "https://www.theccd.ie/event/dublin-comic-con-2027/",
+    "notes": "Impact: Convention Centre Dublin (Spencer Dock, about 1.7 km from Temple Bar); delegate numbers not stated on the page, so low. Status: The CCD event page states the 2027 date(s). The page calls it a weekend event but the events list shows only 6 March; 7 March is probably the second day (not stated). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -938,6 +1078,20 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "3dc5b3a0-d17d-4b4b-8bb0-7dac30ade338",
+    "title": "Easter Weekend",
+    "short_title": "Easter Wknd",
+    "start_date": "2027-03-26",
+    "end_date": "2027-03-29",
+    "category": "tourism_peak",
+    "venue": "Dublin city centre",
+    "impact": "high",
+    "status": "confirmed",
+    "source_url": "https://www.transportforireland.ie/events/public-transport-service-news-for-easter/",
+    "notes": "Impact: Four-day holiday weekend with domestic and UK visitors; judged high (no crowd figure). Status: Transport for Ireland states Easter public transport arrangements run from Friday 26 March to Monday 29 March 2027. Distinct from the Easter Monday holiday row because it covers the whole four-day weekend, including Good Friday (a UK bank holiday) and the 27 March Ireland v Croatia match. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "c466f8b3-f529-4aad-a369-4fe346d7a3c9",
     "title": "UK Good Friday",
     "short_title": "UK Good Fri",
@@ -1038,6 +1192,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "4ce15e69-dec1-48aa-9ea5-6e23e4ab8f96",
+    "title": "Cruise: Majestic Princess",
+    "short_title": "Cruise",
+    "start_date": "2027-04-03",
+    "end_date": "2027-04-03",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "medium",
+    "status": "tbc",
+    "expected_attendance": 3560,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 3560 is 3,000 or more (medium). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Majestic Princess 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "4114ad31-91aa-45e8-b8fc-eb356b55478f",
     "title": "Harry Potter and the Philosopher’s Stone in Concert",
     "short_title": "HP Concert",
@@ -1081,6 +1250,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "d52abdaf-3fc8-4d91-9754-41ce44269a35",
+    "title": "Cruise: Viking Libra",
+    "short_title": "Cruise",
+    "start_date": "2027-04-04",
+    "end_date": "2027-04-04",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 998,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 998 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "099aa39b-41ce-42b6-99e0-3e6d8b7ad841",
     "title": "Turandot",
     "short_title": "Turandot",
@@ -1092,6 +1276,21 @@
     "status": "confirmed",
     "source_url": "https://www.bordgaisenergytheatre.ie/show/turandot/",
     "notes": "Impact: Theatre of roughly 2,000 seats (capacity not read from a page), so medium; Grand Canal Dock is about 1.5 km from Temple Bar. Status: Bord Gáis Energy Theatre show page lists the 2027 dates. Opera. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "e0d4d1f3-3371-4638-8fe8-81848e53eb55",
+    "title": "Cruise: Viking Vela",
+    "short_title": "Cruise",
+    "start_date": "2027-04-06",
+    "end_date": "2027-04-06",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 998,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 998 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1149,6 +1348,21 @@
     "status": "confirmed",
     "source_url": "https://www.bordgaisenergytheatre.ie/show/bryn-trefel/",
     "notes": "Impact: Theatre of roughly 2,000 seats (capacity not read from a page), so medium; Grand Canal Dock is about 1.5 km from Temple Bar. Status: Bord Gáis Energy Theatre show page lists the 2027 dates. The show page URL spells the name \"bryn-trefel\". Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "be03adfd-3c75-41a8-bb4b-f0d413e8d735",
+    "title": "Cruise: Majestic Princess",
+    "short_title": "Cruise",
+    "start_date": "2027-04-10",
+    "end_date": "2027-04-10",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "medium",
+    "status": "tbc",
+    "expected_attendance": 3560,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 3560 is 3,000 or more (medium). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Majestic Princess 7am-7pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1252,6 +1466,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "24c5a700-539d-4091-acda-40b3959ad1b5",
+    "title": "Cruise: Majestic Princess",
+    "short_title": "Cruise",
+    "start_date": "2027-04-22",
+    "end_date": "2027-04-22",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "medium",
+    "status": "tbc",
+    "expected_attendance": 3560,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 3560 is 3,000 or more (medium). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Majestic Princess 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "4975c4c7-e04e-46d4-b61b-4905f704a3b6",
     "title": "Joe Lycett",
     "start_date": "2027-04-22",
@@ -1276,6 +1505,49 @@
     "expected_attendance": 13000,
     "source_url": "https://3arena.ie/events/rod-stewart",
     "notes": "Impact: 3Arena (Docklands, about 1.5 km from Temple Bar) holds 13,000+, so high with no proximity uplift. Status: 3Arena event page lists the 2027 date(s). Expected attendance is the published venue capacity (\"over 13,000\", 3arena.ie/about). 2 consecutive nights (Fri 23 Apr 2027 & Sat 24 Apr 2027). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "2fef7464-c2f9-4065-b534-0b74adb41874",
+    "title": "The Spring PTSB Ideal Home Show 2027",
+    "short_title": "Ideal Home",
+    "start_date": "2027-04-23",
+    "end_date": "2027-04-25",
+    "category": "conference",
+    "venue": "RDS",
+    "impact": "low",
+    "status": "confirmed",
+    "source_url": "https://www.rds.ie/whats-on",
+    "notes": "Impact: Consumer home show at the RDS; visitor numbers not stated. Status: RDS what's-on listing states these 2027 dates. Visitor numbers are not stated on the listing. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "da9e9a90-838d-4892-84ec-c2f87ffdae9c",
+    "title": "Cruise: Viking Libra",
+    "short_title": "Cruise",
+    "start_date": "2027-04-24",
+    "end_date": "2027-04-24",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 998,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 998 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "49e004b7-a967-4309-9211-4ee7d1329942",
+    "title": "Dublin Coffee Festival",
+    "short_title": "Coffee Fest",
+    "start_date": "2027-04-24",
+    "end_date": "2027-04-25",
+    "category": "conference",
+    "venue": "RDS",
+    "impact": "low",
+    "status": "tbc",
+    "source_url": "https://www.rds.ie/whats-on",
+    "notes": "Impact: Consumer festival at the RDS; visitor numbers not stated. Status: The RDS listing shows 24-25 April 2027 but titles the event \"Dublin Coffee Festival 2026\", so the year may be a stale label; confirm with the organiser. Visitor numbers are not stated on the listing. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1304,6 +1576,20 @@
     "status": "confirmed",
     "source_url": "https://www.avivastadium.ie/whats-on/energia-all-ireland-men-womens-finals-2027",
     "notes": "Impact: Club rugby finals double-header, crowd not stated; judged 2,000-9,999 (medium). Status: Aviva Stadium event page states Sunday 25 April 2027. Kick-off times TBC. Men's and women's finals. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "e6c05115-5544-4913-a12f-a98bb7dff785",
+    "title": "ICSE 2027 (Software Engineering Conference)",
+    "short_title": "ICSE 2027",
+    "start_date": "2027-04-25",
+    "end_date": "2027-05-01",
+    "category": "conference",
+    "venue": "Convention Centre Dublin",
+    "impact": "low",
+    "status": "confirmed",
+    "source_url": "https://www.theccd.ie/event/international-conference-on-software-engineering-ics/",
+    "notes": "Impact: Convention Centre Dublin (Spencer Dock, about 1.7 km from Temple Bar); delegate numbers not stated on the page, so low. Status: The CCD event page states the 2027 date(s). Core conference days are Wednesday 28 to Friday 30 April. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1350,6 +1636,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "9c10c809-c451-44cf-ab20-8962b697c8b3",
+    "title": "Cruise: Borealis",
+    "short_title": "Cruise",
+    "start_date": "2027-05-01",
+    "end_date": "2027-05-01",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 1360,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 1360 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Borealis early morning-late afternoon. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "27f02f85-1a72-4a1d-b2f3-d703f48c57cf",
     "title": "Thirty Seconds to Mars",
     "short_title": "30STM",
@@ -1362,6 +1663,21 @@
     "expected_attendance": 13000,
     "source_url": "https://3arena.ie/events/thirty-seconds-to-mars",
     "notes": "Impact: 3Arena (Docklands, about 1.5 km from Temple Bar) holds 13,000+, so high with no proximity uplift. Status: 3Arena event page lists the 2027 date(s). Expected attendance is the published venue capacity (\"over 13,000\", 3arena.ie/about). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "b7278571-0717-438c-9567-2792cd3ea222",
+    "title": "Cruise: Viking Libra",
+    "short_title": "Cruise",
+    "start_date": "2027-05-02",
+    "end_date": "2027-05-02",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 998,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 998 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1408,6 +1724,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "3a96a01a-7585-4ff7-9a00-19e7551ee296",
+    "title": "Cruise: Majestic Princess",
+    "short_title": "Cruise",
+    "start_date": "2027-05-04",
+    "end_date": "2027-05-04",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "medium",
+    "status": "tbc",
+    "expected_attendance": 3560,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 3560 is 3,000 or more (medium). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Majestic Princess 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "780b86a4-d20f-460c-8eca-3d60448e0766",
     "title": "The Kavanaghs: Married With Parents",
     "short_title": "Kavanaghs",
@@ -1451,6 +1782,66 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "c0fe9b8d-dcf9-4f5c-ad7b-3bbc97cce151",
+    "title": "Cruise: Celebrity Eclipse",
+    "short_title": "Cruise",
+    "start_date": "2027-05-09",
+    "end_date": "2027-05-09",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2852,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2852 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Celebrity Eclipse 8am-10pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "66676631-1e98-48de-a5d6-e0c8ab099c1c",
+    "title": "Cruise: Viking Vela",
+    "short_title": "Cruise",
+    "start_date": "2027-05-10",
+    "end_date": "2027-05-10",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 998,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 998 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "38777767-bfe3-4c87-919d-b2d4ae6a1d1b",
+    "title": "Cruise: Nieuw Statendam",
+    "short_title": "Cruise",
+    "start_date": "2027-05-11",
+    "end_date": "2027-05-11",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2666,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2666 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Nieuw Statendam 8am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "d66234df-380b-4b39-bc86-af55f0bbf13c",
+    "title": "Cruise: AIDAsol + Oceania Insignia",
+    "short_title": "Cruise ×2",
+    "start_date": "2027-05-12",
+    "end_date": "2027-05-12",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2858,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2858 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: AIDAsol 10am-8pm; Oceania Insignia 8am-10pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "5d690f46-40e2-48bd-90a6-cecc493e1a12",
     "title": "Weezer",
     "start_date": "2027-05-12",
@@ -1462,6 +1853,21 @@
     "expected_attendance": 13000,
     "source_url": "https://3arena.ie/events/weezer",
     "notes": "Impact: 3Arena (Docklands, about 1.5 km from Temple Bar) holds 13,000+, so high with no proximity uplift. Status: 3Arena event page lists the 2027 date(s). Expected attendance is the published venue capacity (\"over 13,000\", 3arena.ie/about). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "41bfa3ed-4b31-4eff-bda3-7c45ca112a93",
+    "title": "Cruise: Viking Saturn",
+    "short_title": "Cruise",
+    "start_date": "2027-05-13",
+    "end_date": "2027-05-13",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 930,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 930 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1477,6 +1883,35 @@
     "expected_attendance": 13000,
     "source_url": "https://3arena.ie/events/jay-shetty",
     "notes": "Impact: 3Arena (Docklands, about 1.5 km from Temple Bar) holds 13,000+, so high with no proximity uplift. Status: 3Arena event page lists the 2027 date(s). Expected attendance is the published venue capacity (\"over 13,000\", 3arena.ie/about). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "088f7fcb-d43c-46c4-94c8-f482b662a901",
+    "title": "AnimeCon",
+    "short_title": "AnimeCon",
+    "start_date": "2027-05-14",
+    "end_date": "2027-05-16",
+    "category": "conference",
+    "venue": "RDS",
+    "impact": "low",
+    "status": "confirmed",
+    "source_url": "https://www.rds.ie/whats-on",
+    "notes": "Impact: Fan convention at the RDS; visitor numbers not stated. Status: RDS what's-on listing states these 2027 dates. Visitor numbers are not stated on the listing. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "5297e1b2-980f-461b-8f3d-7aee234f4439",
+    "title": "Cruise: Seven Seas Voyager",
+    "short_title": "Cruise",
+    "start_date": "2027-05-14",
+    "end_date": "2027-05-14",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 708,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 708 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Seven Seas Voyager 7am-5pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1506,6 +1941,21 @@
     "status": "tbc",
     "source_url": "https://www.irishexaminer.com/sport/gaa/arid-41920468.html",
     "notes": "Impact: Provincial finals draw 10,000+ to Croke Park; venue not confirmed. Status: Provisional dates reported by the Irish Examiner (weekend of 15/16 May); the GAA has not published the 2027 fixtures. Date is a provisional weekend, not a confirmed match day. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "65007c5a-a379-4c76-8938-674f6f985106",
+    "title": "Cruise: Majestic Princess",
+    "short_title": "Cruise",
+    "start_date": "2027-05-16",
+    "end_date": "2027-05-16",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "medium",
+    "status": "tbc",
+    "expected_attendance": 3560,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 3560 is 3,000 or more (medium). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Majestic Princess 7am-7pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1539,6 +1989,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "f9cb7cf2-7757-40b2-b80a-1fa5947158c7",
+    "title": "Cruise: Viking Vela",
+    "short_title": "Cruise",
+    "start_date": "2027-05-18",
+    "end_date": "2027-05-18",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 998,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 998 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "7fb59186-1c31-44b2-85fa-a20b19a37fb6",
     "title": "Paranormal Activity",
     "short_title": "Paranormal",
@@ -1550,6 +2015,64 @@
     "status": "confirmed",
     "source_url": "https://www.bordgaisenergytheatre.ie/show/paranormal-activity/",
     "notes": "Impact: Theatre of roughly 2,000 seats (capacity not read from a page), so medium; Grand Canal Dock is about 1.5 km from Temple Bar. Status: Bord Gáis Energy Theatre show page lists the 2027 dates. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "a9d8e7a1-baf7-4a31-9c15-9841b7677597",
+    "title": "Cruise: Viking Sky",
+    "short_title": "Cruise",
+    "start_date": "2027-05-19",
+    "end_date": "2027-05-19",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 930,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 930 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "3f45c74c-588d-4407-b1d3-06f45b54645e",
+    "title": "National Manufacturing & Supply Chain Conference and Exhibition 2027",
+    "short_title": "Mfg Conf",
+    "start_date": "2027-05-19",
+    "end_date": "2027-05-20",
+    "category": "conference",
+    "venue": "RDS",
+    "impact": "low",
+    "status": "confirmed",
+    "source_url": "https://www.rds.ie/whats-on",
+    "notes": "Impact: Trade conference at the RDS; delegate numbers not stated. Status: RDS what's-on listing states these 2027 dates. Visitor numbers are not stated on the listing. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "97a31518-4163-4773-9597-5fd2f7ccd1a1",
+    "title": "CIPD Annual Conference",
+    "short_title": "CIPD Conf",
+    "start_date": "2027-05-20",
+    "end_date": "2027-05-20",
+    "category": "conference",
+    "venue": "RDS",
+    "impact": "low",
+    "status": "confirmed",
+    "source_url": "https://www.rds.ie/whats-on",
+    "notes": "Impact: HR conference at the RDS; delegate numbers not stated. Status: RDS what's-on listing states these 2027 dates. Visitor numbers are not stated on the listing. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "e0ad2ca6-35c7-4111-86d3-50a252792db2",
+    "title": "Cruise: Silver Dawn",
+    "short_title": "Cruise",
+    "start_date": "2027-05-22",
+    "end_date": "2027-05-22",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 596,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 596 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Silver Dawn 8am-10pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1567,6 +2090,35 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "a58f3010-c5e4-49ac-ae5e-8b70499bcb44",
+    "title": "Cruise: Oceania Insignia",
+    "short_title": "Cruise",
+    "start_date": "2027-05-24",
+    "end_date": "2027-05-24",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 684,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 684 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Oceania Insignia 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "aaf4667c-af37-49e6-b454-613acf739c16",
+    "title": "RAPS Euro Convergence 2027",
+    "short_title": "RAPS",
+    "start_date": "2027-05-25",
+    "end_date": "2027-05-25",
+    "category": "conference",
+    "venue": "Convention Centre Dublin",
+    "impact": "low",
+    "status": "confirmed",
+    "source_url": "https://www.theccd.ie/event/raps-euro-convergence-2027/",
+    "notes": "Impact: Convention Centre Dublin (Spencer Dock, about 1.7 km from Temple Bar); delegate numbers not stated on the page, so low. Status: The CCD event page states the 2027 date(s). The events list shows 25 May 2027; the page does not state the duration, so only the start day is shown. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "39dcaede-51e5-4821-9a29-ecf959802519",
     "title": "Dracula",
     "short_title": "Dracula",
@@ -1578,6 +2130,21 @@
     "status": "confirmed",
     "source_url": "https://www.bordgaisenergytheatre.ie/show/dracula/",
     "notes": "Impact: Theatre of roughly 2,000 seats (capacity not read from a page), so medium; Grand Canal Dock is about 1.5 km from Temple Bar. Status: Bord Gáis Energy Theatre show page lists the 2027 dates. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "3b0c6694-78b9-4af0-b4f6-392ab44d6575",
+    "title": "Cruise: Viking Mira",
+    "short_title": "Cruise",
+    "start_date": "2027-05-27",
+    "end_date": "2027-05-27",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 998,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 998 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1609,6 +2176,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "d92242cd-13ec-4633-8d89-31f31bc6af48",
+    "title": "Cruise: Majestic Princess",
+    "short_title": "Cruise",
+    "start_date": "2027-05-29",
+    "end_date": "2027-05-29",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "medium",
+    "status": "tbc",
+    "expected_attendance": 3560,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 3560 is 3,000 or more (medium). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Majestic Princess 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "6a317055-9ab1-4545-a30c-f5a0583e40e5",
     "title": "Nickelback",
     "start_date": "2027-05-30",
@@ -1637,6 +2219,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "5b630468-0b10-4696-a8ae-a0efa26da1c8",
+    "title": "Cruise: Artania",
+    "short_title": "Cruise",
+    "start_date": "2027-05-31",
+    "end_date": "2027-05-31",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 1122,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 1122 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Artania 8am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "e0503788-167f-4fb6-817d-dcc7e10de123",
     "title": "UK Spring Bank Holiday",
     "short_title": "UK Spring",
@@ -1648,6 +2245,21 @@
     "status": "confirmed",
     "source_url": "https://www.gov.uk/bank-holidays",
     "notes": "Impact: UK weekend visitors (bank holiday weekend 29-31 May); not an Irish holiday.. Status: gov.uk bank holidays page lists 31 May 2027 (England and Wales; also Northern Ireland). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "bc9a931f-f2f8-4ae0-8177-064119dad385",
+    "title": "Cruise: Norwegian Star",
+    "short_title": "Cruise",
+    "start_date": "2027-06-01",
+    "end_date": "2027-06-01",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2348,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2348 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Norwegian Star 7am-8pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1663,6 +2275,21 @@
     "expected_attendance": 13000,
     "source_url": "https://3arena.ie/events/fall-out-boy",
     "notes": "Impact: 3Arena (Docklands, about 1.5 km from Temple Bar) holds 13,000+, so high with no proximity uplift. Status: 3Arena event page lists the 2027 date(s). Expected attendance is the published venue capacity (\"over 13,000\", 3arena.ie/about). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "2b82ffb2-81d0-4ec6-ab3b-214fbcd8f422",
+    "title": "Cruise: AIDAsol",
+    "short_title": "Cruise",
+    "start_date": "2027-06-02",
+    "end_date": "2027-06-02",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2174,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2174 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: AIDAsol 10am-8pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1695,6 +2322,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "4e3fe3d7-73a1-4c5a-9c22-edf37467fa2f",
+    "title": "Cruise: Viking Vesta",
+    "short_title": "Cruise",
+    "start_date": "2027-06-05",
+    "end_date": "2027-06-05",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 998,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 998 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "73fdc305-09eb-4cab-b082-c2d434c5f0e7",
     "title": "Forbidden Fruit",
     "short_title": "Forb Fruit",
@@ -1721,6 +2363,21 @@
     "expected_attendance": 13000,
     "source_url": "https://3arena.ie/events/paul-heaton",
     "notes": "Impact: 3Arena (Docklands, about 1.5 km from Temple Bar) holds 13,000+, so high with no proximity uplift. Status: 3Arena event page lists the 2027 date(s). Expected attendance is the published venue capacity (\"over 13,000\", 3arena.ie/about). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "9b31e0cc-5933-43e9-96c6-54820bd5e88d",
+    "title": "Cruise: Balmoral",
+    "short_title": "Cruise",
+    "start_date": "2027-06-06",
+    "end_date": "2027-06-06",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 1325,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 1325 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Balmoral early morning-early evening. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1767,6 +2424,36 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "297ed0c3-032e-4d11-9dc2-fd78a090abbd",
+    "title": "Cruise: Viking Mars",
+    "short_title": "Cruise",
+    "start_date": "2027-06-08",
+    "end_date": "2027-06-08",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 930,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 930 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "139b6e5d-cb41-4d04-86c1-d134eb0b905a",
+    "title": "Cruise: Nieuw Statendam",
+    "short_title": "Cruise",
+    "start_date": "2027-06-09",
+    "end_date": "2027-06-09",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2666,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2666 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Nieuw Statendam 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "a75aca07-4053-4907-8997-8a24fd8b9aff",
     "title": "Taste of Dublin",
     "short_title": "Taste Dublin",
@@ -1795,6 +2482,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "b0fa99e0-97b7-4f3d-9ad0-2c205400180d",
+    "title": "Cruise: Norwegian Star + Star Explorer",
+    "short_title": "Cruise ×2",
+    "start_date": "2027-06-11",
+    "end_date": "2027-06-11",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2572,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2572 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Norwegian Star 7am-7pm; Star Explorer 7am-6pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "f941f24f-9bde-4584-aa5f-e1160011c9bc",
     "title": "RTÉ Concert Orchestra Performs the Songs of David Bowie",
     "short_title": "Bowie RTE CO",
@@ -1806,6 +2508,35 @@
     "status": "confirmed",
     "source_url": "https://www.bordgaisenergytheatre.ie/show/rte-concert-orchestra-performs-the-songs-of-david-bowie/",
     "notes": "Impact: Theatre of roughly 2,000 seats (capacity not read from a page), so medium; Grand Canal Dock is about 1.5 km from Temple Bar. Status: Bord Gáis Energy Theatre show page lists the 2027 dates. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "2d879ecc-2797-4ed2-9af9-4210723705d9",
+    "title": "Cruise: Seven Seas Splendor",
+    "short_title": "Cruise",
+    "start_date": "2027-06-13",
+    "end_date": "2027-06-13",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 750,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 750 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Seven Seas Splendor 7am-5pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "65dafcd3-00c5-4a43-80d3-29aa1adefe99",
+    "title": "European Power Platform Conference 2027",
+    "short_title": "EPPC 2027",
+    "start_date": "2027-06-14",
+    "end_date": "2027-06-17",
+    "category": "conference",
+    "venue": "Convention Centre Dublin",
+    "impact": "medium",
+    "status": "tbc",
+    "source_url": "https://www.theccd.ie/event/eppc-2027/",
+    "notes": "Impact: More than 2,000 delegates (stated on the page), but a trade conference away from the centre; judged medium. Status: The events list shows 14 June 2027 and the page says \"four days\", so 14-17 June is inferred; the end date is not stated. Page: \"more than 2,000\" delegates over four days. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1821,6 +2552,21 @@
     "expected_attendance": 13000,
     "source_url": "https://3arena.ie/events/evanescence",
     "notes": "Impact: 3Arena (Docklands, about 1.5 km from Temple Bar) holds 13,000+, so high with no proximity uplift. Status: 3Arena event page lists the 2027 date(s). Expected attendance is the published venue capacity (\"over 13,000\", 3arena.ie/about). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "d688cecf-8f3b-49ed-9782-29b1a61903d8",
+    "title": "Cruise: Norwegian Star",
+    "short_title": "Cruise",
+    "start_date": "2027-06-15",
+    "end_date": "2027-06-15",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2348,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2348 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Norwegian Star 7am-8pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1893,6 +2639,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "85ebf964-e19f-4ee4-bc14-6eeba0717728",
+    "title": "Cruise: Azamara Journey",
+    "short_title": "Cruise",
+    "start_date": "2027-06-19",
+    "end_date": "2027-06-19",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 690,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 690 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Azamara Journey arr 6am. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "ac62ffad-4a94-42c7-9a54-eda0020f67c2",
     "title": "Kingfishr",
     "start_date": "2027-06-19",
@@ -1920,6 +2681,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "08388a60-d69f-494f-8aed-32bec0a55299",
+    "title": "Cruise: Azamara Journey",
+    "short_title": "Cruise",
+    "start_date": "2027-06-20",
+    "end_date": "2027-06-20",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 690,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 690 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Azamara Journey dep 8pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "1849acb6-fe1e-4d19-9e03-4e06882a8879",
     "title": "Alex Warren",
     "short_title": "A Warren",
@@ -1931,6 +2707,21 @@
     "status": "confirmed",
     "source_url": "https://www.transportforireland.ie/events/alex-warren-concert-at-malahide-castle-tue-22-june-2027/",
     "notes": "Impact: Outdoor concert 14 km from the centre; crowd not stated, judged medium. Status: Transport for Ireland event page states Tue 22nd Jun 2027. Doors 17:00. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "df52f313-cc47-4e6d-a757-4bafad9bcf6f",
+    "title": "Cruise: AIDAsol",
+    "short_title": "Cruise",
+    "start_date": "2027-06-22",
+    "end_date": "2027-06-22",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2174,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2174 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: AIDAsol 10am-8pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1978,6 +2769,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "025b1fe4-9761-4d4d-8ed5-d6f152128241",
+    "title": "Cruise: Viking Sea",
+    "short_title": "Cruise",
+    "start_date": "2027-06-23",
+    "end_date": "2027-06-23",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 930,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 930 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "40c45a87-3ef1-45bf-9c68-9f22d8413ca9",
     "title": "Dublin Pride Festival",
     "short_title": "Pride Fest",
@@ -2005,6 +2811,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "f21a1034-6044-4000-bd20-eb6f71ac4a97",
+    "title": "Cruise: Seven Seas Splendor",
+    "short_title": "Cruise",
+    "start_date": "2027-06-24",
+    "end_date": "2027-06-24",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 750,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 750 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Seven Seas Splendor 8am-6pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "b0006771-06aa-40b8-8614-260b3176c508",
     "title": "Kacey Musgraves",
     "short_title": "K Musgraves",
@@ -2016,6 +2837,21 @@
     "status": "confirmed",
     "source_url": "https://www.transportforireland.ie/events/kacey-musgraves-concert-at-fairview-park-dublin-24th-jun-2027/",
     "notes": "Impact: Outdoor park concert about 3 km from the centre; crowd not stated, judged medium. Status: Transport for Ireland event page lists Thu 24th Jun 2027. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "d6eda7fc-84fa-49ea-ac2f-66e25d056350",
+    "title": "Cruise: Zuiderdam",
+    "short_title": "Cruise",
+    "start_date": "2027-06-26",
+    "end_date": "2027-06-26",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 1964,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 1964 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Zuiderdam 7am-7pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2061,6 +2897,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "37d52399-7301-4a79-a442-e15d61ce8c1f",
+    "title": "Cruise: Norwegian Star",
+    "short_title": "Cruise",
+    "start_date": "2027-06-27",
+    "end_date": "2027-06-27",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2348,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2348 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Norwegian Star 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "3e8f435f-2321-477e-9752-2f819eeb8e55",
     "title": "Chicago",
     "short_title": "Chicago",
@@ -2072,6 +2923,21 @@
     "status": "confirmed",
     "source_url": "https://www.bordgaisenergytheatre.ie/show/chicago-2/",
     "notes": "Impact: Theatre of roughly 2,000 seats (capacity not read from a page), so medium; Grand Canal Dock is about 1.5 km from Temple Bar. Status: Bord Gáis Energy Theatre show page lists the 2027 dates. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "11a519ec-57ea-47fb-a655-278c70b7b205",
+    "title": "Cruise: Regal Princess",
+    "short_title": "Cruise",
+    "start_date": "2027-06-29",
+    "end_date": "2027-06-29",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "medium",
+    "status": "tbc",
+    "expected_attendance": 3560,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 3560 is 3,000 or more (medium). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Regal Princess 7am-7pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2118,6 +2984,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "2fd5e99c-aa7b-4be7-94db-e26f764d5852",
+    "title": "Cruise: Viking Vesta",
+    "short_title": "Cruise",
+    "start_date": "2027-07-02",
+    "end_date": "2027-07-02",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 998,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 998 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "1642ffd9-c147-40f3-bd95-5b7123fb4eb0",
     "title": "GAA: All-Ireland Hurling Semi-Finals",
     "short_title": "AI SHC SFs",
@@ -2160,6 +3041,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "a81c538c-3c83-46c6-8bf7-92b4ead84d93",
+    "title": "Cruise: Azamara Journey",
+    "short_title": "Cruise",
+    "start_date": "2027-07-10",
+    "end_date": "2027-07-10",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 690,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 690 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Azamara Journey arr 8am. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "14c5b45d-ffa9-4865-8780-9e1a7c2e1c40",
     "title": "GAA: All-Ireland Football Semi-Finals",
     "short_title": "AI SFC SFs",
@@ -2172,6 +3068,21 @@
     "expected_attendance": 82300,
     "source_url": "https://www.irishexaminer.com/sport/gaa/arid-41920468.html",
     "notes": "Impact: Croke Park capacity is peak. Status: Provisional weekend (10/11 July) reported by the Irish Examiner; not yet published by the GAA. Attendance is the published Croke Park capacity (crokepark.ie/stadium). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "ce1669b0-359f-442e-b936-28e1a6d70b26",
+    "title": "Cruise: Azamara Journey",
+    "short_title": "Cruise",
+    "start_date": "2027-07-11",
+    "end_date": "2027-07-11",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 690,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 690 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Azamara Journey dep 6pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2189,6 +3100,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "7a56921f-134a-4456-897b-cba8eaba74fc",
+    "title": "Cruise: Oceania Vista",
+    "short_title": "Cruise",
+    "start_date": "2027-07-13",
+    "end_date": "2027-07-13",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 1200,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 1200 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Oceania Vista 8am-5pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "4f9fa77d-f53f-4838-94de-80394707a61d",
     "title": "Hadestown",
     "short_title": "Hadestown",
@@ -2200,6 +3126,51 @@
     "status": "confirmed",
     "source_url": "https://www.bordgaisenergytheatre.ie/show/hadestown/",
     "notes": "Impact: Theatre of roughly 2,000 seats (capacity not read from a page), so medium; Grand Canal Dock is about 1.5 km from Temple Bar. Status: Bord Gáis Energy Theatre show page lists the 2027 dates. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "691365d4-069a-4cbb-8989-645231053397",
+    "title": "Cruise: Viking Mira",
+    "short_title": "Cruise",
+    "start_date": "2027-07-14",
+    "end_date": "2027-07-14",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 998,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 998 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "4f0274a5-3f10-4471-b45e-883dd324a8b7",
+    "title": "Cruise: Majestic Princess",
+    "short_title": "Cruise",
+    "start_date": "2027-07-15",
+    "end_date": "2027-07-15",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "medium",
+    "status": "tbc",
+    "expected_attendance": 3560,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 3560 is 3,000 or more (medium). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Majestic Princess 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "9279f999-15e6-4461-a1dd-b774cd40c112",
+    "title": "Cruise: Carnival Miracle",
+    "short_title": "Cruise",
+    "start_date": "2027-07-16",
+    "end_date": "2027-07-16",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2134,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2134 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Carnival Miracle 7:30am-5:30pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2247,6 +3218,51 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "5855d039-5f07-431f-b089-fc7358aa6964",
+    "title": "Cruise: Norwegian Star",
+    "short_title": "Cruise",
+    "start_date": "2027-07-21",
+    "end_date": "2027-07-21",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2348,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2348 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Norwegian Star 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "8bc792e0-ae57-499f-b30c-0a84eb9f2635",
+    "title": "Cruise: Viking Mira",
+    "short_title": "Cruise",
+    "start_date": "2027-07-22",
+    "end_date": "2027-07-22",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 998,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 998 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "a96a7dda-15e5-4188-ba79-de27634ec889",
+    "title": "Cruise: Seven Seas Mariner",
+    "short_title": "Cruise",
+    "start_date": "2027-07-25",
+    "end_date": "2027-07-25",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 700,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 700 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Seven Seas Mariner 8am-6pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "2f3df208-c75e-4eed-ab8e-2e0eb53edc44",
     "title": "GAA: All-Ireland Football Final",
     "short_title": "AI FootFinal",
@@ -2259,6 +3275,21 @@
     "expected_attendance": 82300,
     "source_url": "https://www.irishexaminer.com/sport/gaa/arid-41920468.html",
     "notes": "Impact: Croke Park capacity is peak. Status: Provisional date (25 July) reported by the Irish Examiner; a motion at Congress in February 2027 could move the final to August. Attendance is the published Croke Park capacity (crokepark.ie/stadium). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "225a85b8-922f-498c-9572-652c38a2e55f",
+    "title": "Cruise: Majestic Princess",
+    "short_title": "Cruise",
+    "start_date": "2027-07-27",
+    "end_date": "2027-07-27",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "medium",
+    "status": "tbc",
+    "expected_attendance": 3560,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 3560 is 3,000 or more (medium). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Majestic Princess 7am-7pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2276,6 +3307,36 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "b5abd5ce-2835-4704-aaa0-ddd083f49078",
+    "title": "Cruise: Seven Seas Splendor",
+    "short_title": "Cruise",
+    "start_date": "2027-07-28",
+    "end_date": "2027-07-28",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 750,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 750 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Seven Seas Splendor 7am-5pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "0f0066f3-cf2a-4581-bddd-98e663c5201d",
+    "title": "Cruise: AIDAbella",
+    "short_title": "Cruise",
+    "start_date": "2027-07-30",
+    "end_date": "2027-07-30",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2030,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2030 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: AIDAbella 9am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "ffe7520f-3e5b-4bd6-89f3-9453ff8f6d9a",
     "title": "August Bank Holiday",
     "short_title": "Aug BH",
@@ -2287,6 +3348,36 @@
     "status": "confirmed",
     "source_url": "https://www.citizensinformation.ie/en/employment/employment-rights-and-conditions/leave-and-holidays/public-holidays-in-ireland/",
     "notes": "Impact: Irish public holiday (first Monday in August) giving a long weekend in peak tourist season.. Status: Citizens Information lists this 2027 public holiday date. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "609fea33-2904-439b-82b0-d6391b414ef5",
+    "title": "Cruise: Norwegian Star",
+    "short_title": "Cruise",
+    "start_date": "2027-08-02",
+    "end_date": "2027-08-02",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2348,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2348 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Norwegian Star 7am-8pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "cb64b628-bf21-4da6-8e4a-449274152793",
+    "title": "Cruise: AIDAsol",
+    "short_title": "Cruise",
+    "start_date": "2027-08-04",
+    "end_date": "2027-08-04",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2174,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2174 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: AIDAsol 10am-8pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2304,6 +3395,81 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "2ff7a4cb-00d3-4419-9e7e-4f27961cc073",
+    "title": "Cruise: Volendam",
+    "short_title": "Cruise",
+    "start_date": "2027-08-06",
+    "end_date": "2027-08-06",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 1432,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 1432 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Volendam 8am-10pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "d61f9c49-1013-475f-95ce-cab68f1175d5",
+    "title": "Cruise: Amadea",
+    "short_title": "Cruise",
+    "start_date": "2027-08-07",
+    "end_date": "2027-08-07",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 580,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 580 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Amadea 9am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "475f669f-6257-4cb8-a3c4-19100c120fa3",
+    "title": "Cruise: Majestic Princess",
+    "short_title": "Cruise",
+    "start_date": "2027-08-08",
+    "end_date": "2027-08-08",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "medium",
+    "status": "tbc",
+    "expected_attendance": 3560,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 3560 is 3,000 or more (medium). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Majestic Princess 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "d242bfcd-191e-400c-83e7-2741727755cb",
+    "title": "Cruise: Viking Mars",
+    "short_title": "Cruise",
+    "start_date": "2027-08-09",
+    "end_date": "2027-08-09",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 930,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 930 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "b0c3b181-6f90-49ad-b375-4d590209932c",
+    "title": "Cruise: Norwegian Star",
+    "short_title": "Cruise",
+    "start_date": "2027-08-10",
+    "end_date": "2027-08-10",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2348,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2348 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Norwegian Star 9am-8pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "f67ce716-8699-4085-8912-ff5faa6f9699",
     "title": "Hairspray",
     "short_title": "Hairspray",
@@ -2315,6 +3481,95 @@
     "status": "confirmed",
     "source_url": "https://www.bordgaisenergytheatre.ie/show/hairspray/",
     "notes": "Impact: Theatre of roughly 2,000 seats (capacity not read from a page), so medium; Grand Canal Dock is about 1.5 km from Temple Bar. Status: Bord Gáis Energy Theatre show page lists the 2027 dates. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "d6ebf692-634e-4522-8481-45c7537f8afd",
+    "title": "Cruise: Celebrity Eclipse",
+    "short_title": "Cruise",
+    "start_date": "2027-08-11",
+    "end_date": "2027-08-11",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2852,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2852 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Celebrity Eclipse 8am-10pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "e3bf3947-63a3-460a-b979-61816529e283",
+    "title": "Cruise: Star Explorer",
+    "short_title": "Cruise",
+    "start_date": "2027-08-12",
+    "end_date": "2027-08-12",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 224,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 224 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Star Explorer 7am-6pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "50e09f79-f2bf-47ae-9d50-27737bb8c726",
+    "title": "Cruise: Viking Vela",
+    "short_title": "Cruise",
+    "start_date": "2027-08-14",
+    "end_date": "2027-08-14",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 998,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 998 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "ee3ce578-7933-452c-87d1-03214b27a405",
+    "title": "Cruise: Azamara Quest",
+    "short_title": "Cruise",
+    "start_date": "2027-08-15",
+    "end_date": "2027-08-15",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 698,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 698 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Azamara Quest 9:30am-10pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "1fbb470c-4dba-4aba-9fb9-cd94e8897487",
+    "title": "Congress of IASSIDD Europe",
+    "short_title": "IASSIDD",
+    "start_date": "2027-08-17",
+    "end_date": "2027-08-20",
+    "category": "conference",
+    "venue": "Convention Centre Dublin",
+    "impact": "low",
+    "status": "confirmed",
+    "source_url": "https://www.theccd.ie/event/congress-of-iassidd-europe/",
+    "notes": "Impact: Convention Centre Dublin (Spencer Dock, about 1.7 km from Temple Bar); delegate numbers not stated on the page, so low. Status: The CCD event page states the 2027 date(s). Page: Tuesday 17th to Friday 20th August 2027. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "908dcf3a-f487-4c79-a86a-495163922fb6",
+    "title": "Cruise: Nieuw Statendam",
+    "short_title": "Cruise",
+    "start_date": "2027-08-17",
+    "end_date": "2027-08-17",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2666,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2666 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Nieuw Statendam 7am-7pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2347,6 +3602,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "9b5e8f0a-cae4-4931-9054-c425fab2e64d",
+    "title": "Cruise: Majestic Princess",
+    "short_title": "Cruise",
+    "start_date": "2027-08-20",
+    "end_date": "2027-08-20",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "medium",
+    "status": "tbc",
+    "expected_attendance": 3560,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 3560 is 3,000 or more (medium). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Majestic Princess 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "71ba21c7-15b9-427d-9fa3-49497df2ead6",
     "title": "Harry Styles (Together, Together)",
     "short_title": "H Styles",
@@ -2362,6 +3632,21 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "2bd7d7ad-80f4-4699-9172-c4fb82d21557",
+    "title": "Cruise: Viking Sea",
+    "short_title": "Cruise",
+    "start_date": "2027-08-21",
+    "end_date": "2027-08-21",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 930,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 930 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "f559812d-7166-41c3-b04b-6810f6695ead",
     "title": "Sonny Fodera",
     "short_title": "S Fodera",
@@ -2373,6 +3658,21 @@
     "status": "confirmed",
     "source_url": "https://www.transportforireland.ie/events/sonny-foder-concert-at-imma-dublin-the-irish-museum-of-modern-art-21-aug-2027/",
     "notes": "Impact: Outdoor show about 2.5 km from the centre; crowd not stated, judged medium. Status: Transport for Ireland event page states Sat 21st Aug 2027. Doors 17:00. Venue shown as IMMA (Royal Hospital Kilmainham). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "99af9d1a-9856-460b-b3a0-47bdc66ed088",
+    "title": "Cruise: Norwegian Star",
+    "short_title": "Cruise",
+    "start_date": "2027-08-22",
+    "end_date": "2027-08-22",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2348,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2348 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Norwegian Star 7am-6pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2404,6 +3704,36 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "93180418-b683-4ed3-b06e-d27cae3cf79f",
+    "title": "Cruise: Carnival Miracle",
+    "short_title": "Cruise",
+    "start_date": "2027-08-26",
+    "end_date": "2027-08-26",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2134,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2134 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Carnival Miracle 7:30am-5:30pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "bd53075f-5f3f-4c58-86a9-1a5ff6b0b358",
+    "title": "Cruise: Viking Vesta",
+    "short_title": "Cruise",
+    "start_date": "2027-08-27",
+    "end_date": "2027-08-27",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 998,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 998 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "18546e3b-d618-43d1-9b3f-7584ee443b19",
     "title": "Pitt v Wisconsin (Aer Lingus College Football Classic)",
     "short_title": "Pitt v Wisc",
@@ -2419,6 +3749,36 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "e811b751-7058-47e2-a0c8-8e7207328ca2",
+    "title": "Cruise: Azamara Journey + Viking Sky",
+    "short_title": "Cruise ×2",
+    "start_date": "2027-08-29",
+    "end_date": "2027-08-29",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 1620,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 1620 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Azamara Journey arr 6am. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "38cc7209-caa1-4651-ba1f-b004d942b33b",
+    "title": "Cruise: Azamara Journey + Costa Favolosa",
+    "short_title": "Cruise ×2",
+    "start_date": "2027-08-30",
+    "end_date": "2027-08-30",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "medium",
+    "status": "tbc",
+    "expected_attendance": 3702,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 3702 is 3,000 or more (medium). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Azamara Journey dep 6pm; Costa Favolosa 9am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "0009ac75-6a18-4ab5-9dad-e5792d55ce4c",
     "title": "UK Summer Bank Holiday",
     "short_title": "UK Summer",
@@ -2430,6 +3790,50 @@
     "status": "confirmed",
     "source_url": "https://www.gov.uk/bank-holidays",
     "notes": "Impact: UK weekend visitors (bank holiday weekend 28-30 Aug); not an Irish holiday.. Status: gov.uk bank holidays page lists 30 August 2027 (England, Wales and Northern Ireland). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "634b70f6-4dc3-4e9a-9b5c-eff7712350a5",
+    "title": "Cruise: Seven Seas Grandeur",
+    "short_title": "Cruise",
+    "start_date": "2027-08-31",
+    "end_date": "2027-08-31",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 746,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 746 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Seven Seas Grandeur 8am-5pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "baef15fc-6b32-4418-807b-c8b256df67de",
+    "title": "SSIEM Annual Symposium 2027",
+    "short_title": "SSIEM",
+    "start_date": "2027-08-31",
+    "end_date": "2027-09-03",
+    "category": "conference",
+    "venue": "Convention Centre Dublin",
+    "impact": "low",
+    "status": "confirmed",
+    "source_url": "https://www.theccd.ie/event/page/2/",
+    "notes": "Impact: Convention Centre Dublin (Spencer Dock, about 1.7 km from Temple Bar); delegate numbers not stated on the page, so low. Status: The CCD event page states the 2027 date(s). Page text on the events list: Tuesday 31st August to Friday 3rd September 2027. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "0063eb8d-1dc2-452b-866b-6673f17f8631",
+    "title": "Cruise: Norwegian Star + SeaDream I",
+    "short_title": "Cruise ×2",
+    "start_date": "2027-09-02",
+    "end_date": "2027-09-02",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2458,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2458 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Norwegian Star 7am-7pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2462,6 +3866,81 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "3d9adc5e-8c6e-4a5f-8857-107524ce6bbc",
+    "title": "Cruise: Oceania Sirena",
+    "short_title": "Cruise",
+    "start_date": "2027-09-05",
+    "end_date": "2027-09-05",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 684,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 684 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Oceania Sirena 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "5c284aa8-d18e-485d-8c7a-d31a28e69f65",
+    "title": "Cruise: Viking Sky",
+    "short_title": "Cruise",
+    "start_date": "2027-09-06",
+    "end_date": "2027-09-06",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 930,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 930 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "38e99b64-cb37-4b2e-ac31-46ff4df789af",
+    "title": "Cruise: Norwegian Star",
+    "short_title": "Cruise",
+    "start_date": "2027-09-07",
+    "end_date": "2027-09-07",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2348,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2348 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Norwegian Star 7am-8pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "024c9670-2347-4d96-a0a7-63e359b920fc",
+    "title": "Cruise: Oceania Marina",
+    "short_title": "Cruise",
+    "start_date": "2027-09-08",
+    "end_date": "2027-09-08",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 1248,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 1248 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Oceania Marina 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "c2275c1d-a197-4127-aee3-4457de2a1f58",
+    "title": "Cruise: SeaDream I + Viking Libra",
+    "short_title": "Cruise ×2",
+    "start_date": "2027-09-09",
+    "end_date": "2027-09-09",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 1108,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 1108 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "d5dcbb42-a3dd-4a9b-99ce-19d425f5a0e5",
     "title": "André Rieu and his Johann Strauss Orchestra",
     "short_title": "A Rieu",
@@ -2474,6 +3953,21 @@
     "expected_attendance": 13000,
     "source_url": "https://3arena.ie/events/andre-rieu-and-his-johann-strauss-orchestra",
     "notes": "Impact: 3Arena (Docklands, about 1.5 km from Temple Bar) holds 13,000+, so high with no proximity uplift. Status: 3Arena event page lists the 2027 date(s). Expected attendance is the published venue capacity (\"over 13,000\", 3arena.ie/about). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "b54929af-a791-42ba-923a-cc49a259ebbf",
+    "title": "Cruise: Viking Astrea",
+    "short_title": "Cruise",
+    "start_date": "2027-09-11",
+    "end_date": "2027-09-11",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 998,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 998 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2491,6 +3985,36 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "15cf8699-cb96-4847-8431-c71b8a9f2e5e",
+    "title": "Cruise: Seven Seas Voyager",
+    "short_title": "Cruise",
+    "start_date": "2027-09-12",
+    "end_date": "2027-09-12",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 708,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 708 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Seven Seas Voyager 8am-5pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "20c6f5cf-0d1c-48a2-a2e7-1607409fa509",
+    "title": "Cruise: Majestic Princess",
+    "short_title": "Cruise",
+    "start_date": "2027-09-13",
+    "end_date": "2027-09-13",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "medium",
+    "status": "tbc",
+    "expected_attendance": 3560,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 3560 is 3,000 or more (medium). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Majestic Princess 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "a481bf0c-fbac-4062-8a22-8336ee0bd5ba",
     "title": "Billy Elliot",
     "short_title": "Billy Elliot",
@@ -2502,6 +4026,36 @@
     "status": "confirmed",
     "source_url": "https://www.bordgaisenergytheatre.ie/show/billy-elliot/",
     "notes": "Impact: Theatre of roughly 2,000 seats (capacity not read from a page), so medium; Grand Canal Dock is about 1.5 km from Temple Bar. Status: Bord Gáis Energy Theatre show page lists the 2027 dates. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "03557394-fa11-45ef-bd5b-ced5f056a539",
+    "title": "Cruise: Nieuw Statendam",
+    "short_title": "Cruise",
+    "start_date": "2027-09-14",
+    "end_date": "2027-09-14",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2666,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2666 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Nieuw Statendam 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "90095735-a9a1-4b46-8a0c-5f2b1f95e566",
+    "title": "Cruise: AIDAsol",
+    "short_title": "Cruise",
+    "start_date": "2027-09-15",
+    "end_date": "2027-09-15",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2174,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2174 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: AIDAsol 10am-8pm. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2559,6 +4113,51 @@
     "status": "confirmed",
     "source_url": "https://www.transportforireland.ie/events/dublin-half-marathon-phoenix-park-19-sep-2027/",
     "notes": "Impact: Running event in the Phoenix Park (field size not stated); judged medium. Status: Transport for Ireland event page states Sunday 19 September 2027, 09:00. Start 09:00. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "1c8b995c-e5a6-4fd5-85cb-c4eed2e9e4ff",
+    "title": "Cruise: Norwegian Star",
+    "short_title": "Cruise",
+    "start_date": "2027-09-21",
+    "end_date": "2027-09-21",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 2348,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 2348 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Norwegian Star 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "936722d9-f0de-4617-a52b-f0324f0210aa",
+    "title": "Cruise: Seven Seas Splendor",
+    "short_title": "Cruise",
+    "start_date": "2027-09-23",
+    "end_date": "2027-09-23",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 750,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 750 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Seven Seas Splendor 8am-6pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "997e717d-4673-4608-ba3b-1fae636afa23",
+    "title": "Cruise: Viking Sky",
+    "short_title": "Cruise",
+    "start_date": "2027-09-26",
+    "end_date": "2027-09-26",
+    "category": "cruise",
+    "venue": "Dublin Port",
+    "impact": "low",
+    "status": "tbc",
+    "expected_attendance": 930,
+    "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
+    "notes": "Impact: Total passenger capacity 930 is under 3,000 (low). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2833,6 +4432,19 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "143ab559-9cf4-48d3-a188-0f6cd905f65f",
+    "title": "Halloween Weekend",
+    "short_title": "Halloween",
+    "start_date": "2027-10-29",
+    "end_date": "2027-10-31",
+    "category": "tourism_peak",
+    "venue": "Dublin city centre",
+    "impact": "high",
+    "status": "tbc",
+    "notes": "Impact: Halloween falls on a Sunday, so the weekend before it is the main night out; city-centre trading pattern with no organiser, judged high. Status: Trading pattern with no organiser, so it cannot be confirmed from a source page; 31 October 2027 is a Sunday. Overlaps the Oct school mid-term (25-29 Oct) and follows the October bank holiday. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "1f0a9f2d-136d-4dd9-ab39-1ec6dbbbad5b",
     "title": "Steps",
     "start_date": "2027-11-05",
@@ -2975,6 +4587,19 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "513da532-d1eb-4e1e-8741-77c377180a70",
+    "title": "Mad Friday",
+    "short_title": "Mad Friday",
+    "start_date": "2027-12-17",
+    "end_date": "2027-12-17",
+    "category": "tourism_peak",
+    "venue": "Dublin city centre",
+    "impact": "high",
+    "status": "tbc",
+    "notes": "Impact: Biggest Christmas party night out in the city centre; judged high. Status: Trading pattern with no organiser. The last Friday before Christmas Day (Saturday 25 Dec) is Christmas Eve itself (24 Dec), which has its own row, so 17 December is used; locals may mean 24 December. No source describes \"Mad Friday\" as an Irish term; see the research log (Judgement calls). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "e8e44bbd-94b3-4b78-8527-6b5f5354f547",
     "title": "School Christmas Holidays",
     "short_title": "Xmas hols",
@@ -2986,6 +4611,19 @@
     "status": "confirmed",
     "source_url": "https://assets.gov.ie/static/documents/2602a673/2026.01.30_FINAL_Circular_SSY_2026.29_30_Jan_2026_English.pdf",
     "notes": "Impact: Irish school Christmas break (clipped to end 2027-12-31; schools close Wed 22 Dec 2027 and reopen Thu 6 Jan 2028).. Status: Department of Education circular 0018/2026 (Appendix A) states these dates. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "00bf63e4-e793-4f8a-a04f-82b787940e70",
+    "title": "Christmas Eve",
+    "short_title": "Xmas Eve",
+    "start_date": "2027-12-24",
+    "end_date": "2027-12-24",
+    "category": "tourism_peak",
+    "venue": "Dublin city centre",
+    "impact": "high",
+    "status": "tbc",
+    "notes": "Impact: Last-minute shopping and early pub trade; Christmas Eve falls on a Friday in 2027; judged high. Status: Calendar date with a trading pattern and no organiser, so not confirmed from a source page. Some pubs close early on Christmas Eve. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -3056,6 +4694,19 @@
     "status": "tbc",
     "source_url": "https://www.transportforireland.ie/events/new-years-festival-nyf-dublin/",
     "notes": "Impact: Dublin Castle is about 0.3 km from Temple Bar; the festival is a yearly event and NYE draws large crowds. Status: The 2027/28 festival is not announced as of 2026-12-03; it is held every year over 30 Dec to 1 Jan. Clipped to 31 December 2027 (the festival would continue into 2028). Source URL is the 2026/27 edition. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "1536dad2-94be-4774-94b1-82453a1e17df",
+    "title": "New Year's Eve",
+    "short_title": "NYE",
+    "start_date": "2027-12-31",
+    "end_date": "2027-12-31",
+    "category": "tourism_peak",
+    "venue": "Dublin city centre",
+    "impact": "peak",
+    "status": "tbc",
+    "notes": "Impact: One of the city's biggest trading nights (peak by rule). Status: Calendar date with a trading pattern and no organiser; the 2027/28 New Year's Festival programme is not announced. Added alongside the New Year's Festival row because it is the trading peak, not the festival programme. 31 December 2027 is a Friday. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   }
 ]
