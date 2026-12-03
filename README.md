@@ -18,6 +18,11 @@ Node 22 (see `.nvmrc`; `package.json` `engines` lists the supported range). The 
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the production build locally |
 
+## Data
+
+- `/` shows the live data in `data/events-2027.json` and `data/trainings-2027.json`.
+- `/?sample` shows the obviously fake sample data (`data/sample-*.json`). The visual snapshot test uses it.
+
 ## Playwright locally
 
 Playwright uses its own browser by default. If Chromium fails to launch, point it at a

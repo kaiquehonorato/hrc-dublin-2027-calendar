@@ -5,8 +5,9 @@
 - [x] Phase 1: Scaffold + safety net (Haiku/high)
 - [x] R1: Review Phase 1 + write phase-2 handoff (Opus/xhigh)
 - [x] Phase 2: Design system + static year poster (Haiku/high + frontend-design)
-- [ ] R2: Design & code review (Opus/xhigh)
+- [x] R2: Design & code review (Opus/xhigh)
 - [ ] Phase 3: Event research → data/events-2027.json (Sonnet recommended)
+- [ ] R3: Data spot-check + phase-4 handoff (Opus/xhigh)
 - [ ] Phase 4: Month / Week / Dashboard views, gap finder, filters (Haiku/high)
 - [ ] Phase 5: Drag & drop, edit drawer, placeholders, undo (Haiku/high)
 - [ ] Phase 5T: Training module: Training view, planner, clash warnings (Haiku/high)
@@ -42,7 +43,7 @@ Vite + React 18 + TypeScript (strict), plus:
 - Netlify static hosting; no Netlify builds (see Deploy).
 
 ## Data model (`src/domain/types.ts` + Supabase `events` table)
-`id, title, start_date, end_date, category, venue, impact(low|medium|high|peak), status(confirmed|tbc|placeholder), expected_attendance?, source_url?, notes?, created_by, updated_by, updated_at, deleted_at`
+`id, title, short_title? (max 12 chars, shown on short bars), start_date, end_date, category, venue, impact(low|medium|high|peak), status(confirmed|tbc|placeholder), expected_attendance?, source_url?, notes?, created_by, updated_by, updated_at, deleted_at`
 
 Categories: Concert, Sport, Festival, Bank/School Holiday, Conference, Cruise Call, Tourism Peak, HRC Promo, Private Event. (Training lives in its own `trainings` table.)
 
@@ -81,7 +82,8 @@ Deleting an event is a soft delete, so an Undo / restore is always possible.
 | 1 | Haiku | Scaffold + full safety net (tooling, CI, `npm run check`, sample test), brand tokens, logo in `public/brand/` |
 | 2 | Haiku (+ frontend-design skill) | Design system + **static year poster** with sample data. Screenshots go to the user for approval. |
 | R2 | Opus | Design and code review; handoff for phase 3 |
-| 3 | Sonnet (recommended) | Event research → `data/events-2027.json`. Every row has a source URL or is marked TBC. Covers: 3Arena, Aviva, Croke Park, Bord Gáis, Olympia, Vicar St, Marlay Park, Malahide; Six Nations; GAA finals; St Patrick's Festival; bank and school holidays; Convention Centre Dublin conferences; Dublin Port cruise calls; Pride; Halloween; Christmas; US college football in Dublin. |
+| 3 | Sonnet (recommended) | Event research → `data/events-2027.json`, plus a research log in `docs/research/`. Every row has a source URL or is marked TBC. Covers: 3Arena, Aviva, Croke Park, Bord Gáis, Olympia, Vicar St, Marlay Park, Malahide; Six Nations; GAA finals; St Patrick's Festival; bank and school holidays; Convention Centre Dublin conferences; Dublin Port cruise calls; Pride; Halloween; Christmas; US college football in Dublin. |
+| R3 | Opus | Spot-check the researched data against its sources; write the phase-4 handoff, including the poster design decisions below |
 | 4 | Haiku | Month, week and dashboard views, plus the view switcher, gap finder ("opportunity" slots) and filters |
 | 5 | Haiku | Drag and drop, an add/edit drawer, placeholder "future event" chips and undo — all on local state |
 | 5T | Haiku | **Training module**: a Training view (list + calendar by department), add/edit/duplicate training, drag to reschedule, a training band on the year poster (its own row per month), **clash warnings** when training lands on High/Peak days, a "suggest quiet days" helper, per-department hours totals on the Dashboard, and A4 print of the training schedule |
@@ -100,6 +102,29 @@ Deleting an event is a soft delete, so an Undo / restore is always possible.
 - **Types:** the event type is `CalendarEvent` (not `Event`, which would shadow the DOM type).
 - **Tests:** jest-dom matchers are registered (`src/test/setup.ts`); ErrorBoundary has tests; there are 28 unit tests.
 - **Branches:** every new chat starts from `main`, which still holds Phase 0. Until the phase branches are merged into `main` by PR, each handoff starts with a Step 0 that fast-forwards from the previous branch (R1: `claude/amazing-tesla-x9bho6`).
+
+### R2 (Phase 2 review)
+- **Phase 2 met its "done when" list.** `npm run check`, e2e and CI were green on `42a5836`. Unit tests pass in Los Angeles, Auckland and Kiritimati time zones. The poster matches the design spec.
+- **Fixed in R2** (`/code-review`, 13 findings):
+  - Real events now take lanes before placeholders.
+  - A long event is split around a full day instead of disappearing for the whole month.
+  - Events hidden by overflow are still listed for screen readers.
+  - Screen readers hear each event once.
+  - Same-day trainings are sorted by time, and the training count fits its tick.
+  - Grid rows come from `MAX_LANES`, and descriptions use full month names.
+  - Data is loaded under the ErrorBoundary.
+- **Data loading:** `src/data/loadData.ts` loads either **live** data (`data/events-2027.json`, `data/trainings-2027.json`) or **sample** data.
+  - `/` shows live data. It is an empty poster until Phase 3 lands.
+  - `/?sample` shows the sample data.
+  - The visual snapshot always uses sample data, so research edits never change it.
+- **`short_title`** (optional, max 12 characters) is shown on the bar instead of the title. Measured at poster scale, a one-day bar fits about 6 characters in Inter (8 in Oswald), so even "Coldplay" was cut. Phase 3 fills it.
+- **Rule notes:**
+  - Phase 2 edited `schemas.ts` outside its handoff. R1's own "no UTC parsing" grep matched R1's code, so this was a handoff error. The edit preserves behaviour, so it stays.
+  - CLAUDE.md rule 3 now states the `hrc_promo` source exception that the schema already enforces.
+- **Design decisions for the user (decide before Phase 4; R3 writes them into the handoff):**
+  1. *One-day labels are still short.* Options: (a) Oswald (condensed) for bar labels, about 35 % more text; (b) let a label run on into the free days to its right, with the fill still marking the event's days; (c) both. R2 recommends (c).
+  2. *Weekend stripes are very faint* (`weekend` #1c1c1c on `panel` #141414). They may vanish in print. Consider a stronger weekend tone at the Phase 7 print proof.
+  3. *Spare height:* each month row has about 0.4 cqw unused. The lanes could grow to fill it.
 
 ## Ideas for you to accept or reject later
 - An **.ics feed** so the calendar shows up in Google or Outlook.

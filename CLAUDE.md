@@ -35,11 +35,11 @@ src/domain/     types, zod schemas, pure date/impact/gap logic (unit-tested)
 src/theme/      tokens.css, fonts
 src/components/ UI components
 src/views/      YearPoster, MonthView, WeekView, TrainingView, Dashboard
-src/data/       loaders (JSON now, Supabase later)
-data/           events-2027.json (researched, sourced)
+src/data/       loadData.ts: live or sample data (JSON now, Supabase later)
+data/           events-2027.json (researched, sourced); sample-*.json (fake, for tests and ?sample)
 public/brand/   logo files supplied by the user
 e2e/            Playwright tests + visual snapshots
-docs/           ROADMAP.md, handoffs/
+docs/           ROADMAP.md, handoffs/, research/
 supabase/       migrations (phase 6)
 ```
 
@@ -47,6 +47,8 @@ supabase/       migrations (phase 6)
 - The event type is `CalendarEvent` (never `Event`, which is the DOM's). Parse data only through `parseEvents` / `parseTrainings`.
 - Impact: `low | medium | high | peak`, shown as increasing gold intensity.
 - Status: `confirmed | tbc | placeholder`. A placeholder is a future-event slot.
+- `short_title` (optional, max 12 characters) is the label on the poster bar; the full `title` stays in tooltips and screen-reader text.
+- `/` shows live data; `/?sample` shows the sample data. Visual snapshots always use sample data.
 - **Training is a core feature with its own entity** (`trainings`: department, trainer, date/time, attendees, mandatory, status) and its own view. Training on High/Peak days must show a clash warning.
 - Categories: Concert, Sport, Festival, Holiday, Conference, Cruise, Tourism Peak, HRC Promo, Private Event. (Training is separate, see above.)
 - A1 landscape = 841 × 594 mm.
