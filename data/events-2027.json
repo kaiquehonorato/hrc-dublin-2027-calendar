@@ -285,13 +285,13 @@
     "title": "Jarlath Regan: Craic Pot",
     "short_title": "J Regan",
     "start_date": "2027-01-22",
-    "end_date": "2027-01-30",
+    "end_date": "2027-01-22",
     "category": "concert",
     "venue": "3Olympia Theatre",
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://www.3olympia.ie/whats-on/jarlath-regan",
-    "notes": "Impact: 3Olympia is about 0.3 km from Temple Bar and holds under 2,000 (low), plus one level for proximity. Status: 3Olympia event page lists the 2027 dates. Listed as a date range; some nights inside the range may be dark. Only multi-night runs are included for this venue. Checked 2026-12-03.",
+    "notes": "Impact: 3Olympia is about 0.3 km from Temple Bar and holds under 2,000 (low), plus one level for proximity. Status: 3Olympia event page lists Fri 22, Fri 29 and Sat 30 Jan 2027 (no shows 23-28 Jan), so the dates are two rows; this row is 22 Jan. R3 split the row (it spanned 22-30 Jan). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -393,6 +393,20 @@
     "status": "confirmed",
     "source_url": "https://www.rds.ie/whats-on",
     "notes": "Impact: Consumer motor show at the RDS; visitor numbers not stated. Status: RDS what's-on listing states these 2027 dates. Visitor numbers are not stated on the listing. Overlaps the Dublin Racing Festival weekend. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "06121bab-9b3c-4d43-ad5f-4f85d7906b03",
+    "title": "Jarlath Regan: Craic Pot",
+    "short_title": "J Regan",
+    "start_date": "2027-01-29",
+    "end_date": "2027-01-30",
+    "category": "concert",
+    "venue": "3Olympia Theatre",
+    "impact": "medium",
+    "status": "confirmed",
+    "source_url": "https://www.3olympia.ie/whats-on/jarlath-regan",
+    "notes": "Impact: 3Olympia is about 0.3 km from Temple Bar and holds under 2,000 (low), plus one level for proximity. Status: 3Olympia event page lists Fri 22, Fri 29 and Sat 30 Jan 2027 (no shows 23-28 Jan), so the dates are two rows; this row is 29-30 Jan. R3 split the row (it spanned 22-30 Jan). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -669,13 +683,13 @@
     "title": "Dave Lofts",
     "short_title": "D Lofts",
     "start_date": "2027-02-18",
-    "end_date": "2027-02-20",
+    "end_date": "2027-02-18",
     "category": "concert",
     "venue": "3Olympia Theatre",
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://www.3olympia.ie/whats-on/dave-lofts",
-    "notes": "Impact: 3Olympia is about 0.3 km from Temple Bar and holds under 2,000 (low), plus one level for proximity. Status: 3Olympia event page lists the 2027 dates. Only multi-night runs are included for this venue. Checked 2026-12-03.",
+    "notes": "Impact: 3Olympia is about 0.3 km from Temple Bar and holds under 2,000 (low), plus one level for proximity. Status: 3Olympia event page lists Thu 18 and Sat 20 Feb 2027 only (no show on Fri 19 Feb), so the two nights are separate rows; this is the first night. R3 split the row (it spanned 18-20 Feb). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -691,6 +705,20 @@
     "expected_attendance": 13000,
     "source_url": "https://3arena.ie/events/kevin-bridges-1",
     "notes": "Impact: 3Arena (Docklands, about 1.5 km from Temple Bar) holds 13,000+, so high with no proximity uplift. Status: 3Arena event page lists the 2027 date(s). Expected attendance is the published venue capacity (\"over 13,000\", 3arena.ie/about). 2 consecutive nights (Fri 19 Feb 2027 & Sat 20 Feb 2027). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "ea87e7fd-e2d8-4d2e-a52b-3430b55203be",
+    "title": "Dave Lofts",
+    "short_title": "D Lofts",
+    "start_date": "2027-02-20",
+    "end_date": "2027-02-20",
+    "category": "concert",
+    "venue": "3Olympia Theatre",
+    "impact": "medium",
+    "status": "confirmed",
+    "source_url": "https://www.3olympia.ie/whats-on/dave-lofts",
+    "notes": "Impact: 3Olympia is about 0.3 km from Temple Bar and holds under 2,000 (low), plus one level for proximity. Status: 3Olympia event page lists Thu 18 and Sat 20 Feb 2027 only (no show on Fri 19 Feb), so the two nights are separate rows; this is the second night. R3 split the row (it spanned 18-20 Feb). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1106,6 +1134,20 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "59b8a794-9522-4bc1-b149-0c1c92c6aafe",
+    "title": "GAA: National Football League Finals",
+    "short_title": "GAA League",
+    "start_date": "2027-03-27",
+    "end_date": "2027-03-28",
+    "category": "sport",
+    "venue": "Croke Park (TBC)",
+    "impact": "high",
+    "status": "tbc",
+    "source_url": "https://www.irishexaminer.com/sport/gaa/arid-41920468.html",
+    "notes": "Impact: League final day; crowd not stated, judged 10,000+ (high). Status: Provisional weekend (27/28 March) reported by the Irish Examiner; the GAA has not published the 2027 fixtures and the article does not name the venue. Easter weekend, and the same Saturday as Republic of Ireland v Croatia at the Aviva. Added in R3. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "a2ce8f76-f51c-4b3c-8ed1-32dec632e74b",
     "title": "Republic of Ireland v Croatia (Nations League play-off)",
     "short_title": "IRL v CRO",
@@ -1269,13 +1311,13 @@
     "title": "Turandot",
     "short_title": "Turandot",
     "start_date": "2027-04-04",
-    "end_date": "2027-04-10",
+    "end_date": "2027-04-04",
     "category": "concert",
     "venue": "Bord Gáis Energy Theatre",
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://www.bordgaisenergytheatre.ie/show/turandot/",
-    "notes": "Impact: Theatre of roughly 2,000 seats (capacity not read from a page), so medium; Grand Canal Dock is about 1.5 km from Temple Bar. Status: Bord Gáis Energy Theatre show page lists the 2027 dates. Opera. Checked 2026-12-03.",
+    "notes": "Impact: Theatre of roughly 2,000 seats (capacity not read from a page), so medium; Grand Canal Dock is about 1.5 km from Temple Bar. Status: Bord Gáis Energy Theatre show page lists performances on Sun 4, Wed 7 and Sat 10 April 2027 only, so each is its own row; this row is 4 Apr. Opera. R3 split the row (it spanned 4-10 Apr). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1305,6 +1347,20 @@
     "expected_attendance": 13000,
     "source_url": "https://3arena.ie/events/sabaton",
     "notes": "Impact: 3Arena (Docklands, about 1.5 km from Temple Bar) holds 13,000+, so high with no proximity uplift. Status: 3Arena event page lists the 2027 date(s). Expected attendance is the published venue capacity (\"over 13,000\", 3arena.ie/about). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "a1df430a-2024-4e46-874c-c9e45a10b60d",
+    "title": "Turandot",
+    "short_title": "Turandot",
+    "start_date": "2027-04-07",
+    "end_date": "2027-04-07",
+    "category": "concert",
+    "venue": "Bord Gáis Energy Theatre",
+    "impact": "medium",
+    "status": "confirmed",
+    "source_url": "https://www.bordgaisenergytheatre.ie/show/turandot/",
+    "notes": "Impact: Theatre of roughly 2,000 seats (capacity not read from a page), so medium; Grand Canal Dock is about 1.5 km from Temple Bar. Status: Bord Gáis Energy Theatre show page lists performances on Sun 4, Wed 7 and Sat 10 April 2027 only, so each is its own row; this row is 7 Apr. Opera. R3 split the row (it spanned 4-10 Apr). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1363,6 +1419,20 @@
     "expected_attendance": 3560,
     "source_url": "https://www.cruisetimetables.com/dublin-ireland-cruise-ship-schedule-2027.html",
     "notes": "Impact: Total passenger capacity 3560 is 3,000 or more (medium). Status: The schedule comes only from a third-party cruise tracker (cruisetimetables.com) and has not been matched to a Dublin Port Company page; cruise calls change often. Expected attendance is the total passenger capacity listed by the tracker. Times: Majestic Princess 7am-7pm. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "e7938cee-5991-4a48-b8be-96c7c83b2163",
+    "title": "Turandot",
+    "short_title": "Turandot",
+    "start_date": "2027-04-10",
+    "end_date": "2027-04-10",
+    "category": "concert",
+    "venue": "Bord Gáis Energy Theatre",
+    "impact": "medium",
+    "status": "confirmed",
+    "source_url": "https://www.bordgaisenergytheatre.ie/show/turandot/",
+    "notes": "Impact: Theatre of roughly 2,000 seats (capacity not read from a page), so medium; Grand Canal Dock is about 1.5 km from Temple Bar. Status: Bord Gáis Energy Theatre show page lists performances on Sun 4, Wed 7 and Sat 10 April 2027 only, so each is its own row; this row is 10 Apr. Opera. R3 split the row (it spanned 4-10 Apr). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1749,7 +1819,7 @@
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://www.3olympia.ie/whats-on/the-kavanaghs",
-    "notes": "Impact: 3Olympia is about 0.3 km from Temple Bar and holds under 2,000 (low), plus one level for proximity. Status: 3Olympia event page lists the 2027 dates. Listed as a date range; some nights inside the range may be dark. Only multi-night runs are included for this venue. Checked 2026-12-03.",
+    "notes": "Impact: 3Olympia is about 0.3 km from Temple Bar and holds under 2,000 (low), plus one level for proximity. Status: 3Olympia event page lists 12 performances from 4 to 16 May 2027; the only dark night is Mon 10 May, so the run stays one row. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -3214,7 +3284,7 @@
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://www.3olympia.ie/whats-on/the-quiet-man",
-    "notes": "Impact: 3Olympia is about 0.3 km from Temple Bar and holds under 2,000 (low), plus one level for proximity. Status: 3Olympia event page lists the 2027 dates. Listed as a date range; some nights inside the range may be dark. Only multi-night runs are included for this venue. Checked 2026-12-03.",
+    "notes": "Impact: 3Olympia is about 0.3 km from Temple Bar and holds under 2,000 (low), plus one level for proximity. Status: 3Olympia event page lists 18 performances from 20 July to 8 August 2027; the only dark nights are Mon 26 Jul and Mon 2 Aug, so the run stays one row. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -3274,7 +3344,7 @@
     "status": "tbc",
     "expected_attendance": 82300,
     "source_url": "https://www.irishexaminer.com/sport/gaa/arid-41920468.html",
-    "notes": "Impact: Croke Park capacity is peak. Status: Provisional date (25 July) reported by the Irish Examiner; a motion at Congress in February 2027 could move the final to August. Attendance is the published Croke Park capacity (crokepark.ie/stadium). Checked 2026-12-03.",
+    "notes": "Impact: Croke Park capacity is peak. Status: Provisional date (25 July) reported by the Irish Examiner; the GAA has not published the 2027 fixtures. Attendance is the published Croke Park capacity (crokepark.ie/stadium). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -3389,9 +3459,9 @@
     "category": "sport",
     "venue": "RDS",
     "impact": "medium",
-    "status": "tbc",
+    "status": "confirmed",
     "source_url": "https://www.dublinhorseshow.com/",
-    "notes": "Impact: Large daytime visitor event at the RDS, 2.5 km from Temple Bar; crowd not stated, judged medium. Status: The show site says 2027 tickets are on sale but the dates were not readable from the page; 4-8 Aug comes from third-party listings only and matches the Wednesday to Sunday pattern of the 2026 show (5-9 Aug). Checked 2026-12-03.",
+    "notes": "Impact: Large daytime visitor event at the RDS, 2.5 km from Temple Bar; crowd not stated, judged medium. Status: dublinhorseshow.com states \"4 - 8 August 2027\" (page title and banner); R3 upgraded the row from tbc. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -3599,6 +3669,21 @@
     "expected_attendance": 82300,
     "source_url": "https://crokepark.ie/news-and-events/harry-styles-at-croke-park-2027",
     "notes": "Impact: Stadium show; Croke Park capacity 82,300 is 40,000+ (peak). Status: Croke Park news page states 18th, 20th and 21st August 2027. Attendance is the published stadium capacity (crokepark.ie/stadium). Show 1 of 3; the 19 Aug gap makes this a separate row. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "6e856005-6fb6-4931-9076-317ccf58dde5",
+    "title": "Ella Langley",
+    "short_title": "E Langley",
+    "start_date": "2027-08-19",
+    "end_date": "2027-08-20",
+    "category": "concert",
+    "venue": "3Arena",
+    "impact": "high",
+    "status": "confirmed",
+    "expected_attendance": 13000,
+    "source_url": "https://3arena.ie/events/ella-langley",
+    "notes": "Impact: 3Arena (Docklands, about 1.5 km from Temple Bar) holds 13,000+, so high with no proximity uplift. Status: 3Arena event page lists Thu 19 and Fri 20 Aug 2027 (on sale Thu 10 Dec 2026). Added in R3: it was not on the 3Arena listing during Phase 3. Expected attendance is the published venue capacity (\"over 13,000\", 3arena.ie/about). 2 consecutive nights. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {

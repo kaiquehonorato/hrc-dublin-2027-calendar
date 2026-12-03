@@ -4,24 +4,26 @@
 - **2026-12-03.** Every page was opened this session with a headless browser (Chromium). Ticketmaster and MCD returned 403, so venue, organiser and Transport for Ireland (TFI) event pages were used instead.
 - Self-audit re-opened a second time the same day (see below).
 
-## Totals (`data/events-2027.json`)
+## Totals (`data/events-2027.json`, after the R3 fixes)
 | Category | Rows | Confirmed | TBC |
 |---|---|---|---|
 | holiday | 22 | 22 | 0 |
-| sport | 23 | 15 | 8 |
-| concert | 153 | 152 | 1 |
+| sport | 24 | 16 | 8 |
+| concert | 158 | 157 | 1 |
 | festival | 17 | 8 | 9 |
 | conference | 20 | 18 | 2 |
 | cruise | 87 | 0 | 87 |
 | tourism_peak | 5 | 0 | 5 |
-|TOTAL|327|215|112|
+|TOTAL|333|221|112|
 
 | Impact | Rows |
 |---|---|
 | peak | 16 |
-| high | 79 |
-| medium | 116 |
+| high | 81 |
+| medium | 120 |
 | low | 116 |
+
+Phase 3 ended at 327 rows (215 confirmed). R3 split three rows that spanned dark nights (+4 rows), added Ella Langley and the GAA league finals (+2), and confirmed the Dublin Horse Show. See "R3 review" at the end.
 
 ## Per group
 
@@ -34,7 +36,7 @@
 ### 2. Sport: 23 rows (15 confirmed, 8 tbc)
 - Sources: irishrugby.ie (men's Six Nations 2027, women's fixture list 106, Rugby World Cup page), rte.ie (RWC 2027), avivastadium.ie, crokepark.ie, collegefootballireland.com, dublinmarathon.ie, leopardstown.com, TFI event pages, 3arena.ie.
 - Confirmed (15): Ireland v England (5 Feb) and v France (13 Mar) at the Aviva; the Ireland v England women's match (8 May); Republic of Ireland v Croatia (27 Mar); Energia All Ireland League Finals (25 Apr); the Aer Lingus College Football Classic (Pitt v Wisconsin, 28 Aug); Dublin Marathon (24 Oct); Dublin Racing Festival (30 Jan); Irish Champions Festival day 1 (11 Sep); Irish Life Dublin Half Marathon (19 Sep); WWE Monday Night RAW and BetMGM Premier League Darts at 3Arena; the three Ireland RWC pool matches shown as `Broadcast` (kick-off times in `notes`).
-- TBC: the GAA Leinster finals, All-Ireland semi-finals and finals (no official 2027 fixture list found; dates come from press reports), the Dublin Horse Show (4-8 Aug from third-party listings only), and the Leopardstown Christmas Festival.
+- TBC: the GAA Leinster finals, All-Ireland semi-finals and finals (no official 2027 fixture list found; dates come from press reports), and the Leopardstown Christmas Festival. (The Dublin Horse Show was `tbc` here; R3 confirmed it from dublinhorseshow.com.)
 - Not found, so no rows: Leinster Rugby home matches at the Aviva or Croke Park in 2027, big Croke Park league days, FAI internationals other than the Croatia play-off, and any NFL game in Dublin. These were not located on the pages opened; see "Not yet announced" and re-check.
 
 ### 3. Concerts and shows: 153 rows (152 confirmed, 1 tbc)
@@ -70,13 +72,15 @@
 | GAA 2027 fixtures (Leinster finals, All-Ireland semi-finals and finals) | Autumn 2026 to early 2027 (GAA fixtures release) |
 | Leinster Rugby 2027/28 home fixtures and Aviva / Croke Park dates | Summer 2027 |
 | Six Nations 2028 fixtures | Summer 2027 |
-| Dublin Horse Show 2027 dates | Spring 2027 (site says tickets on sale but no readable dates) |
 | Leopardstown Christmas Festival 2027 | Mid 2027 |
 | Forbidden Fruit, Taste of Dublin, Bloomsday, Culture Night, Bram Stoker Festival | Between January and summer 2027 |
 | Dublin Christmas Markets and Lights; New Year's Festival Dublin | Autumn 2027 |
 | Dublin Port cruise schedule | Check dublinport.ie before 2027 season |
 | Rugby World Cup 2027 knockout Irish kick-off times | After the pool stage |
 | Olympia and Vicar Street shows (added weekly) | Re-run the listing check each quarter |
+| 3Arena shows (added weekly) | Re-run the listing check each quarter; R3 found one new booking (Ella Langley) on the day of research |
+| Leinster Rugby home matches at the **RDS** (about 18,500 seats) | Not on the Phase 3 coverage list, which named only the Aviva and Croke Park; the RDS listing shows pre-match hospitality on 2 and 9 Jan 2027. Add them from leinsterrugby.ie in the next data refresh |
+| GAA All-Ireland football quarter-finals (provisional 26/27 June) | Same Irish Examiner list; venue not published |
 | Marlay Park, Malahide and Iveagh Gardens line-ups | Typically announced between October and March |
 
 ## Conflicts
@@ -98,7 +102,7 @@
 ## Self-audit
 Two random samples of 15 confirmed rows were chosen with `Math.random` and each `source_url` was re-opened and compared with the row title and dates.
 
-**Sample 1 (15 rows)**: Chris de Burgh (31 May), Tommy Tiernan (29 Apr-1 May), Mika, St Patrick's Festival, Temple Bar TradFest, The Jacksons + Sister Sledge, Charli XCX, Grease, Dublin Pride Festival, School Easter Holidays (circular PDF, via a direct download), Scorpions, The Saw Doctors, Brandi Carlile, Dublin Fringe Festival, Deacon Blue. **15 of 15 matched.** The Tommy Tiernan page lists 9 nights as three runs (1-3, 8-11 and 29 Apr-1 May); the row is the third run.
+**Sample 1 (15 rows)**: Chris de Burgh (31 May), Tommy Tiernan (29 Apr-1 May), Mika, St Patrick's Festival, Temple Bar TradFest, The Jacksons + Sister Sledge, Charli XCX, Grease, Dublin Pride Festival, School Easter Holidays (circular PDF, via a direct download), Scorpions, The Saw Doctors, Brandi Carlile, Dublin Fringe Festival, Deacon Blue. **15 of 15 matched.** The Tommy Tiernan page lists 10 nights as three runs (1-3, 8-11 and 29 Apr-1 May); the row is the third run.
 
 **Sample 2 (15 rows)**: Lucy Darling, Ireland v England (Women's Six Nations), October Bank Holiday, James Blunt, May Bank Holiday, Greta Van Fleet, The Spring PTSB Ideal Home Show, Bryn Terfel, Adam Cohen, Foo Fighters, The Dublin Card Show, Trivium, The Human League, S Club, SSIEM Annual Symposium. **15 of 15 dates matched.** One source fault: the SSIEM row cited the CCD events list page (`/event/page/2/`) rather than its event page; it now cites the event page.
 
@@ -108,3 +112,31 @@ Two random samples of 15 confirmed rows were chosen with `Math.random` and each 
 - 22 notes ended with a doubled full stop: fixed.
 
 **Source quality note**: the 10 RDS conference rows all cite `rds.ie/whats-on` because the RDS has no per-event pages; the listing states the dates.
+
+## R3 review (Opus, 2026-12-03)
+Sources were re-opened with a headless browser and compared with the rows.
+
+**Coverage of the check.** 200 of the 221 confirmed rows:
+- every peak row, every confirmed sport and festival row, and the 20 Irish, school and UK holiday rows (gov.uk's JSON feed for the UK days);
+- every 3Olympia and Bord Gáis Energy Theatre row: each performance date on its page was compared with the row's days;
+- every 3Arena row: the full 3arena.ie listing was compared in both directions;
+- every Aviva Stadium row (the avivastadium.ie listing), every RDS row (the expanded rds.ie listing), 6 Vicar Street rows, 3 CCD rows and 8 Transport for Ireland pages;
+- not re-opened: 5 Vicar Street runs, 10 outdoor shows on TFI pages, 4 CCD events and the 2 US holidays (the OPM page did not render its 2027 table; the dates follow the federal rules).
+
+**Found and fixed**
+| Row | Problem | Fix |
+|---|---|---|
+| Dave Lofts (3Olympia) | Row spanned 18-20 Feb; the page lists Thu 18 and Sat 20 Feb only | Two rows, 18 Feb and 20 Feb |
+| Jarlath Regan: Craic Pot (3Olympia) | Row spanned 22-30 Jan; the page lists 22, 29 and 30 Jan | Two rows, 22 Jan and 29-30 Jan |
+| Turandot (Bord Gáis) | Row spanned 4-10 Apr; the page lists 4, 7 and 10 Apr | Three rows |
+| The Kavanaghs, The Quiet Man (3Olympia) | Notes said "some nights may be dark" | Kept as one run each (only Mondays are dark); notes now name the dark nights |
+| Ella Langley (3Arena, 19-20 Aug) | Missing: on the 3Arena listing, on sale 10 Dec 2026 | Added, confirmed |
+| Dublin Horse Show | `tbc`, but dublinhorseshow.com states "4 - 8 August 2027" | Now confirmed |
+| GAA: All-Ireland Football Final | Note said a Congress motion in February 2027 could move the final; the cited article says no such thing (that motion was at Congress 2026 and was withdrawn) | Claim removed |
+| GAA: National Football League Finals | "Big Croke Park league days" were on the coverage list; the cited Irish Examiner list gives 27/28 March | Added as `tbc`, venue TBC |
+
+Rule used for theatre runs from now on: one row per run of consecutive performance nights. A single dark night inside a run of 5 or more performances does not split it; any other gap does.
+
+**Checked and correct**: all dates on the other 190 rows; the GAA `tbc` dates match the Irish Examiner's provisional list; the 87 cruise rows match the cruisetimetables.com page day for day.
+
+**Tip for the next refresh**: the rds.ie month filter shows dates one day early in summer time. Use the unfiltered listing ("Show more").
