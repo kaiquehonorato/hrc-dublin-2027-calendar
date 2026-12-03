@@ -1,0 +1,26 @@
+/*
+ * Design tokens: black and gold, from the Hard Rock Cafe Dublin logo.
+ * Gold is sampled from the "DUBLIN" lettering in public/brand/hrc-dublin-logo.png.
+ * Impact tints are gold mixed over ink at 20 / 45 / 75 / 100 %.
+ */
+@theme {
+  --color-ink: #0a0a0a;
+  --color-panel: #141414;
+  --color-line: #2a2a2a;
+
+  --color-gold: #e3bf7f;
+  --color-gold-soft: #f1ddb4;
+  --color-gold-deep: #a97a36;
+
+  --color-bone: #f5f1e8;
+
+  --color-impact-low: #352e21;
+  --color-impact-medium: #6c5b3f;
+  --color-impact-high: #ad9262;
+  --color-impact-peak: #e3bf7f;
+
+  --color-training: #8fb3c9;
+  --color-gap: #5a5a5a;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}

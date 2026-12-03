@@ -1,0 +1,19 @@
+# Netlify config only. Do not deploy from this file until the user says "publish".
+
+[build]
+  publish = "dist"
+  command = "npm run build"
+  # Skip every git-triggered Netlify build (credits are limited). Deploy a locally built dist/ instead.
+  ignore = "exit 0"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "same-origin"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -2,8 +2,8 @@
 
 ## Status
 - [x] Phase 0: Foundation docs (Opus)
-- [ ] Phase 1: Scaffold + safety net (Haiku/high)
-- [ ] R1: Review Phase 1 + write phase-2 handoff (Opus/xhigh)
+- [x] Phase 1: Scaffold + safety net (Haiku/high)
+- [x] R1: Review Phase 1 + write phase-2 handoff (Opus/xhigh)
 - [ ] Phase 2: Design system + static year poster (Haiku/high + frontend-design)
 - [ ] R2: Design & code review (Opus/xhigh)
 - [ ] Phase 3: Event research → data/events-2027.json (Sonnet recommended)
@@ -91,6 +91,15 @@ Deleting an event is a soft delete, so an Undo / restore is always possible.
 | 7 | Haiku | **A1 print**: `@page` A1 landscape (841×594 mm) vector PDF via "Print poster", plus `npm run poster` (Playwright PDF). Also a legend and a QR code to the live site. |
 | 8 | Opus | Final hardening: accessibility, performance, e2e pass |
 | 9 | Only when the user says "publish" | Netlify site created; `netlify deploy --prod --dir=dist` with a locally built bundle (no Netlify build minutes); `noindex` headers |
+
+## Review log
+### R1 (Phase 1 review)
+- **CI was red** on both Phase 1 commits: CI used Node 20, but the test tooling needs Node 22 or later. Fixed with `.nvmrc` (22) and `engines`; CI (check + e2e) is now green.
+- **Holidays need a source now.** Only `hrc_promo` may be `confirmed` without a `source_url` (CLAUDE.md rule 3). Phase 3: cite gov.ie / citizensinformation.ie for bank holidays and the Department of Education for school breaks.
+- **Parsers:** `parseEvents` / `parseTrainings` treat `null` fields as missing and report repeated ids as errors. Phase 6 loaders can pass Supabase rows straight in, with no null mapping needed. Schemas now include `created_by`.
+- **Types:** the event type is `CalendarEvent` (not `Event`, which would shadow the DOM type).
+- **Tests:** jest-dom matchers are registered (`src/test/setup.ts`); ErrorBoundary has tests; there are 28 unit tests.
+- **Branches:** every new chat starts from `main`, which still holds Phase 0. Until the phase branches are merged into `main` by PR, each handoff starts with a Step 0 that fast-forwards from the previous branch (R1: `claude/amazing-tesla-x9bho6`).
 
 ## Ideas for you to accept or reject later
 - An **.ics feed** so the calendar shows up in Google or Outlook.
