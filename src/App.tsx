@@ -2,7 +2,7 @@ function App() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-8 p-6">
       <img
-        src="/brand/hrc-dublin-logo.png"
+        src="/brand/hrc-dublin-logo.svg"
         alt="Hard Rock Cafe Dublin"
         className="h-auto w-72 max-w-full"
       />

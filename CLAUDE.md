@@ -21,7 +21,7 @@ Vite, React 18, TypeScript (strict), Tailwind CSS (tokens in `src/theme/tokens.c
 3. **Never invent event data.** Every confirmed event needs a `source_url`. If you can't verify an event, give it `status: "tbc"` with a note. Dates you couldn't verify must not appear as confirmed.
 4. **Never deploy.** No `netlify deploy`, no site creation and no Netlify builds unless the user's own message in that chat says "publish". Netlify credits are limited.
 5. **Design tokens only.** Use the colours, fonts and spacing from `src/theme/tokens.css` and the Tailwind theme. No raw hex values in components.
-6. **Brand assets** live in `public/brand/` and come from the user only. Never download, recreate or redraw the Hard Rock logo.
+6. **Brand assets** live in `public/brand/` and come from the user only. Never download, recreate or redraw the Hard Rock logo. The one exception: when the user asks, you may machine-trace or upscale *their* file with the `logo-vectorize` skill (`.claude/skills/logo-vectorize/`). Never hand-edit the result or add shapes. `public/brand/hrc-dublin-logo.svg` is such a trace of the 476 px PNG, and it lacks the ® mark. Replace it with an official vector file as soon as the user supplies one.
 7. **Validate data with zod** at every boundary: JSON files and Supabase rows. Bad rows are skipped and shown in a warning; they never crash the UI.
 8. **Secrets** (Supabase keys, the shared password) never go in the repo. Use `.env.local` (gitignored); `.env.example` lists the variable names.
 9. **Finish every chat** by:
