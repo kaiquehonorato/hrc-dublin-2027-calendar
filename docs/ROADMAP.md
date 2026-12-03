@@ -31,6 +31,7 @@
 | Brand | The user supplies the logo (white HRC roundel with gold "DUBLIN" on black, already shared in chat). It must be committed to `public/brand/` as SVG or PNG. |
 | **Training** | **A core feature with its own module**: a dedicated `trainings` table, a Training view/planner, a training band on the poster, and warnings when training clashes with High/Peak days. |
 | Accounts | Supabase and Netlify are hooked up later. Everything is built and tested locally first. |
+| **Poster design** (after R2) | Bar labels use the condensed display font (Oswald). A label may **run on into the free days to its right** in the same lane, while the gold fill still marks only the event's own days. Lanes grow to use each month row's spare height. Weekend stripes get a stronger tone at the Phase 7 print proof. |
 
 ## Stack (chosen so Haiku can execute it reliably)
 Vite + React 18 + TypeScript (strict), plus:
@@ -83,14 +84,14 @@ Deleting an event is a soft delete, so an Undo / restore is always possible.
 | 2 | Haiku (+ frontend-design skill) | Design system + **static year poster** with sample data. Screenshots go to the user for approval. |
 | R2 | Opus | Design and code review; handoff for phase 3 |
 | 3 | Sonnet (recommended) | Event research → `data/events-2027.json`, plus a research log in `docs/research/`. Every row has a source URL or is marked TBC. Covers: 3Arena, Aviva, Croke Park, Bord Gáis, Olympia, Vicar St, Marlay Park, Malahide; Six Nations; GAA finals; St Patrick's Festival; bank and school holidays; Convention Centre Dublin conferences; Dublin Port cruise calls; Pride; Halloween; Christmas; US college football in Dublin. |
-| R3 | Opus | Spot-check the researched data against its sources; write the phase-4 handoff, including the poster design decisions below |
+| R3 | Opus | Spot-check the researched data against its sources; write the phase-4 handoff, including the "Poster design" decisions (Oswald labels, run-on labels, taller lanes) |
 | 4 | Haiku | Month, week and dashboard views, plus the view switcher, gap finder ("opportunity" slots) and filters |
 | 5 | Haiku | Drag and drop, an add/edit drawer, placeholder "future event" chips and undo — all on local state |
 | 5T | Haiku | **Training module**: a Training view (list + calendar by department), add/edit/duplicate training, drag to reschedule, a training band on the year poster (its own row per month), **clash warnings** when training lands on High/Peak days, a "suggest quiet days" helper, per-department hours totals on the Dashboard, and A4 print of the training schedule |
 | R5 | Opus | Review |
 | 6 | Sonnet (recommended) | Supabase: migrations, RLS, shared-password login, "Who's here?", audit log, realtime, JSON export/import |
 | R6 | Opus | `/code-review` + `/security-review` |
-| 7 | Haiku | **A1 print**: `@page` A1 landscape (841×594 mm) vector PDF via "Print poster", plus `npm run poster` (Playwright PDF). Also a legend and a QR code to the live site. |
+| 7 | Haiku | **A1 print**: `@page` A1 landscape (841×594 mm) vector PDF via "Print poster", plus `npm run poster` (Playwright PDF). Also a legend and a QR code to the live site. Set a stronger weekend tone from the print proof ("Poster design" decision). |
 | 8 | Opus | Final hardening: accessibility, performance, e2e pass |
 | 9 | Only when the user says "publish" | Netlify site created; `netlify deploy --prod --dir=dist` with a locally built bundle (no Netlify build minutes); `noindex` headers |
 
@@ -121,10 +122,10 @@ Deleting an event is a soft delete, so an Undo / restore is always possible.
 - **Rule notes:**
   - Phase 2 edited `schemas.ts` outside its handoff. R1's own "no UTC parsing" grep matched R1's code, so this was a handoff error. The edit preserves behaviour, so it stays.
   - CLAUDE.md rule 3 now states the `hrc_promo` source exception that the schema already enforces.
-- **Design decisions for the user (decide before Phase 4; R3 writes them into the handoff):**
-  1. *One-day labels are still short.* Options: (a) Oswald (condensed) for bar labels, about 35 % more text; (b) let a label run on into the free days to its right, with the fill still marking the event's days; (c) both. R2 recommends (c).
-  2. *Weekend stripes are very faint* (`weekend` #1c1c1c on `panel` #141414). They may vanish in print. Consider a stronger weekend tone at the Phase 7 print proof.
-  3. *Spare height:* each month row has about 0.4 cqw unused. The lanes could grow to fill it.
+- **Design decisions** (accepted by the user after R2; see "Poster design" in "Decisions already made"):
+  1. *One-day labels were too short.* Fix: bar labels in Oswald (condensed), and labels that run on into free days. Phase 4.
+  2. *Weekend stripes are very faint* (`weekend` #1c1c1c on `panel` #141414) and may vanish in print. Fix: a stronger weekend tone, set at the Phase 7 print proof.
+  3. *Spare height:* each month row has about 0.4 cqw unused. Fix: let the lanes grow to fill it. Phase 4.
 
 ## Ideas for you to accept or reject later
 - An **.ics feed** so the calendar shows up in Google or Outlook.
