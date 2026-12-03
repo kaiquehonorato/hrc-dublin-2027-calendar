@@ -1,0 +1,50 @@
+import type { View } from '../views/viewState'
+
+interface AppBarProps {
+  view: View
+  onViewChange: (view: View) => void
+  isSample: boolean
+}
+
+const VIEW_BUTTONS: { view: View; label: string }[] = [
+  { view: 'year', label: 'Year' },
+  { view: 'month', label: 'Month' },
+  { view: 'week', label: 'Week' },
+  { view: 'dashboard', label: 'Dashboard' },
+]
+
+/**
+ * Top bar: the brand, the view switcher and the sample tag. The poster header
+ * owns the page's only h1 and logo, so the brand here is a paragraph.
+ */
+export function AppBar({ view, onViewChange, isSample }: AppBarProps) {
+  return (
+    <header className="mb-4 flex flex-wrap items-center gap-4">
+      <p className="font-display text-xl uppercase tracking-widest text-gold">HRC Dublin 2027</p>
+      <nav aria-label="Views">
+        <ul className="flex flex-wrap gap-2">
+          {VIEW_BUTTONS.map((item) => {
+            const current = item.view === view
+            return (
+              <li key={item.view}>
+                <button
+                  type="button"
+                  aria-current={current ? 'page' : undefined}
+                  onClick={() => onViewChange(item.view)}
+                  className={`px-3 py-1.5 font-display text-sm uppercase tracking-widest focus-visible:outline-2 focus-visible:outline-gold ${
+                    current ? 'bg-gold text-ink' : 'border border-line text-bone/80 hover:text-gold'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
+      {isSample && (
+        <span className="border border-gold px-2 py-0.5 text-xs uppercase tracking-widest text-gold">Sample data</span>
+      )}
+    </header>
+  )
+}
