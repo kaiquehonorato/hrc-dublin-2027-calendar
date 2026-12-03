@@ -18,7 +18,10 @@
   grid-template-columns: var(--spacing-poster-label) repeat(37, minmax(0, 1fr));
 }
 
-/* Day-number line, 3 event lanes, training band. */
+/*
+ * Day-number line, 3 event lanes, training band.
+ * The 3 must match MAX_LANES in src/domain/poster.ts (BAND_ROW is derived from it).
+ */
 .poster-month-rows {
   grid-template-rows:
     var(--spacing-poster-daynum) repeat(3, var(--spacing-poster-lane)) var(--spacing-poster-band);

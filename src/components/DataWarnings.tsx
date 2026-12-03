@@ -1,4 +1,4 @@
-import type { LoadedData } from '../data/sampleData'
+import type { LoadedData } from '../data/loadData'
 
 interface DataWarningsProps {
   errors: LoadedData['errors']

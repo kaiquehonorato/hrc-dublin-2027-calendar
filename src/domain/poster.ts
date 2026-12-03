@@ -11,24 +11,40 @@ import type { CalendarEvent, Impact, Training } from './types'
 
 export const POSTER_YEAR = 2027
 export const POSTER_COLUMNS = 37
+/** Event lanes per month. poster.css repeats the lane row this many times. */
 export const MAX_LANES = 3
+/** Grid row of the training band: day numbers, the lanes, then the band. */
+export const BAND_ROW = MAX_LANES + 2
 
-/** A bar of one event inside one month. Columns are inclusive. */
+/** Grid row of an event lane (lane 0 sits under the day-number row). */
+export function laneRow(lane: number): number {
+  return lane + 2
+}
+
+/** One drawn piece of an event inside one month. Columns are inclusive. */
 export interface Bar {
   event: CalendarEvent
   startColumn: number
   endColumn: number
   lane: number
-  /** The event started before this month, so the bar has a square left edge. */
+  /** The event goes on before this bar (previous month or a crowded day), so the left edge is square. */
   continuesBefore: boolean
-  /** The event continues after this month, so the bar has a square right edge. */
+  /** The event goes on after this bar (next month or a crowded day), so the right edge is square. */
   continuesAfter: boolean
+  /**
+   * True for the event's first bar in this month. Only that bar carries the
+   * screen-reader description, so a split event is announced once.
+   */
+  isFirstSegment: boolean
 }
 
 export interface MonthLayout {
+  /** Bars in reading order: by start column, then lane. */
   bars: Bar[]
   /** Hidden event count per day of the month (1-based day). */
   hiddenByDay: Map<number, number>
+  /** Events that touch the month but got no bar at all, in date order. */
+  hiddenEvents: CalendarEvent[]
 }
 
 /** Weekday of the 1st of the month, Monday = 0 ... Sunday = 6. */
@@ -78,8 +94,34 @@ export function dayImpact(events: readonly CalendarEvent[], isoDate: string): Im
 }
 
 /**
- * Places the events that touch a month into lanes. Peak events are placed
- * first, so they win lanes. Events that find no free lane are counted as hidden.
+ * Lane order: real events before placeholders (slots, not demand), then the
+ * highest impact, the earliest start, the longest, and finally title and id.
+ */
+function compareForLanes(
+  a: { event: CalendarEvent; startColumn: number; endColumn: number },
+  b: { event: CalendarEvent; startColumn: number; endColumn: number },
+): number {
+  const placeholderA = a.event.status === 'placeholder' ? 1 : 0
+  const placeholderB = b.event.status === 'placeholder' ? 1 : 0
+  if (placeholderA !== placeholderB) return placeholderA - placeholderB
+  const byImpact = compareImpactDesc(a.event.impact, b.event.impact)
+  if (byImpact !== 0) return byImpact
+  if (a.startColumn !== b.startColumn) return a.startColumn - b.startColumn
+  const lengthA = a.endColumn - a.startColumn
+  const lengthB = b.endColumn - b.startColumn
+  if (lengthA !== lengthB) return lengthB - lengthA
+  if (a.event.title !== b.event.title) return a.event.title < b.event.title ? -1 : 1
+  return a.event.id < b.event.id ? -1 : a.event.id > b.event.id ? 1 : 0
+}
+
+/**
+ * Places the events that touch a month into lanes.
+ *
+ * Events are placed in `compareForLanes` order, each in the lowest lane that is
+ * free for its whole span. When no lane is free for the whole span, the event is
+ * split: it is drawn on the runs of days that still have room, and counted in
+ * `hiddenByDay` only on the days that are full. So one crowded day never hides
+ * a long event for the whole month.
  */
 export function layoutMonth(
   events: readonly CalendarEvent[],
@@ -88,13 +130,12 @@ export function layoutMonth(
 ): MonthLayout {
   const firstIso = isoDateOf(month, 1)
   const lastIso = isoDateOf(month, daysInMonth(month))
+  const offset = monthOffset(month)
 
   interface Candidate {
     event: CalendarEvent
     startColumn: number
     endColumn: number
-    startDay: number
-    endDay: number
     continuesBefore: boolean
     continuesAfter: boolean
   }
@@ -111,60 +152,97 @@ export function layoutMonth(
       event,
       startColumn: columnOf(clippedStart).column,
       endColumn: columnOf(clippedEnd).column,
-      startDay: parseISO(clippedStart).getDate(),
-      endDay: parseISO(clippedEnd).getDate(),
       continuesBefore: event.start_date < firstIso,
       continuesAfter: event.end_date > lastIso,
     })
   }
+  candidates.sort(compareForLanes)
 
-  candidates.sort((a, b) => {
-    const byImpact = compareImpactDesc(a.event.impact, b.event.impact)
-    if (byImpact !== 0) return byImpact
-    if (a.startColumn !== b.startColumn) return a.startColumn - b.startColumn
-    const lengthA = a.endColumn - a.startColumn
-    const lengthB = b.endColumn - b.startColumn
-    if (lengthA !== lengthB) return lengthB - lengthA
-    if (a.event.title !== b.event.title) return a.event.title < b.event.title ? -1 : 1
-    return a.event.id < b.event.id ? -1 : a.event.id > b.event.id ? 1 : 0
-  })
-
-  const lanes: { startColumn: number; endColumn: number }[][] = Array.from(
-    { length: maxLanes },
-    () => [],
+  // occupied[lane][column] is true once a bar covers that cell.
+  const occupied: boolean[][] = Array.from({ length: Math.max(0, maxLanes) }, () =>
+    Array.from({ length: POSTER_COLUMNS + 1 }, () => false),
   )
+  const isFree = (lane: number, column: number) => occupied[lane]?.[column] === false
+  const isFreeRange = (lane: number, from: number, to: number) => {
+    for (let column = from; column <= to; column++) {
+      if (!isFree(lane, column)) return false
+    }
+    return true
+  }
+  /** Last column of the free run in `lane` that starts at `from`, capped at `to`. */
+  const freeRunEnd = (lane: number, from: number, to: number) => {
+    let end = from
+    while (end < to && isFree(lane, end + 1)) end++
+    return end
+  }
+
   const bars: Bar[] = []
   const hiddenByDay = new Map<number, number>()
+  const hiddenEvents: CalendarEvent[] = []
 
   for (const candidate of candidates) {
-    const lane = lanes.findIndex((placed) =>
-      placed.every(
-        (other) =>
-          other.endColumn < candidate.startColumn || candidate.endColumn < other.startColumn,
-      ),
-    )
-    if (lane === -1) {
-      for (let day = candidate.startDay; day <= candidate.endDay; day++) {
-        hiddenByDay.set(day, (hiddenByDay.get(day) ?? 0) + 1)
+    const { event, startColumn, endColumn } = candidate
+    const pieces: { lane: number; startColumn: number; endColumn: number }[] = []
+
+    const wholeLane = occupied.findIndex((_, lane) => isFreeRange(lane, startColumn, endColumn))
+    if (wholeLane !== -1) {
+      pieces.push({ lane: wholeLane, startColumn, endColumn })
+    } else {
+      let column = startColumn
+      while (column <= endColumn) {
+        // Of the lanes free on this day, take the one whose free run reaches furthest
+        // (the lowest lane on a tie), so a split event breaks into as few pieces as possible.
+        let best: { lane: number; end: number } | undefined
+        for (let lane = 0; lane < occupied.length; lane++) {
+          if (!isFree(lane, column)) continue
+          const end = freeRunEnd(lane, column, endColumn)
+          if (best === undefined || end > best.end) best = { lane, end }
+        }
+        if (best === undefined) {
+          const day = column - offset
+          hiddenByDay.set(day, (hiddenByDay.get(day) ?? 0) + 1)
+          column++
+          continue
+        }
+        pieces.push({ lane: best.lane, startColumn: column, endColumn: best.end })
+        column = best.end + 1
       }
+    }
+
+    if (pieces.length === 0) {
+      hiddenEvents.push(event)
       continue
     }
-    lanes[lane]?.push({ startColumn: candidate.startColumn, endColumn: candidate.endColumn })
-    bars.push({
-      event: candidate.event,
-      startColumn: candidate.startColumn,
-      endColumn: candidate.endColumn,
-      lane,
-      continuesBefore: candidate.continuesBefore,
-      continuesAfter: candidate.continuesAfter,
+    pieces.forEach((piece, index) => {
+      for (let column = piece.startColumn; column <= piece.endColumn; column++) {
+        const laneCells = occupied[piece.lane]
+        if (laneCells) laneCells[column] = true
+      }
+      bars.push({
+        event,
+        startColumn: piece.startColumn,
+        endColumn: piece.endColumn,
+        lane: piece.lane,
+        continuesBefore: candidate.continuesBefore || piece.startColumn > startColumn,
+        continuesAfter: candidate.continuesAfter || piece.endColumn < endColumn,
+        isFirstSegment: index === 0,
+      })
     })
   }
 
-  bars.sort((a, b) => a.lane - b.lane || a.startColumn - b.startColumn)
-  return { bars, hiddenByDay }
+  bars.sort((a, b) => a.startColumn - b.startColumn || a.lane - b.lane)
+  hiddenEvents.sort(
+    (a, b) =>
+      (a.start_date < b.start_date ? -1 : a.start_date > b.start_date ? 1 : 0) ||
+      (a.title < b.title ? -1 : a.title > b.title ? 1 : 0),
+  )
+  return { bars, hiddenByDay, hiddenEvents }
 }
 
-/** Trainings in a month, keyed by 1-based day. Cancelled trainings are left out. */
+/**
+ * Trainings in a month, keyed by 1-based day, each day sorted by start time.
+ * Cancelled trainings are left out.
+ */
 export function trainingsByDay(
   trainings: readonly Training[],
   month: number,
@@ -179,23 +257,31 @@ export function trainingsByDay(
     list.push(training)
     byDay.set(day, list)
   }
+  for (const list of byDay.values()) {
+    list.sort(
+      (a, b) =>
+        (a.start_time < b.start_time ? -1 : a.start_time > b.start_time ? 1 : 0) ||
+        (a.title < b.title ? -1 : a.title > b.title ? 1 : 0),
+    )
+  }
   return byDay
 }
 
-/** "20 Mar", "12 to 14 Jun" or "30 Jul to 2 Aug". */
+/** "20 March", "12 to 14 June" or "30 July to 2 August". Full month names read well aloud. */
 export function formatDateRange(startDate: string, endDate: string): string {
   const start = parseISO(startDate)
   const end = parseISO(endDate)
-  if (startDate === endDate) return format(start, 'd MMM')
+  if (startDate === endDate) return format(start, 'd MMMM')
   if (start.getMonth() === end.getMonth()) {
-    return `${format(start, 'd')} to ${format(end, 'd MMM')}`
+    return `${format(start, 'd')} to ${format(end, 'd MMMM')}`
   }
-  return `${format(start, 'd MMM')} to ${format(end, 'd MMM')}`
+  return `${format(start, 'd MMMM')} to ${format(end, 'd MMMM')}`
 }
 
-/** Visible bar text. TBC events get a " · TBC" suffix. */
+/** Visible bar text: the short title when there is one. TBC events get a " · TBC" suffix. */
 export function eventLabel(event: CalendarEvent): string {
-  return event.status === 'tbc' ? `${event.title} · TBC` : event.title
+  const text = event.short_title ?? event.title
+  return event.status === 'tbc' ? `${text} · TBC` : text
 }
 
 /** Full text for screen readers and the hover tooltip. */
@@ -204,8 +290,8 @@ export function eventDescription(event: CalendarEvent): string {
   return `${event.title}, ${formatDateRange(event.start_date, event.end_date)}, ${event.impact} impact, ${statusWord}`
 }
 
-/** Full text for one training tick, e.g. "Sample: Allergen refresher, FOH, 10:00 to 11:30, 8 Mar". */
+/** Full text for one training, e.g. "Sample: Allergen refresher, FOH, 10:00 to 11:30, 8 March". */
 export function trainingDescription(training: Training): string {
-  const day = format(parseISO(training.date), 'd MMM')
+  const day = format(parseISO(training.date), 'd MMMM')
   return `${training.title}, ${training.department}, ${training.start_time} to ${training.end_time}, ${day}`
 }

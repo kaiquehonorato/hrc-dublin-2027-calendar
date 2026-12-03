@@ -3,6 +3,7 @@ import {
   POSTER_YEAR,
   daysInMonth,
   dayImpact,
+  eventDescription,
   isWeekendColumn,
   isoDateOf,
   layoutMonth,
@@ -73,7 +74,13 @@ export function MonthRow({ month, events, trainings }: MonthRowProps) {
         className="poster-columns poster-month-rows pointer-events-none absolute inset-0 grid"
       >
         {layout.bars.map((bar) => (
-          <EventBar key={bar.event.id} bar={bar} />
+          <EventBar key={`${bar.event.id}-${bar.startColumn}`} bar={bar} />
+        ))}
+        {/* Events with no room on the poster: shown as +N, and still listed for screen readers. */}
+        {layout.hiddenEvents.map((event) => (
+          <li key={event.id} className="sr-only">
+            {`${eventDescription(event)}, not shown: day full`}
+          </li>
         ))}
       </ul>
       <TrainingBand month={month} trainings={trainings} />

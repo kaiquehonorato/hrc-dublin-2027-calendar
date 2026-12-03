@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  BAND_ROW,
+  MAX_LANES,
   columnOf,
   dayImpact,
   daysInMonth,
@@ -7,6 +9,7 @@ import {
   eventLabel,
   formatDateRange,
   isWeekendColumn,
+  laneRow,
   layoutMonth,
   monthOffset,
   trainingDescription,
@@ -139,6 +142,97 @@ describe('layoutMonth', () => {
     const titles = layout.bars.map((bar) => bar.event.title)
     expect(titles).toContain('Sample: Last peak')
   })
+
+  it('checks every bar in a lane, not just the last one placed', () => {
+    // Peaks go first: lane 0 gets 1-2 June, then 20 June. The high event on
+    // 2 June must not join lane 0, although the last bar there (20 June) is clear of it.
+    const events = [
+      makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3350', start_date: '2027-06-01', end_date: '2027-06-02', impact: 'peak' }),
+      makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3351', start_date: '2027-06-20', end_date: '2027-06-20', impact: 'peak' }),
+      makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3352', start_date: '2027-06-02', end_date: '2027-06-02', impact: 'high' }),
+    ]
+    const lanes = Object.fromEntries(layoutMonth(events, 5).bars.map((bar) => [bar.event.id, bar.lane]))
+    expect(lanes).toEqual({
+      '3f2504e0-4f89-41d3-9a0c-0305e82c3350': 0,
+      '3f2504e0-4f89-41d3-9a0c-0305e82c3351': 0,
+      '3f2504e0-4f89-41d3-9a0c-0305e82c3352': 1,
+    })
+  })
+
+  it('places real events before placeholders, whatever the impact', () => {
+    const events = [
+      makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3360', title: 'Sample: Slot A', impact: 'peak', status: 'placeholder' }),
+      makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3361', title: 'Sample: Slot B', impact: 'peak', status: 'placeholder' }),
+      makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3362', title: 'Sample: Slot C', impact: 'high', status: 'placeholder' }),
+      makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3363', title: 'Sample: Real gig', impact: 'low', status: 'tbc' }),
+    ]
+    const layout = layoutMonth(events, 5)
+    expect(layout.bars.find((bar) => bar.lane === 0)?.event.title).toBe('Sample: Real gig')
+    expect(layout.hiddenEvents.map((event) => event.title)).toEqual(['Sample: Slot C'])
+  })
+
+  it('splits a long event around a full day instead of hiding it for the whole month', () => {
+    const market = makeEvent({
+      id: '3f2504e0-4f89-41d3-9a0c-0305e82c3370',
+      title: 'Sample: Christmas market',
+      start_date: '2027-12-01',
+      end_date: '2027-12-24',
+      impact: 'medium',
+    })
+    const gigs = ['71', '72', '73'].map((suffix) =>
+      makeEvent({ id: `3f2504e0-4f89-41d3-9a0c-0305e82c33${suffix}`, start_date: '2027-12-10', end_date: '2027-12-10', impact: 'high' }),
+    )
+    const layout = layoutMonth([market, ...gigs], 11)
+    const pieces = layout.bars.filter((bar) => bar.event.id === market.id)
+    // December starts on a Wednesday (offset 2): 1 Dec is column 3, 10 Dec is column 12.
+    expect(pieces).toMatchObject([
+      { startColumn: 3, endColumn: 11, continuesBefore: false, continuesAfter: true, isFirstSegment: true },
+      { startColumn: 13, endColumn: 26, continuesBefore: true, continuesAfter: false, isFirstSegment: false },
+    ])
+    expect([...layout.hiddenByDay]).toEqual([[10, 1]])
+    expect(layout.hiddenEvents).toEqual([])
+  })
+
+  it('lists events with no bar at all as hidden events, in date order', () => {
+    // Three peaks fill 14 and 15 June in every lane.
+    const peaks = ['80', '81', '82'].map((suffix) =>
+      makeEvent({ id: `3f2504e0-4f89-41d3-9a0c-0305e82c33${suffix}`, start_date: '2027-06-14', end_date: '2027-06-15', impact: 'peak' }),
+    )
+    const layout = layoutMonth(
+      [
+        ...peaks,
+        makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3383', title: 'Sample: Later', start_date: '2027-06-15', end_date: '2027-06-15', impact: 'low' }),
+        makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3384', title: 'Sample: Earlier', start_date: '2027-06-14', end_date: '2027-06-14', impact: 'low' }),
+        // Partly blocked: keeps a piece on 16 June, so it is not listed as hidden.
+        makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3385', title: 'Sample: Partly', start_date: '2027-06-15', end_date: '2027-06-16', impact: 'low' }),
+      ],
+      5,
+    )
+    expect(layout.hiddenEvents.map((event) => event.title)).toEqual(['Sample: Earlier', 'Sample: Later'])
+    expect(layout.bars.filter((bar) => bar.event.title === 'Sample: Partly')).toMatchObject([
+      { startColumn: 17, endColumn: 17, continuesBefore: true, continuesAfter: false }, // June starts on a Tuesday (offset 1)
+    ])
+    expect(layout.hiddenByDay.get(14)).toBe(1)
+    expect(layout.hiddenByDay.get(15)).toBe(2)
+  })
+
+  it('returns bars in reading order: by start column, then lane', () => {
+    const events = [
+      makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3390', start_date: '2027-06-20', end_date: '2027-06-20', impact: 'peak' }),
+      makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3391', start_date: '2027-06-03', end_date: '2027-06-03', impact: 'low' }),
+      makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3392', start_date: '2027-06-20', end_date: '2027-06-20', impact: 'high' }),
+    ]
+    const order = layoutMonth(events, 5).bars.map((bar) => `${bar.startColumn}:${bar.lane}`)
+    expect(order).toEqual(['4:0', '21:0', '21:1'])
+  })
+})
+
+describe('grid rows', () => {
+  it('puts lanes under the day-number row and the band after the last lane', () => {
+    expect(laneRow(0)).toBe(2)
+    expect(laneRow(MAX_LANES - 1)).toBe(4)
+    expect(BAND_ROW).toBe(5)
+  })
 })
 
 describe('dayImpact', () => {
@@ -180,13 +274,24 @@ describe('trainingsByDay', () => {
     expect(march.has(9)).toBe(false)
     expect(march.has(1)).toBe(false)
   })
+
+  it('sorts a day by start time', () => {
+    const trainings = [
+      makeTraining({ id: '7c9e6679-7425-40de-944b-e07fc1f90ae6', title: 'Sample: Late', start_time: '14:00', end_time: '15:00' }),
+      makeTraining({ id: '7c9e6679-7425-40de-944b-e07fc1f90ae8', title: 'Sample: Early', start_time: '09:00', end_time: '10:00' }),
+    ]
+    expect(trainingsByDay(trainings, 2).get(8)?.map((training) => training.title)).toEqual([
+      'Sample: Early',
+      'Sample: Late',
+    ])
+  })
 })
 
 describe('text helpers', () => {
   it('formats date ranges', () => {
-    expect(formatDateRange('2027-03-20', '2027-03-20')).toBe('20 Mar')
-    expect(formatDateRange('2027-06-12', '2027-06-14')).toBe('12 to 14 Jun')
-    expect(formatDateRange('2027-07-30', '2027-08-02')).toBe('30 Jul to 2 Aug')
+    expect(formatDateRange('2027-03-20', '2027-03-20')).toBe('20 March')
+    expect(formatDateRange('2027-06-12', '2027-06-14')).toBe('12 to 14 June')
+    expect(formatDateRange('2027-07-30', '2027-08-02')).toBe('30 July to 2 August')
   })
 
   it('describes a TBC event for screen readers and tooltips', () => {
@@ -198,13 +303,24 @@ describe('text helpers', () => {
       impact: 'peak',
       status: 'tbc',
     })
-    expect(eventDescription(event)).toBe('Sample: Arena concert, 12 to 14 Jun, peak impact, TBC')
+    expect(eventDescription(event)).toBe('Sample: Arena concert, 12 to 14 June, peak impact, TBC')
     expect(eventLabel(event)).toBe('Sample: Arena concert · TBC')
   })
 
   it('leaves the label alone for a confirmed event', () => {
     const event = makeEvent({ id: '3f2504e0-4f89-41d3-9a0c-0305e82c3341', title: 'Sample: Stadium match' })
     expect(eventLabel(event)).toBe('Sample: Stadium match')
+  })
+
+  it('uses the short title on the bar but the full title in the description', () => {
+    const event = makeEvent({
+      id: '3f2504e0-4f89-41d3-9a0c-0305e82c3342',
+      title: 'Sample: Ireland v France',
+      short_title: 'IRE v FRA',
+      status: 'tbc',
+    })
+    expect(eventLabel(event)).toBe('IRE v FRA · TBC')
+    expect(eventDescription(event)).toBe('Sample: Ireland v France, 15 June, medium impact, TBC')
   })
 
   it('describes a training tick', () => {
@@ -216,6 +332,6 @@ describe('text helpers', () => {
       start_time: '10:00',
       end_time: '11:30',
     })
-    expect(trainingDescription(training)).toBe('Sample: Allergen refresher, FOH, 10:00 to 11:30, 8 Mar')
+    expect(trainingDescription(training)).toBe('Sample: Allergen refresher, FOH, 10:00 to 11:30, 8 March')
   })
 })

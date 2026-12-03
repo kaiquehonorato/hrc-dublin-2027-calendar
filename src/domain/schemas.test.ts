@@ -105,6 +105,13 @@ describe('EventSchema', () => {
     expect(padded.data?.title).toBe('Stadium concert')
   })
 
+  it('accepts a short_title up to 12 characters and rejects longer or blank ones', () => {
+    expect(EventSchema.safeParse(baseEvent({ short_title: 'IRE v FRA' })).data?.short_title).toBe('IRE v FRA')
+    expect(EventSchema.safeParse(baseEvent({ short_title: '123456789012' })).success).toBe(true)
+    expect(issuePaths(EventSchema.safeParse(baseEvent({ short_title: '1234567890123' })))).toEqual(['short_title'])
+    expect(issuePaths(EventSchema.safeParse(baseEvent({ short_title: '  ' })))).toEqual(['short_title'])
+  })
+
   it('keeps created_by', () => {
     const result = EventSchema.safeParse(baseEvent({ created_by: 'Aoife' }))
     expect(result.data?.created_by).toBe('Aoife')

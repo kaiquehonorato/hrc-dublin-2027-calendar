@@ -58,10 +58,18 @@ const SourceUrlSchema = z.url({ protocol: /^https?$/ })
 /** Required free text: surrounding whitespace is trimmed, and blank is rejected. */
 const RequiredTextSchema = z.string().trim().min(1)
 
+/**
+ * Longest short_title. A one-day bar on the poster fits about 6 characters,
+ * so short titles keep short events readable; the full title stays in the
+ * tooltip and the screen-reader text.
+ */
+export const SHORT_TITLE_MAX = 12
+
 export const EventSchema = z
   .object({
     id: z.uuid(),
     title: RequiredTextSchema.max(120),
+    short_title: RequiredTextSchema.max(SHORT_TITLE_MAX).optional(),
     start_date: IsoDateIn2027Schema,
     end_date: IsoDateIn2027Schema,
     category: EventCategorySchema,

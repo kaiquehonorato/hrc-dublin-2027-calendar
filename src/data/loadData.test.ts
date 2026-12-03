@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildLoadedData, loadSampleData } from './sampleData'
+import { buildLoadedData, dataSourceFromSearch, loadData } from './loadData'
 
 const EVENT = {
   id: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
@@ -23,8 +23,8 @@ const TRAINING = {
   status: 'planned',
 }
 
-describe('loadSampleData', () => {
-  const data = loadSampleData()
+describe('loadData: sample', () => {
+  const data = loadData('sample')
 
   it('loads the sample files with zero errors', () => {
     expect(data.errors).toEqual([])
@@ -37,6 +37,34 @@ describe('loadSampleData', () => {
     for (const event of data.events) {
       expect(event.title.startsWith('Sample: ')).toBe(true)
     }
+  })
+})
+
+describe('loadData: live', () => {
+  const data = loadData('live')
+
+  it('loads the live files with zero errors and marks them as not sample', () => {
+    expect(data.errors).toEqual([])
+    expect(data.isSample).toBe(false)
+  })
+
+  it('contains no sample rows', () => {
+    for (const event of data.events) {
+      expect(event.title.startsWith('Sample: ')).toBe(false)
+      expect(event.source_url ?? '').not.toContain('example.com')
+    }
+    for (const training of data.trainings) {
+      expect(training.title.startsWith('Sample: ')).toBe(false)
+    }
+  })
+})
+
+describe('dataSourceFromSearch', () => {
+  it('selects sample data only when ?sample is in the URL', () => {
+    expect(dataSourceFromSearch('')).toBe('live')
+    expect(dataSourceFromSearch('?foo=1')).toBe('live')
+    expect(dataSourceFromSearch('?sample')).toBe('sample')
+    expect(dataSourceFromSearch('?sample=1&foo=2')).toBe('sample')
   })
 })
 

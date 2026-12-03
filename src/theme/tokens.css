@@ -33,6 +33,7 @@
   --text-poster-legend: 0.75cqw;
   --text-poster-chip: 0.64cqw;
   --text-poster-small: 0.62cqw;
+  --text-poster-tick: 0.44cqw; /* fits inside the 0.5cqw training band */
   --spacing-poster-pad: 1.5cqw;
   --spacing-poster-header: 6cqw;
   --spacing-poster-logo: 5cqw;
