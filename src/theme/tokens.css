@@ -21,6 +21,27 @@
 
   --color-training: #8fb3c9;
   --color-gap: #5a5a5a;
+  --color-weekend: #1c1c1c;
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Oswald Variable', 'Arial Narrow', sans-serif;
+
+  /* Poster sizes are in container units (cqw): 1cqw = 1 % of poster width. */
+  --text-poster-title: 2.6cqw;
+  --text-poster-subtitle: 1cqw;
+  --text-poster-month: 1.2cqw;
+  --text-poster-legend: 0.75cqw;
+  --text-poster-chip: 0.64cqw;
+  --text-poster-small: 0.62cqw;
+  --spacing-poster-pad: 1.5cqw;
+  --spacing-poster-header: 6cqw;
+  --spacing-poster-logo: 5cqw;
+  --spacing-poster-weekday: 1.4cqw;
+  --spacing-poster-footer: 3cqw;
+  --spacing-poster-label: 3.2cqw;
+  --spacing-poster-gap: 0.15cqw;
+  --spacing-poster-daynum: 0.9cqw;
+  --spacing-poster-lane: 0.95cqw;
+  --spacing-poster-band: 0.5cqw;
+  --spacing-poster-heat: 0.12cqw;
 }

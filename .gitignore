@@ -32,3 +32,6 @@ dist-ssr
 # Test output
 test-results
 playwright-report
+
+# Local screenshots for review
+screenshots/

@@ -33,7 +33,9 @@ export const TrainingStatusSchema = z.enum(TRAINING_STATUSES)
 const YEAR = 2027
 
 function isRealCalendarDate(value: string): boolean {
-  const date = new Date(`${value}T00:00:00Z`)
+  // Date.UTC rather than a T00:00:00Z string: same UTC check, no string-built Date.
+  const [year = NaN, month = NaN, day = NaN] = value.split('-').map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
