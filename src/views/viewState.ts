@@ -1,0 +1,122 @@
+import { format, isValid, parseISO } from 'date-fns'
+import { FIRST_WEEK, YEAR_END, YEAR_START, addDaysIso, clampWeek, mondayOf, weekTouchesMonth } from '../domain/calendar'
+import { DEFAULT_GAP_MIN_DAYS, GAP_MIN_DAY_OPTIONS } from '../domain/gaps'
+import { NO_FILTERS, type EventFilters } from '../domain/filters'
+import { EVENT_CATEGORIES, EVENT_STATUSES, IMPACTS } from '../domain/schemas'
+
+/*
+ * The screen in the URL: which view, which month or week, the filters and the
+ * gap length. A reload or a shared link opens the same screen. Pure functions;
+ * App.tsx reads and writes the URL with them.
+ */
+
+export const VIEWS = ['year', 'month', 'week', 'dashboard'] as const
+export type View = (typeof VIEWS)[number]
+
+export interface ViewState {
+  view: View
+  /** 0-based month. */
+  month: number
+  /** A Monday, FIRST_WEEK..LAST_WEEK. */
+  week: string
+  filters: EventFilters
+  gapMinDays: number
+}
+
+export const DEFAULT_VIEW_STATE: ViewState = {
+  view: 'year',
+  month: 0,
+  week: FIRST_WEEK,
+  filters: NO_FILTERS,
+  gapMinDays: DEFAULT_GAP_MIN_DAYS,
+}
+
+const DAY_FORMAT = 'yyyy-MM-dd'
+
+/** A real YYYY-MM-DD date (2027-02-30 is not). */
+function isRealIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const date = parseISO(value)
+  return isValid(date) && format(date, DAY_FORMAT) === value
+}
+
+/** Keeps the listed values that are known, in enum order, with no duplicates. */
+function knownValues<T extends string>(raw: string | null, known: readonly T[]): T[] {
+  if (!raw) return []
+  const requested = raw.split(',')
+  return known.filter((value) => requested.includes(value))
+}
+
+function parseView(raw: string | null): View {
+  return (VIEWS as readonly string[]).includes(raw ?? '') ? (raw as View) : 'year'
+}
+
+function parseMonth(raw: string | null): number {
+  const number = Number(raw)
+  return /^\d+$/.test(raw ?? '') && number >= 1 && number <= 12 ? number - 1 : 0
+}
+
+function parseWeek(raw: string | null): string {
+  if (raw === null || !isRealIsoDate(raw)) return FIRST_WEEK
+  return clampWeek(mondayOf(raw))
+}
+
+function parseGap(raw: string | null): number {
+  const number = Number(raw)
+  return (GAP_MIN_DAY_OPTIONS as readonly number[]).includes(number) ? number : DEFAULT_GAP_MIN_DAYS
+}
+
+export function parseViewState(search: string): ViewState {
+  const params = new URLSearchParams(search)
+  return {
+    view: parseView(params.get('view')),
+    month: parseMonth(params.get('month')),
+    week: parseWeek(params.get('week')),
+    filters: {
+      categories: knownValues(params.get('cat'), EVENT_CATEGORIES),
+      impacts: knownValues(params.get('impact'), IMPACTS),
+      statuses: knownValues(params.get('status'), EVENT_STATUSES),
+      query: params.get('q') ?? '',
+    },
+    gapMinDays: parseGap(params.get('gap')),
+  }
+}
+
+/** The query string without the leading '?'. Parameters at their default are left out. */
+export function serializeViewState(state: ViewState, isSample: boolean): string {
+  const parts: string[] = []
+  if (isSample) parts.push('sample')
+  if (state.view !== DEFAULT_VIEW_STATE.view) parts.push(`view=${state.view}`)
+  if (state.month !== DEFAULT_VIEW_STATE.month) parts.push(`month=${state.month + 1}`)
+  if (state.week !== DEFAULT_VIEW_STATE.week) parts.push(`week=${state.week}`)
+  if (state.filters.categories.length > 0) parts.push(`cat=${state.filters.categories.join(',')}`)
+  if (state.filters.impacts.length > 0) parts.push(`impact=${state.filters.impacts.join(',')}`)
+  if (state.filters.statuses.length > 0) parts.push(`status=${state.filters.statuses.join(',')}`)
+  if (state.filters.query !== '') parts.push(`q=${encodeURIComponent(state.filters.query)}`)
+  if (state.gapMinDays !== DEFAULT_GAP_MIN_DAYS) parts.push(`gap=${state.gapMinDays}`)
+  return parts.join('&')
+}
+
+/**
+ * Changes the view and keeps month and week in step: the week view opens on the
+ * week of the current month, and the month view opens on the month of the week.
+ */
+export function switchView(state: ViewState, view: View): ViewState {
+  if (view === 'week') {
+    if (weekTouchesMonth(state.week, state.month)) return { ...state, view }
+    const firstOfMonth = `2027-${String(state.month + 1).padStart(2, '0')}-01`
+    return { ...state, view, week: mondayOf(firstOfMonth) }
+  }
+  if (view === 'month') {
+    // The Thursday of the week decides the month, so a week straddling two months goes with the bigger share.
+    const thursday = addDaysIso(state.week, 3)
+    const month = thursday < YEAR_START ? 0 : thursday > YEAR_END ? 11 : parseISO(thursday).getMonth()
+    return { ...state, view, month }
+  }
+  return { ...state, view }
+}
+
+/** Week view on the week holding `iso`. */
+export function openWeek(state: ViewState, iso: string): ViewState {
+  return { ...state, view: 'week', week: clampWeek(mondayOf(iso)) }
+}
