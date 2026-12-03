@@ -18,7 +18,7 @@ Node 22 (`.nvmrc`), Vite, React 18, TypeScript (strict), Tailwind CSS (tokens in
 ## Rules (all chats, all models)
 1. **Stay inside your handoff.** Do only what `docs/handoffs/phase-N.md` lists. Don't redesign architecture, add dependencies or touch out-of-scope files. If you think something must change, stop and write it under "Questions for Opus" in your report.
 2. **`npm run check` must be green before every commit.** Never skip, disable or weaken a test or lint rule to get green.
-3. **Never invent event data.** Every confirmed event needs a `source_url`. If you can't verify an event, give it `status: "tbc"` with a note. Dates you couldn't verify must not appear as confirmed.
+3. **Never invent event data.** Every confirmed event needs a `source_url`. The only exception is our own `hrc_promo` events, which the team confirms itself (the schema enforces this). If you can't verify an event, give it `status: "tbc"` with a note. Dates you couldn't verify must not appear as confirmed.
 4. **Never deploy.** No `netlify deploy`, no site creation and no Netlify builds unless the user's own message in that chat says "publish". Netlify credits are limited.
 5. **Design tokens only.** Use the colours, fonts and spacing from `src/theme/tokens.css` and the Tailwind theme. No raw hex values in components.
 6. **Brand assets** live in `public/brand/` and come from the user only. Never download, recreate or redraw the Hard Rock logo. The one exception: when the user asks, you may machine-trace or upscale *their* file with the `logo-vectorize` skill (`.claude/skills/logo-vectorize/`). Never hand-edit the result or add shapes. `public/brand/hrc-dublin-logo.svg` is such a trace of the 476 px PNG, and it lacks the ® mark. Replace it with an official vector file as soon as the user supplies one.
@@ -35,11 +35,11 @@ src/domain/     types, zod schemas, pure date/impact/gap logic (unit-tested)
 src/theme/      tokens.css, fonts
 src/components/ UI components
 src/views/      YearPoster, MonthView, WeekView, TrainingView, Dashboard
-src/data/       loaders (JSON now, Supabase later)
-data/           events-2027.json (researched, sourced)
+src/data/       loadData.ts: live or sample data (JSON now, Supabase later)
+data/           events-2027.json (researched, sourced); sample-*.json (fake, for tests and ?sample)
 public/brand/   logo files supplied by the user
 e2e/            Playwright tests + visual snapshots
-docs/           ROADMAP.md, handoffs/
+docs/           ROADMAP.md, handoffs/, research/
 supabase/       migrations (phase 6)
 ```
 
@@ -47,6 +47,8 @@ supabase/       migrations (phase 6)
 - The event type is `CalendarEvent` (never `Event`, which is the DOM's). Parse data only through `parseEvents` / `parseTrainings`.
 - Impact: `low | medium | high | peak`, shown as increasing gold intensity.
 - Status: `confirmed | tbc | placeholder`. A placeholder is a future-event slot.
+- `short_title` (optional, max 12 characters) is the label on the poster bar; the full `title` stays in tooltips and screen-reader text.
+- `/` shows live data; `/?sample` shows the sample data. Visual snapshots always use sample data.
 - **Training is a core feature with its own entity** (`trainings`: department, trainer, date/time, attendees, mandatory, status) and its own view. Training on High/Peak days must show a clash warning.
 - Categories: Concert, Sport, Festival, Holiday, Conference, Cruise, Tourism Peak, HRC Promo, Private Event. (Training is separate, see above.)
 - A1 landscape = 841 × 594 mm.

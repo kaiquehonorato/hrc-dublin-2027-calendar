@@ -1,16 +1,15 @@
+import { useMemo } from 'react'
+import { DataWarnings } from './components/DataWarnings'
+import { dataSourceFromSearch, loadData } from './data/loadData'
+import { YearPoster } from './views/YearPoster'
+
 function App() {
+  // Loaded inside the component, so the ErrorBoundary also covers the loader.
+  const data = useMemo(() => loadData(dataSourceFromSearch(window.location.search)), [])
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-8 p-6">
-      <img
-        src="/brand/hrc-dublin-logo.svg"
-        alt="Hard Rock Cafe Dublin"
-        className="h-auto w-72 max-w-full"
-      />
-      <h1 className="text-center text-4xl font-semibold tracking-tight text-gold md:text-5xl">
-        2027 Business Calendar
-      </h1>
-      <div aria-hidden="true" className="h-px w-32 bg-gold" />
-      <p className="text-center text-lg text-bone">Coming soon</p>
+    <main className="min-h-dvh bg-ink p-4">
+      <DataWarnings errors={data.errors} />
+      <YearPoster events={data.events} trainings={data.trainings} isSample={data.isSample} />
     </main>
   )
 }

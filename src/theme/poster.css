@@ -1,0 +1,28 @@
+/*
+ * Poster frame and grid. Sizes come from the poster tokens in tokens.css.
+ * cqw resolves against the nearest container, so the container sits on the
+ * parent (.poster-frame), never on .poster itself.
+ */
+.poster-frame {
+  container-type: inline-size;
+  min-width: 75rem;
+}
+
+.poster {
+  aspect-ratio: 841 / 594;
+  width: 100%;
+}
+
+/* One label column plus 37 day columns; column 1 is always a Monday. */
+.poster-columns {
+  grid-template-columns: var(--spacing-poster-label) repeat(37, minmax(0, 1fr));
+}
+
+/*
+ * Day-number line, 3 event lanes, training band.
+ * The 3 must match MAX_LANES in src/domain/poster.ts (BAND_ROW is derived from it).
+ */
+.poster-month-rows {
+  grid-template-rows:
+    var(--spacing-poster-daynum) repeat(3, var(--spacing-poster-lane)) var(--spacing-poster-band);
+}

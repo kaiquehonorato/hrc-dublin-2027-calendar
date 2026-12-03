@@ -33,7 +33,9 @@ export const TrainingStatusSchema = z.enum(TRAINING_STATUSES)
 const YEAR = 2027
 
 function isRealCalendarDate(value: string): boolean {
-  const date = new Date(`${value}T00:00:00Z`)
+  // Date.UTC rather than a T00:00:00Z string: same UTC check, no string-built Date.
+  const [year = NaN, month = NaN, day = NaN] = value.split('-').map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
@@ -56,10 +58,18 @@ const SourceUrlSchema = z.url({ protocol: /^https?$/ })
 /** Required free text: surrounding whitespace is trimmed, and blank is rejected. */
 const RequiredTextSchema = z.string().trim().min(1)
 
+/**
+ * Longest short_title. A one-day bar on the poster fits about 6 characters,
+ * so short titles keep short events readable; the full title stays in the
+ * tooltip and the screen-reader text.
+ */
+export const SHORT_TITLE_MAX = 12
+
 export const EventSchema = z
   .object({
     id: z.uuid(),
     title: RequiredTextSchema.max(120),
+    short_title: RequiredTextSchema.max(SHORT_TITLE_MAX).optional(),
     start_date: IsoDateIn2027Schema,
     end_date: IsoDateIn2027Schema,
     category: EventCategorySchema,
