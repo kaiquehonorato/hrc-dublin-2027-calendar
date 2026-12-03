@@ -14,6 +14,20 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "5fb87743-fa34-4f2f-a36a-595e555925c9",
+    "title": "Everwinter at the RDS",
+    "short_title": "Everwinter",
+    "start_date": "2027-01-01",
+    "end_date": "2027-01-03",
+    "category": "festival",
+    "venue": "RDS",
+    "impact": "low",
+    "status": "tbc",
+    "source_url": "https://www.rds.ie/whats-on",
+    "notes": "Impact: Winter attraction in Ballsbridge for families (crowd not stated). Status: The RDS listing says Wednesday November 25 to Sunday January 3 but gives the year as 2026 for the end date, so the January 2027 end date is inferred. Clipped to 1 January 2027 (opens 25 Nov 2026). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "d6172e4f-cd8c-48f9-9727-b44233691968",
     "title": "Mrs Doubtfire",
     "short_title": "Doubtfire",
@@ -67,6 +81,20 @@
     "status": "confirmed",
     "source_url": "https://assets.gov.ie/static/documents/2602a673/2026.01.30_FINAL_Circular_SSY_2026.29_30_Jan_2026_English.pdf",
     "notes": "Impact: Irish school Christmas break (clipped to start 2027-01-01; schools closed from 23 Dec 2026 and reopen Wed 6 Jan 2027).. Status: Department of Education circular 0018/2026 (Appendix A) states these dates. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "db5d3db4-39fc-465d-98ce-e10b805d0958",
+    "title": "Winter Funderland",
+    "short_title": "Winter Fund",
+    "start_date": "2027-01-01",
+    "end_date": "2027-01-10",
+    "category": "festival",
+    "venue": "RDS",
+    "impact": "low",
+    "status": "tbc",
+    "source_url": "https://www.rds.ie/whats-on",
+    "notes": "Impact: Winter fairground in Ballsbridge for families (crowd not stated). Status: The RDS listing says Saturday December 26 to Sunday January 10 but gives the year as 2026 for the end date, so the January 2027 end date is inferred. Clipped to 1 January 2027 (opens 26 Dec 2026). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -179,6 +207,20 @@
     "status": "confirmed",
     "source_url": "https://www.bordgaisenergytheatre.ie/show/million-dollar-quartet/",
     "notes": "Impact: Theatre of roughly 2,000 seats (capacity not read from a page), so medium; Grand Canal Dock is about 1.5 km from Temple Bar. Status: Bord Gáis Energy Theatre show page lists the 2027 dates. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "de0424d5-c61e-4f2c-8043-1e7c3f09db46",
+    "title": "Temple Bar TradFest",
+    "short_title": "TradFest",
+    "start_date": "2027-01-20",
+    "end_date": "2027-01-24",
+    "category": "festival",
+    "venue": "Temple Bar",
+    "impact": "high",
+    "status": "confirmed",
+    "source_url": "https://tradfest.com/",
+    "notes": "Impact: Festival held in Temple Bar itself: base medium (crowd not stated) plus one level for proximity. Status: tradfest.com lists 20th to 24th January 2027. Five days, Wednesday to Sunday. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -752,6 +794,20 @@
     "expected_attendance": 51711,
     "source_url": "https://www.irishrugby.ie/2026/03/09/guinness-mens-six-nations-fixtures-confirmed-for-2027",
     "notes": "Impact: Aviva Stadium is 40,000+ (peak); Super Saturday and four days before St Patrick's Day. Status: irishrugby.ie fixture list states Sat 13 March 2027. Kick-off 20:10 (final match of Super Saturday). Attendance is the published stadium capacity (avivastadium.ie). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "4cbf02a6-a6b4-4b01-9cbb-6b570a798d95",
+    "title": "St Patrick's Festival",
+    "short_title": "St Pat Fest",
+    "start_date": "2027-03-13",
+    "end_date": "2027-03-17",
+    "category": "festival",
+    "venue": "Dublin city centre",
+    "impact": "peak",
+    "status": "confirmed",
+    "source_url": "https://www.stpatricksfestival.ie/",
+    "notes": "Impact: The city's biggest trading days; the festival ends on St Patrick's Day and its parade is in the city centre. Status: stpatricksfestival.ie states Saturday 13 March to Wednesday 17 March 2027. Full programme due January 2027. Overlaps the Ireland v France Six Nations match (13 March) and the 17 March public holiday. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1711,6 +1767,34 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "a75aca07-4053-4907-8997-8a24fd8b9aff",
+    "title": "Taste of Dublin",
+    "short_title": "Taste Dublin",
+    "start_date": "2027-06-10",
+    "end_date": "2027-06-13",
+    "category": "festival",
+    "venue": "Merrion Square",
+    "impact": "medium",
+    "status": "tbc",
+    "source_url": "https://www.tasteofdublin.ie/",
+    "notes": "Impact: Four-day food festival in Merrion Square (about 1 km from Temple Bar); crowd not stated. Status: 2027 dates not announced as of 2026-12-03 (the site says \"See you next June\"); 2026 ran Thursday 11 to Sunday 14 June, so Thursday 10 to Sunday 13 June is the likely pattern. Source URL is the festival site; the 2026 dates come from press reports, not a page opened in this session. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "360d59a0-59bf-408a-a2b7-a06372dc2441",
+    "title": "Bloomsday Festival",
+    "short_title": "Bloomsday",
+    "start_date": "2027-06-11",
+    "end_date": "2027-06-16",
+    "category": "festival",
+    "venue": "Dublin city centre",
+    "impact": "medium",
+    "status": "tbc",
+    "source_url": "https://www.bloomsdayfestival.ie/",
+    "notes": "Impact: Literary festival with events at Meeting House Square (Temple Bar): base low plus one level for proximity. Status: 2027 dates not announced as of 2026-12-03; the 2026 festival ran 11-16 June and Bloomsday itself is always 16 June. Source URL is the 2026 festival page. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "f941f24f-9bde-4584-aa5f-e1160011c9bc",
     "title": "RTÉ Concert Orchestra Performs the Songs of David Bowie",
     "short_title": "Bowie RTE CO",
@@ -1894,6 +1978,20 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "40c45a87-3ef1-45bf-9c68-9f22d8413ca9",
+    "title": "Dublin Pride Festival",
+    "short_title": "Pride Fest",
+    "start_date": "2027-06-23",
+    "end_date": "2027-06-27",
+    "category": "festival",
+    "venue": "Dublin city centre",
+    "impact": "medium",
+    "status": "confirmed",
+    "source_url": "https://dublinpride.ie/",
+    "notes": "Impact: Festival week of events across the city (crowd not stated). Status: dublinpride.ie states the 2027 Dublin Pride Festival runs June 23rd to 27th. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "77733de7-d93c-42a0-a61b-dcceb0ef7af8",
     "title": "Amble",
     "start_date": "2027-06-24",
@@ -1918,6 +2016,20 @@
     "status": "confirmed",
     "source_url": "https://www.transportforireland.ie/events/kacey-musgraves-concert-at-fairview-park-dublin-24th-jun-2027/",
     "notes": "Impact: Outdoor park concert about 3 km from the centre; crowd not stated, judged medium. Status: Transport for Ireland event page lists Thu 24th Jun 2027. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "d0d4dbaf-e8ca-47e6-87fb-6a819347352e",
+    "title": "Dublin Pride Parade",
+    "short_title": "Pride",
+    "start_date": "2027-06-26",
+    "end_date": "2027-06-26",
+    "category": "festival",
+    "venue": "Dublin city centre",
+    "impact": "high",
+    "status": "confirmed",
+    "source_url": "https://dublinpride.ie/",
+    "notes": "Impact: Parade day; crowd not stated on the page, judged 10,000+ (high) for a city-centre march. Status: dublinpride.ie states the 2027 March and Parade is on Saturday June 26th. Route not yet published on the page. Falls on the same day as Shania Twain at Marlay Park and The Saw Doctors at Fairview Park. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2336,6 +2448,20 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "35158bde-bb1a-4784-840b-c6838f3b0be8",
+    "title": "Dublin Fringe Festival",
+    "short_title": "Fringe",
+    "start_date": "2027-09-04",
+    "end_date": "2027-09-19",
+    "category": "festival",
+    "venue": "Dublin city centre",
+    "impact": "medium",
+    "status": "confirmed",
+    "source_url": "https://fringefest.com/",
+    "notes": "Impact: Multi-venue arts festival including Temple Bar venues (crowd not stated). Status: fringefest.com states Dublin Fringe Festival takes place 4-19 September 2027. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "d5dcbb42-a3dd-4a9b-99ce-19d425f5a0e5",
     "title": "André Rieu and his Johann Strauss Orchestra",
     "short_title": "A Rieu",
@@ -2379,6 +2505,20 @@
     "created_by": "Phase 3 research"
   },
   {
+    "id": "3dfe5410-ded3-4f6a-97a5-b6e6b5f10698",
+    "title": "Culture Night",
+    "short_title": "Culture Nite",
+    "start_date": "2027-09-17",
+    "end_date": "2027-09-17",
+    "category": "festival",
+    "venue": "Dublin city centre",
+    "impact": "medium",
+    "status": "tbc",
+    "source_url": "https://www.culturenight.ie/about",
+    "notes": "Impact: Free evening events across the city including Temple Bar (crowd not stated). Status: 2027 date not announced as of 2026-12-03; culturenight.ie says it is held on the second last Friday of September, which is 17 September 2027. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
     "id": "b3b62542-669e-4259-8f10-ad63fe93df2f",
     "title": "Foo Fighters (Take Cover Tour)",
     "short_title": "Foo Fighters",
@@ -2419,6 +2559,20 @@
     "status": "confirmed",
     "source_url": "https://www.transportforireland.ie/events/dublin-half-marathon-phoenix-park-19-sep-2027/",
     "notes": "Impact: Running event in the Phoenix Park (field size not stated); judged medium. Status: Transport for Ireland event page states Sunday 19 September 2027, 09:00. Start 09:00. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "e95eb190-0b2d-43d6-a98a-863ea998d13c",
+    "title": "Dublin Theatre Festival",
+    "short_title": "Theatre Fest",
+    "start_date": "2027-09-30",
+    "end_date": "2027-10-16",
+    "category": "festival",
+    "venue": "Dublin city centre",
+    "impact": "medium",
+    "status": "confirmed",
+    "source_url": "https://www.dublintheatrefestival.ie/",
+    "notes": "Impact: Multi-venue theatre festival (crowd not stated). Status: dublintheatrefestival.ie states 30 September to 16 October 2027. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2549,6 +2703,20 @@
     "expected_attendance": 13000,
     "source_url": "https://3arena.ie/events/texas",
     "notes": "Impact: 3Arena (Docklands, about 1.5 km from Temple Bar) holds 13,000+, so high with no proximity uplift. Status: 3Arena event page lists the 2027 date(s). Expected attendance is the published venue capacity (\"over 13,000\", 3arena.ie/about). Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "981d0927-3073-4452-99dc-604dd5f7926f",
+    "title": "Bram Stoker Festival",
+    "short_title": "Bram Stoker",
+    "start_date": "2027-10-22",
+    "end_date": "2027-10-25",
+    "category": "festival",
+    "venue": "Dublin city centre",
+    "impact": "medium",
+    "status": "tbc",
+    "source_url": "https://bramstokerfestival.com/faqs",
+    "notes": "Impact: Halloween-themed city festival over the bank holiday weekend (crowd not stated). Status: 2027 dates not announced as of 2026-12-03 (site says \"Coming Soon\"); the festival is held over the October bank holiday weekend, which is Friday 22 to Monday 25 October 2027. Overlaps the school mid-term and the 25 October bank holiday. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2776,6 +2944,20 @@
     "status": "confirmed",
     "source_url": "https://www.3olympia.ie/whats-on/wankernomics",
     "notes": "Impact: 3Olympia is about 0.3 km from Temple Bar and holds under 2,000 (low), plus one level for proximity. Status: 3Olympia event page lists the 2027 dates. Only multi-night runs are included for this venue. Checked 2026-12-03.",
+    "created_by": "Phase 3 research"
+  },
+  {
+    "id": "4bf06c72-c48d-494e-9977-03e732b8565a",
+    "title": "Dublin Christmas Markets & Lights",
+    "short_title": "Xmas Markets",
+    "start_date": "2027-11-27",
+    "end_date": "2027-12-31",
+    "category": "festival",
+    "venue": "Dublin city centre",
+    "impact": "medium",
+    "status": "tbc",
+    "source_url": "https://www.transportforireland.ie/events/",
+    "notes": "Impact: Christmas markets and lights draw shoppers and visitors to the centre (crowd not stated). Status: 2027 programme not announced as of 2026-12-03; dates follow the 2026 pattern (Twinkletown at Smithfield ran 27 November to 31 December 2026 per Transport for Ireland). Source URL is the Transport for Ireland events list, which showed the 2026 edition. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
