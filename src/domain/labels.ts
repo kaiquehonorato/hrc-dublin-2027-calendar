@@ -26,3 +26,21 @@ export const STATUS_LABEL: Record<EventStatus, string> = {
   tbc: 'TBC',
   placeholder: 'Placeholder',
 }
+
+export const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+] as const
+
+/** Monday first, as the week views run. */
+export const WEEKDAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const
