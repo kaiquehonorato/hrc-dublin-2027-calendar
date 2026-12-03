@@ -7,8 +7,9 @@
 - [x] Phase 2: Design system + static year poster (Haiku/high + frontend-design)
 - [x] R2: Design & code review (Opus/xhigh)
 - [x] Phase 3: Event research → data/events-2027.json (Sonnet recommended)
-- [ ] R3: Data spot-check + phase-4 handoff (Opus/xhigh)
-- [ ] Phase 4: Month / Week / Dashboard views, gap finder, filters (Haiku/high)
+- [x] R3: Data spot-check + phase-4 handoff (Opus/xhigh)
+- [ ] Phase 4: Month / Week / Dashboard views, gap finder, filters, poster labels (Haiku/high)
+- [ ] R4: Review Phase 4 + write the phase-5 and phase-5T handoffs (Opus/xhigh)
 - [ ] Phase 5: Drag & drop, edit drawer, placeholders, undo (Haiku/high)
 - [ ] Phase 5T: Training module: Training view, planner, clash warnings (Haiku/high)
 - [ ] R5: Review (Opus/xhigh)
@@ -31,6 +32,7 @@
 | Brand | The user supplies the logo (white HRC roundel with gold "DUBLIN" on black, already shared in chat). It must be committed to `public/brand/` as SVG or PNG. |
 | **Training** | **A core feature with its own module**: a dedicated `trainings` table, a Training view/planner, a training band on the poster, and warnings when training clashes with High/Peak days. |
 | Accounts | Supabase and Netlify are hooked up later. Everything is built and tested locally first. |
+| **Opportunity gap** (R3) | A run of at least N days (default 5; 3, 5 or 7 selectable) with no High or Peak event. Placeholders and our own events never count as demand; they are listed as "planned" inside the gap. Gaps are always found from **all** events, whatever the filters. Shown in the Month and Week views and on the Dashboard, not on the poster (over half of 2027 is a 5+ day quiet run while later events are unannounced). A **quiet weekend** is a Friday and Saturday with no High or Peak event. |
 | **Poster design** (after R2) | Bar labels use the condensed display font (Oswald). A label may **run on into the free days to its right** in the same lane, while the gold fill still marks only the event's own days. Lanes grow to use each month row's spare height. Weekend stripes get a stronger tone at the Phase 7 print proof. |
 
 ## Stack (chosen so Haiku can execute it reliably)
@@ -85,7 +87,8 @@ Deleting an event is a soft delete, so an Undo / restore is always possible.
 | R2 | Opus | Design and code review; handoff for phase 3 |
 | 3 | Sonnet (recommended) | Event research → `data/events-2027.json`, plus a research log in `docs/research/`. Every row has a source URL or is marked TBC. Covers: 3Arena, Aviva, Croke Park, Bord Gáis, Olympia, Vicar St, Marlay Park, Malahide; Six Nations; GAA finals; St Patrick's Festival; bank and school holidays; Convention Centre Dublin conferences; Dublin Port cruise calls; Pride; Halloween; Christmas; US college football in Dublin. |
 | R3 | Opus | Spot-check the researched data against its sources; write the phase-4 handoff, including the "Poster design" decisions (Oswald labels, run-on labels, taller lanes) |
-| 4 | Haiku | Month, week and dashboard views, plus the view switcher, gap finder ("opportunity" slots) and filters |
+| 4 | Haiku | Month, week and dashboard views, plus the view switcher, gap finder ("opportunity" slots) and filters; the view and filters live in the URL. Also the R2 poster design: Oswald labels, run-on labels, taller lanes |
+| R4 | Opus | `/code-review`; write the phase-5 and phase-5T handoffs |
 | 5 | Haiku | Drag and drop, an add/edit drawer, placeholder "future event" chips and undo — all on local state |
 | 5T | Haiku | **Training module**: a Training view (list + calendar by department), add/edit/duplicate training, drag to reschedule, a training band on the year poster (its own row per month), **clash warnings** when training lands on High/Peak days, a "suggest quiet days" helper, per-department hours totals on the Dashboard, and A4 print of the training schedule |
 | R5 | Opus | Review |
@@ -126,6 +129,29 @@ Deleting an event is a soft delete, so an Undo / restore is always possible.
   1. *One-day labels were too short.* Fix: bar labels in Oswald (condensed), and labels that run on into free days. Phase 4.
   2. *Weekend stripes are very faint* (`weekend` #1c1c1c on `panel` #141414) and may vanish in print. Fix: a stronger weekend tone, set at the Phase 7 print proof.
   3. *Spare height:* each month row has about 0.4 cqw unused. Fix: let the lanes grow to fill it. Phase 4.
+
+### R3 (Phase 3 review)
+- **Phase 3 met its "done when" list.** CI was green on `1180217`, and the diff touched only its four files.
+- **Spot-check:** R3 re-opened the sources of 200 of the 221 confirmed rows and compared them with the data. That covered every peak row, every confirmed sport, festival and holiday row (except the 2 US days), every Olympia, Bord Gáis, 3Arena, Aviva and RDS row, and samples of the rest. Details are in `docs/research/events-2027-log.md` under "R3 review".
+- **Fixed in R3** (`data/events-2027.json`, now 333 rows, 221 confirmed):
+  - Three theatre rows ran through dark nights (Dave Lofts, Jarlath Regan, Turandot). They are now split.
+  - **Data rule:** one row per run of consecutive performance nights. A single dark night inside a run of 5 or more doesn't split it.
+  - Added Ella Langley (3Arena, 19-20 Aug), announced on the research day.
+  - Confirmed the Dublin Horse Show (4-8 Aug) from its own site.
+  - Removed an unsourced claim from a GAA note.
+  - Added the GAA league finals (27/28 Mar) as `tbc`.
+- **Answers to Phase 3's questions:**
+  - **Cruise:** all `tbc` is right. A third-party timetable is not a source for `confirmed`. The 87 rows match it day for day. Re-check dublinport.ie before the season.
+  - **GAA:** the dates match the Irish Examiner's provisional list. Re-check when the GAA publishes its 2027 fixtures.
+  - **Capacities and the RDS listing:** accepted as they are. The notes say which figures are judgements. (The rds.ie month filter shows dates a day early in summer time, so use the unfiltered list.)
+  - **Start times:** no schema change in Phase 4; times stay in `notes`. R4 decides whether Phase 5's edit drawer adds an optional `start_time`.
+  - **Overflow (`+N`) in January and June:** the Phase 4 filters, run-on labels and taller lanes address it. Real events already take lanes before cruise calls, because higher impact wins.
+  - **Mad Friday:** stays `tbc` on 17 Dec until the team says which Friday they mean (24 Dec is Christmas Eve).
+- **Coverage gaps for the next data refresh:**
+  - Leinster Rugby home matches at the RDS (about 18,500 seats). The Phase 3 list only named the Aviva and Croke Park.
+  - GAA football quarter-finals.
+  - New bookings: venues add shows weekly, so re-run the listing checks each quarter.
+- **Workflow:** added **R4** (Opus) after Phase 4. Without it, nothing between Phase 4 and R5 writes the phase-5 and phase-5T handoffs.
 
 ## Ideas for you to accept or reject later
 - An **.ics feed** so the calendar shows up in Google or Outlook.
