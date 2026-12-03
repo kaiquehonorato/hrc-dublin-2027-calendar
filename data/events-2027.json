@@ -52,7 +52,7 @@
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://www.citizensinformation.ie/en/employment/employment-rights-and-conditions/leave-and-holidays/public-holidays-in-ireland/",
-    "notes": "Impact: Irish public holiday; city centre trades as a long weekend.. Status: Citizens Information lists this 2027 public holiday date. UK (England, Wales, NI) also observes this day. Checked 2026-12-03.",
+    "notes": "Impact: Irish public holiday; city centre trades as a long weekend. Status: Citizens Information lists this 2027 public holiday date. UK (England, Wales, NI) also observes this day. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -80,7 +80,7 @@
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://assets.gov.ie/static/documents/2602a673/2026.01.30_FINAL_Circular_SSY_2026.29_30_Jan_2026_English.pdf",
-    "notes": "Impact: Irish school Christmas break (clipped to start 2027-01-01; schools closed from 23 Dec 2026 and reopen Wed 6 Jan 2027).. Status: Department of Education circular 0018/2026 (Appendix A) states these dates. Checked 2026-12-03.",
+    "notes": "Impact: Irish school Christmas break (clipped to start 2027-01-01; schools closed from 23 Dec 2026 and reopen Wed 6 Jan 2027). Status: Department of Education circular 0018/2026 (Appendix A) states these dates. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -108,7 +108,7 @@
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://www.rds.ie/whats-on",
-    "notes": "Impact: Large schools exhibition at the RDS; past editions drew about 40,000 over four days (Irish Times, older edition), so judged medium (about 10,000 a day is the high threshold and the 2027 figure is not published). Status: RDS what's-on listing states these 2027 dates. No 2027 visitor figure is published. Listed as \"Stripe Young Scientist & Technology Exhibition\" on the RDS site. Checked 2026-12-03.",
+    "notes": "Impact: Four-day public schools exhibition at the RDS; no visitor figure is published on the RDS page, so judged medium as a judgement call (not from a stated figure). Status: RDS what's-on listing states these 2027 dates. No 2027 visitor figure is published. Listed as \"Stripe Young Scientist & Technology Exhibition\" on the RDS site. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -434,7 +434,7 @@
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://www.citizensinformation.ie/en/employment/employment-rights-and-conditions/leave-and-holidays/public-holidays-in-ireland/",
-    "notes": "Impact: Irish public holiday (first Monday in February) giving a long weekend.. Status: Citizens Information lists this 2027 public holiday date. Checked 2026-12-03.",
+    "notes": "Impact: Irish public holiday (first Monday in February) giving a long weekend. Status: Citizens Information lists this 2027 public holiday date. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -633,7 +633,7 @@
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://assets.gov.ie/static/documents/2602a673/2026.01.30_FINAL_Circular_SSY_2026.29_30_Jan_2026_English.pdf",
-    "notes": "Impact: Irish school mid-term; families in town. Post-primary closed 15-19 Feb; primary closes 18-19 Feb (5 days if 3 discretionary days are used).. Status: Department of Education circular 0018/2026 (Appendix A) states these dates. Checked 2026-12-03.",
+    "notes": "Impact: Irish school mid-term; families in town. Post-primary closed 15-19 Feb; primary closes 18-19 Feb (5 days if 3 discretionary days are used). Status: Department of Education circular 0018/2026 (Appendix A) states these dates. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1003,7 +1003,7 @@
     "impact": "peak",
     "status": "confirmed",
     "source_url": "https://www.citizensinformation.ie/en/employment/employment-rights-and-conditions/leave-and-holidays/public-holidays-in-ireland/",
-    "notes": "Impact: Biggest trading day of the year in Dublin.. Status: Citizens Information lists this 2027 public holiday date. Also a bank holiday in Northern Ireland. Checked 2026-12-03.",
+    "notes": "Impact: Biggest trading day of the year in Dublin. Status: Citizens Information lists this 2027 public holiday date. Also a bank holiday in Northern Ireland. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1046,7 +1046,7 @@
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://assets.gov.ie/static/documents/2602a673/2026.01.30_FINAL_Circular_SSY_2026.29_30_Jan_2026_English.pdf",
-    "notes": "Impact: Irish school Easter break; schools close Fri 19 Mar and reopen Mon 5 Apr 2027. Primary may reopen from 25 Mar if contingency days are needed.. Status: Department of Education circular 0018/2026 (Appendix A) states these dates. Checked 2026-12-03.",
+    "notes": "Impact: Irish school Easter break; schools close Fri 19 Mar and reopen Mon 5 Apr 2027. Primary may reopen from 25 Mar if contingency days are needed. Status: Department of Education circular 0018/2026 (Appendix A) states these dates. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1086,9 +1086,9 @@
     "category": "tourism_peak",
     "venue": "Dublin city centre",
     "impact": "high",
-    "status": "confirmed",
+    "status": "tbc",
     "source_url": "https://www.transportforireland.ie/events/public-transport-service-news-for-easter/",
-    "notes": "Impact: Four-day holiday weekend with domestic and UK visitors; judged high (no crowd figure). Status: Transport for Ireland states Easter public transport arrangements run from Friday 26 March to Monday 29 March 2027. Distinct from the Easter Monday holiday row because it covers the whole four-day weekend, including Good Friday (a UK bank holiday) and the 27 March Ireland v Croatia match. Checked 2026-12-03.",
+    "notes": "Impact: Four-day holiday weekend with domestic and UK visitors; judged high (no crowd figure). Status: Trading pattern with no organiser. The Transport for Ireland Easter page lists 26-29 March 2027 but is titled \"(tbc)\" and its text reads as carried over from an earlier year (it mentions Easter Rising commemorations), so it is not treated as confirmation. Easter Monday 29 March is confirmed separately in the holiday rows. Distinct from the Easter Monday holiday row because it covers the whole four-day weekend, including Good Friday (a UK bank holiday) and the 27 March Ireland v Croatia match. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1102,7 +1102,7 @@
     "impact": "low",
     "status": "confirmed",
     "source_url": "https://www.gov.uk/bank-holidays",
-    "notes": "Impact: UK bank holiday; UK visitors arrive for the Easter weekend (not an Irish public holiday).. Status: gov.uk bank holidays page lists 26 March 2027 (England and Wales; Northern Ireland also per nibusinessinfo.co.uk). Checked 2026-12-03.",
+    "notes": "Impact: UK bank holiday; UK visitors arrive for the Easter weekend (not an Irish public holiday). Status: gov.uk bank holidays page lists 26 March 2027 (England and Wales; Northern Ireland also per nibusinessinfo.co.uk). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1131,7 +1131,7 @@
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://www.citizensinformation.ie/en/employment/employment-rights-and-conditions/leave-and-holidays/public-holidays-in-ireland/",
-    "notes": "Impact: Irish public holiday ending the Easter long weekend.. Status: Citizens Information lists this 2027 public holiday date. Also a bank holiday in England, Wales and Northern Ireland. Checked 2026-12-03.",
+    "notes": "Impact: Irish public holiday ending the Easter long weekend. Status: Citizens Information lists this 2027 public holiday date. Also a bank holiday in England, Wales and Northern Ireland. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -1720,7 +1720,7 @@
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://www.citizensinformation.ie/en/employment/employment-rights-and-conditions/leave-and-holidays/public-holidays-in-ireland/",
-    "notes": "Impact: Irish public holiday (first Monday in May) giving a long weekend.. Status: Citizens Information lists this 2027 public holiday date. Early May bank holiday in the UK on the same day. Checked 2026-12-03.",
+    "notes": "Impact: Irish public holiday (first Monday in May) giving a long weekend. Status: Citizens Information lists this 2027 public holiday date. Early May bank holiday in the UK on the same day. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2244,7 +2244,7 @@
     "impact": "low",
     "status": "confirmed",
     "source_url": "https://www.gov.uk/bank-holidays",
-    "notes": "Impact: UK weekend visitors (bank holiday weekend 29-31 May); not an Irish holiday.. Status: gov.uk bank holidays page lists 31 May 2027 (England and Wales; also Northern Ireland). Checked 2026-12-03.",
+    "notes": "Impact: UK weekend visitors (bank holiday weekend 29-31 May); not an Irish holiday. Status: gov.uk bank holidays page lists 31 May 2027 (England and Wales; also Northern Ireland). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -2420,7 +2420,7 @@
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://www.citizensinformation.ie/en/employment/employment-rights-and-conditions/leave-and-holidays/public-holidays-in-ireland/",
-    "notes": "Impact: Irish public holiday (first Monday in June) giving a long weekend.. Status: Citizens Information lists this 2027 public holiday date. Checked 2026-12-03.",
+    "notes": "Impact: Irish public holiday (first Monday in June) giving a long weekend. Status: Citizens Information lists this 2027 public holiday date. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -3037,7 +3037,7 @@
     "impact": "low",
     "status": "confirmed",
     "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
-    "notes": "Impact: US federal holiday; US visitors in town (US holidays are low).. Status: OPM lists Monday 5 July 2027 as the observed day (4 July falls on a Sunday). Checked 2026-12-03.",
+    "notes": "Impact: US federal holiday; US visitors in town (US holidays are low). Status: OPM lists Monday 5 July 2027 as the observed day (4 July falls on a Sunday). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -3096,7 +3096,7 @@
     "impact": "low",
     "status": "confirmed",
     "source_url": "https://www.nibusinessinfo.co.uk/content/bank-and-public-holidays-northern-ireland",
-    "notes": "Impact: Northern Ireland public holiday; some NI visitors for the weekend.. Status: nibusinessinfo.co.uk (NI Government) lists Monday 12 July 2027. Checked 2026-12-03.",
+    "notes": "Impact: Northern Ireland public holiday; some NI visitors for the weekend. Status: nibusinessinfo.co.uk (NI Government) lists Monday 12 July 2027. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -3347,7 +3347,7 @@
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://www.citizensinformation.ie/en/employment/employment-rights-and-conditions/leave-and-holidays/public-holidays-in-ireland/",
-    "notes": "Impact: Irish public holiday (first Monday in August) giving a long weekend in peak tourist season.. Status: Citizens Information lists this 2027 public holiday date. Checked 2026-12-03.",
+    "notes": "Impact: Irish public holiday (first Monday in August) giving a long weekend in peak tourist season. Status: Citizens Information lists this 2027 public holiday date. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -3789,7 +3789,7 @@
     "impact": "low",
     "status": "confirmed",
     "source_url": "https://www.gov.uk/bank-holidays",
-    "notes": "Impact: UK weekend visitors (bank holiday weekend 28-30 Aug); not an Irish holiday.. Status: gov.uk bank holidays page lists 30 August 2027 (England, Wales and Northern Ireland). Checked 2026-12-03.",
+    "notes": "Impact: UK weekend visitors (bank holiday weekend 28-30 Aug); not an Irish holiday. Status: gov.uk bank holidays page lists 30 August 2027 (England, Wales and Northern Ireland). Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -3817,8 +3817,8 @@
     "venue": "Convention Centre Dublin",
     "impact": "low",
     "status": "confirmed",
-    "source_url": "https://www.theccd.ie/event/page/2/",
-    "notes": "Impact: Convention Centre Dublin (Spencer Dock, about 1.7 km from Temple Bar); delegate numbers not stated on the page, so low. Status: The CCD event page states the 2027 date(s). Page text on the events list: Tuesday 31st August to Friday 3rd September 2027. Checked 2026-12-03.",
+    "source_url": "https://www.theccd.ie/event/society-for-the-study-of-inborn-errors-of-metabolism-ssiem-2027/",
+    "notes": "Impact: Convention Centre Dublin (Spencer Dock, about 1.7 km from Temple Bar); delegate numbers not stated on the page, so low. Status: The CCD event page states the 2027 date(s). Event page: Tuesday 31st August to Friday 3rd September 2027. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -4372,7 +4372,7 @@
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://www.citizensinformation.ie/en/employment/employment-rights-and-conditions/leave-and-holidays/public-holidays-in-ireland/",
-    "notes": "Impact: Irish public holiday (last Monday in October); also the first day of the school mid-term.. Status: Citizens Information lists this 2027 public holiday date. Checked 2026-12-03.",
+    "notes": "Impact: Irish public holiday (last Monday in October); also the first day of the school mid-term. Status: Citizens Information lists this 2027 public holiday date. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -4386,7 +4386,7 @@
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://assets.gov.ie/static/documents/2602a673/2026.01.30_FINAL_Circular_SSY_2026.29_30_Jan_2026_English.pdf",
-    "notes": "Impact: Irish school mid-term, 25-29 Oct 2027, overlapping the Halloween weekend and October bank holiday.. Status: Department of Education circular 0018/2026 (Appendix A) states these dates. Checked 2026-12-03.",
+    "notes": "Impact: Irish school mid-term, 25-29 Oct 2027, overlapping the Halloween weekend and October bank holiday. Status: Department of Education circular 0018/2026 (Appendix A) states these dates. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -4541,7 +4541,7 @@
     "impact": "low",
     "status": "confirmed",
     "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
-    "notes": "Impact: US federal holiday; US visitors in town (US holidays are low).. Status: OPM lists Thursday 25 November 2027. Checked 2026-12-03.",
+    "notes": "Impact: US federal holiday; US visitors in town (US holidays are low). Status: OPM lists Thursday 25 November 2027. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -4610,7 +4610,7 @@
     "impact": "medium",
     "status": "confirmed",
     "source_url": "https://assets.gov.ie/static/documents/2602a673/2026.01.30_FINAL_Circular_SSY_2026.29_30_Jan_2026_English.pdf",
-    "notes": "Impact: Irish school Christmas break (clipped to end 2027-12-31; schools close Wed 22 Dec 2027 and reopen Thu 6 Jan 2028).. Status: Department of Education circular 0018/2026 (Appendix A) states these dates. Checked 2026-12-03.",
+    "notes": "Impact: Irish school Christmas break (clipped to end 2027-12-31; schools close Wed 22 Dec 2027 and reopen Thu 6 Jan 2028). Status: Department of Education circular 0018/2026 (Appendix A) states these dates. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -4637,7 +4637,7 @@
     "impact": "low",
     "status": "confirmed",
     "source_url": "https://www.citizensinformation.ie/en/employment/employment-rights-and-conditions/leave-and-holidays/public-holidays-in-ireland/",
-    "notes": "Impact: Most of the city is closed.. Status: Citizens Information lists this 2027 public holiday date. Checked 2026-12-03.",
+    "notes": "Impact: Most of the city is closed. Status: Citizens Information lists this 2027 public holiday date. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -4665,7 +4665,7 @@
     "impact": "low",
     "status": "confirmed",
     "source_url": "https://www.citizensinformation.ie/en/employment/employment-rights-and-conditions/leave-and-holidays/public-holidays-in-ireland/",
-    "notes": "Impact: Most of the city is closed; shops and bars reopen later in the day.. Status: Citizens Information lists this 2027 public holiday date. Checked 2026-12-03.",
+    "notes": "Impact: Most of the city is closed; shops and bars reopen later in the day. Status: Citizens Information lists this 2027 public holiday date. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
@@ -4679,7 +4679,7 @@
     "impact": "low",
     "status": "confirmed",
     "source_url": "https://www.gov.uk/bank-holidays",
-    "notes": "Impact: UK substitute bank holidays (25 and 26 Dec fall on a weekend); some UK visitors in town.. Status: gov.uk bank holidays page lists 27 and 28 December 2027 as substitute days. Checked 2026-12-03.",
+    "notes": "Impact: UK substitute bank holidays (25 and 26 Dec fall on a weekend); some UK visitors in town. Status: gov.uk bank holidays page lists 27 and 28 December 2027 as substitute days. Checked 2026-12-03.",
     "created_by": "Phase 3 research"
   },
   {
