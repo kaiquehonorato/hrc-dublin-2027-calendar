@@ -25,7 +25,15 @@ export interface EditorState {
   trimmed: boolean
 }
 
-export type EditorAction = { type: 'commit'; change: Change } | { type: 'undo' } | { type: 'redo' }
+export type EditorAction =
+  | { type: 'commit'; change: Change }
+  | { type: 'undo' }
+  | { type: 'redo' }
+  /** Someone saved this row on another screen (Phase 6). */
+  | { type: 'remote'; entity: 'event'; row: CalendarEvent }
+  | { type: 'remote'; entity: 'training'; row: Training }
+  /** Every row again, from the server: the history starts over (Phase 6). */
+  | { type: 'reset'; events: CalendarEvent[]; trainings: Training[] }
 
 export function initEditor(events: CalendarEvent[], trainings: Training[]): EditorState {
   return { events, trainings, past: [], future: [], trimmed: false }
@@ -46,6 +54,28 @@ function apply(state: EditorState, change: Change, side: 'before' | 'after'): Ed
   }
   return { ...state, trainings: putRow(state.trainings, change.after.id, change[side]) }
 }
+
+/** The save stamps: who and when. Two rows that differ only in these hold the same content. */
+const STAMPS = new Set(['created_by', 'updated_by', 'updated_at'])
+
+/**
+ * True when two versions of a row hold the same content. Stamps are ignored, and
+ * so is the deleted_at time: deleted or not is what counts (the server writes
+ * the time in its own format). Missing and null fields are the same.
+ */
+export function sameContent(a: object, b: object): boolean {
+  const content = (row: object) =>
+    JSON.stringify(
+      Object.entries(row)
+        .filter(([key, value]) => !STAMPS.has(key) && value !== undefined && value !== null)
+        .map(([key, value]) => [key, key === 'deleted_at' ? Boolean(value) : value])
+        .sort(([x], [y]) => (String(x) < String(y) ? -1 : 1)),
+    )
+  return content(a) === content(b)
+}
+
+/** True when a step changed the row `id`. */
+const touches = (change: Change, id: string) => change.after.id === id
 
 export function editorReducer(state: EditorState, action: EditorAction): EditorState {
   switch (action.type) {
@@ -71,6 +101,25 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const next = apply(state, change, 'after')
       return { ...next, past: [...state.past, change], future: rest }
     }
+    case 'remote': {
+      const { row } = action
+      const rows: readonly (CalendarEvent | Training)[] = action.entity === 'event' ? state.events : state.trainings
+      const local = rows.find((item) => item.id === row.id)
+      const next =
+        action.entity === 'event'
+          ? { ...state, events: putRow(state.events, row.id, action.row) }
+          : { ...state, trainings: putRow(state.trainings, row.id, action.row) }
+      // Our own save coming back: the content is what we have, so the undo steps still hold.
+      if (local && sameContent(local, row)) return next
+      // Someone else's change: undoing our older steps on this row would overwrite theirs, so those steps go.
+      return {
+        ...next,
+        past: state.past.filter((change) => !touches(change, row.id)),
+        future: state.future.filter((change) => !touches(change, row.id)),
+      }
+    }
+    case 'reset':
+      return initEditor(action.events, action.trainings)
   }
 }
 
