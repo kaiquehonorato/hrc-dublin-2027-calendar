@@ -11,7 +11,7 @@ export function DataWarnings({ errors }: DataWarningsProps) {
   }
   const count = `${errors.length} ${errors.length === 1 ? 'row' : 'rows'} skipped`
   return (
-    <div role="status" className="mb-4 border border-gold bg-panel p-3 text-bone">
+    <div role="status" className="mb-4 border border-gold bg-panel p-3 text-bone print:hidden">
       <p className="font-medium">{count}</p>
       <details className="mt-2">
         <summary className="cursor-pointer text-gold">Show details</summary>

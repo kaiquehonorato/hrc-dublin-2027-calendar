@@ -1,13 +1,17 @@
 @import "tailwindcss";
 @import "./theme/tokens.css";
 @import "./theme/poster.css";
+@import "./theme/print.css";
 
-html,
-body,
-#root {
-  height: 100%;
+/* Screen only: a print runs on to more pages instead. */
+@media screen {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
 }
 
 body {
-  @apply bg-ink text-bone font-sans antialiased;
+  @apply bg-page text-bone font-sans antialiased;
 }

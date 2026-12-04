@@ -18,7 +18,7 @@ interface EditBarProps {
 /** Add, the Future event chip, Undo and Redo, and the status line. */
 export function EditBar({ canUndo, canRedo, onUndo, onRedo, onAddEvent, onAddFuture, notice }: EditBarProps) {
   return (
-    <div className="mb-4 flex flex-col gap-2">
+    <div className="mb-4 flex flex-col gap-2 print:hidden">
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={onAddEvent} className={BUTTON}>
           Add event

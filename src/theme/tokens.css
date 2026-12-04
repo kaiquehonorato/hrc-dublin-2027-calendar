@@ -4,6 +4,8 @@
  * Impact tints are gold mixed over ink at 20 / 45 / 75 / 100 %.
  */
 @theme {
+  /* The page background. Ink on screen, white in print (below); text on gold fills stays ink. */
+  --color-page: #0a0a0a;
   --color-ink: #0a0a0a;
   --color-panel: #141414;
   --color-line: #2a2a2a;
@@ -47,4 +49,30 @@
   --spacing-poster-lane: 0.95cqw;
   --spacing-poster-band: 0.5cqw;
   --spacing-poster-heat: 0.12cqw;
+}
+
+/*
+ * Light, ink-saving palette for A4 and A3 prints (user, R5): white paper, dark
+ * text, gold shades for impact. Ink stays dark, because it is the text colour on
+ * gold, training and alert fills. Contrast on white: bone 17:1, gold 5.4:1,
+ * gold-soft 7.4:1, alert 4.4:1 (ink on alert 4.5:1). The A1 poster (Phase 7)
+ * keeps black and gold: it is made with screen media.
+ */
+@media print {
+  :root {
+    --color-page: #ffffff;
+    --color-panel: #ffffff;
+    --color-line: #d4d4d4;
+    --color-weekend: #f0f0f0;
+    --color-bone: #1a1a1a;
+    --color-gold: #8a6420;
+    --color-gold-soft: #6f5019;
+    --color-gold-deep: #6f5019;
+    --color-impact-low: #f2e8d2;
+    --color-impact-medium: #e6d2a8;
+    --color-impact-high: #d6b675;
+    --color-impact-peak: #c79a46;
+    --color-gap: #8a8a8a;
+    --color-alert: #cf4f2b;
+  }
 }

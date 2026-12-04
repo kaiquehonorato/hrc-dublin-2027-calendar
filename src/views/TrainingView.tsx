@@ -66,7 +66,7 @@ export function TrainingView({
     <section className="flex flex-col gap-4">
       <MonthNav title={`Training · ${monthName} 2027`} month={month} onMonthChange={onMonthChange} />
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 print:hidden">
         <button
           type="button"
           onClick={() => onAddTraining(firstOfMonth(month), department ?? undefined)}
@@ -99,11 +99,11 @@ export function TrainingView({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="border-separate border-spacing-0.5 text-sm">
+        <table className="border-separate border-spacing-0.5 text-sm print:w-full print:table-fixed print:border-collapse print:text-xs">
           <caption className="sr-only">{`Training planner, ${monthName} 2027`}</caption>
           <thead>
             <tr>
-              <th scope="col" />
+              <th scope="col" className="print:w-20" />
               {days.map((iso) => {
                 const weekday = isoDay(iso)
                 return (
@@ -111,7 +111,7 @@ export function TrainingView({
                     key={iso}
                     scope="col"
                     aria-label={formatDayLong(iso)}
-                    className={`min-w-12 px-1 font-normal ${weekday >= 6 ? 'bg-weekend' : ''}`}
+                    className={`min-w-12 px-1 font-normal print:min-w-0 print:px-0 ${weekday >= 6 ? 'bg-weekend' : ''}`}
                   >
                     <span className="block tabular-nums">{parseISO(iso).getDate()}</span>
                     <span aria-hidden="true" className="block text-xs text-bone/60">
@@ -130,7 +130,7 @@ export function TrainingView({
               {days.map((iso) => {
                 const impact = dayImpact(events, iso)
                 return (
-                  <td key={iso} className={`h-4 min-w-12 align-middle ${isoDay(iso) >= 6 ? 'bg-weekend' : ''}`}>
+                  <td key={iso} className={`h-4 min-w-12 align-middle print:min-w-0 ${isoDay(iso) >= 6 ? 'bg-weekend' : ''}`}>
                     {impact && (
                       <>
                         <div aria-hidden="true" className={`h-2 ${IMPACT_HEAT[impact]}`} />
@@ -180,7 +180,7 @@ export function TrainingView({
                   <th scope="col" className="py-1 font-normal">Mandatory</th>
                   <th scope="col" className="py-1 font-normal">Status</th>
                   <th scope="col" className="py-1 font-normal">Clash</th>
-                  <th scope="col" className="py-1 font-normal">
+                  <th scope="col" className="py-1 font-normal print:hidden">
                     <span className="sr-only">Actions</span>
                   </th>
                 </tr>
@@ -196,15 +196,21 @@ export function TrainingView({
                       <td className="py-1">{training.title}</td>
                       <td className="py-1">{training.department}</td>
                       <td className="py-1">{training.trainer}</td>
-                      <td className="py-1 tabular-nums">
-                        {training.capacity === undefined
-                          ? `${training.attendees.length}`
-                          : `${training.attendees.length} / ${training.capacity}`}
+                      <td className="py-1">
+                        <span className="tabular-nums">
+                          {training.capacity === undefined
+                            ? `${training.attendees.length}`
+                            : `${training.attendees.length} / ${training.capacity}`}
+                        </span>
+                        {/* Names only on paper, so staff find themselves on the wall copy (user, R5). */}
+                        {training.attendees.length > 0 && (
+                          <span className="hidden text-xs print:block">{training.attendees.join(', ')}</span>
+                        )}
                       </td>
                       <td className="py-1">{training.mandatory ? 'Yes' : ''}</td>
                       <td className="py-1">{TRAINING_STATUS_LABEL[training.status]}</td>
                       <td className="py-1 text-alert">{clash ? `${IMPACT_LABEL[clash]} day` : ''}</td>
-                      <td className="py-1">
+                      <td className="py-1 print:hidden">
                         <div className="flex flex-wrap gap-2">
                           <button
                             type="button"
@@ -256,7 +262,7 @@ function PlannerCell({ iso, department, trainings, clashes, onOpenTraining }: Pl
       ref={setNodeRef}
       data-day={iso}
       data-department={department}
-      className={`min-w-12 border border-line p-0.5 align-top ${weekend ? 'bg-weekend' : 'bg-panel'} ${isOver ? 'outline-2 -outline-offset-2 outline-gold' : ''}`}
+      className={`min-w-12 border border-line p-0.5 align-top print:min-w-0 print:p-0 ${weekend ? 'bg-weekend' : 'bg-panel'} ${isOver ? 'outline-2 -outline-offset-2 outline-gold' : ''}`}
     >
       <div className="flex flex-col gap-0.5">
         {sessions.map((training) => (

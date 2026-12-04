@@ -1,0 +1,27 @@
+/*
+ * Printing (Phase 5V). The light palette is in tokens.css. The @page rule (paper
+ * and orientation per view) and --print-area-height come from pageCss() in
+ * src/views/print.ts, which App.tsx renders as a <style>.
+ */
+@media print {
+  /* Fills carry meaning (impact bars, heat strips, training ticks, clashes), so they print. */
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* 75 % of the screen text size: every rem-based size shrinks with it, so a month or a week fits one page. */
+  html {
+    font-size: 12px;
+  }
+
+  /*
+   * The poster is as wide as the page allows while its height still fits under
+   * the print header (12 mm). A4 and A3 share the poster's shape, so it fills both.
+   */
+  .poster-frame {
+    min-width: 0;
+    width: min(100%, calc((var(--print-area-height) - 12mm) * 841 / 594));
+    margin-inline: auto;
+  }
+}

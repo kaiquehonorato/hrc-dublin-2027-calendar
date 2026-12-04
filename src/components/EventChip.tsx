@@ -34,7 +34,7 @@ export function EventChip({ event, label, dayIso, onOpen }: EventChipProps) {
         type="button"
         title={description}
         onClick={() => onOpen(event.id)}
-        className={`block w-full cursor-grab truncate rounded-sm px-1 text-left text-xs focus-visible:outline-2 focus-visible:outline-gold ${look} ${isDragging ? 'opacity-50' : ''}`}
+        className={`block w-full cursor-grab truncate rounded-sm px-1 text-left text-xs print:whitespace-normal focus-visible:outline-2 focus-visible:outline-gold ${look} ${isDragging ? 'opacity-50' : ''}`}
       >
         <span aria-hidden="true">{label}</span>
         <span className="sr-only">{description}</span>

@@ -41,7 +41,7 @@ interface YearPosterProps {
 export function YearPoster({ events, trainings, clashes, isSample, onOpenEvent }: YearPosterProps) {
   return (
     <div className="poster-frame">
-      <div data-testid="year-poster" className="poster flex flex-col bg-ink p-poster-pad">
+      <div data-testid="year-poster" className="poster flex flex-col bg-page p-poster-pad">
         <PosterHeader isSample={isSample} />
         <WeekdayRow />
         <div className="grid min-h-0 flex-1 grid-rows-[repeat(12,minmax(0,1fr))] gap-poster-gap">
