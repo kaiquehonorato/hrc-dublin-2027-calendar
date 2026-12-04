@@ -26,6 +26,8 @@
   --color-weekend: #1c1c1c;
   /* Form errors (Phase 5) and training clashes (Phase 5T). 6.1:1 on panel, 6.5:1 under ink text. */
   --color-alert: #ef6c4a;
+  /* Behind the QR code's ink modules, on screen and on every paper: phones read dark on light. */
+  --color-qr: #ffffff;
 
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Oswald Variable', 'Arial Narrow', sans-serif;

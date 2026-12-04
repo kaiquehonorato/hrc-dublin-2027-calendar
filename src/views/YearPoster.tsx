@@ -34,15 +34,17 @@ interface YearPosterProps {
   /** Sessions on a High or Peak day, by id: drawn as clash ticks. */
   clashes: ReadonlyMap<string, ClashLevel>
   isSample: boolean
+  /** The live site's address, for the QR code in the header (Phase 7). */
+  siteUrl: string | null
   onOpenEvent: (id: string) => void
 }
 
 /** The static 2027 year poster: 12 month rows aligned by weekday. */
-export function YearPoster({ events, trainings, clashes, isSample, onOpenEvent }: YearPosterProps) {
+export function YearPoster({ events, trainings, clashes, isSample, siteUrl, onOpenEvent }: YearPosterProps) {
   return (
     <div className="poster-frame">
       <div data-testid="year-poster" className="poster flex flex-col bg-page p-poster-pad">
-        <PosterHeader isSample={isSample} />
+        <PosterHeader isSample={isSample} siteUrl={siteUrl} />
         <WeekdayRow />
         <div className="grid min-h-0 flex-1 grid-rows-[repeat(12,minmax(0,1fr))] gap-poster-gap">
           {MONTHS.map((month) => (

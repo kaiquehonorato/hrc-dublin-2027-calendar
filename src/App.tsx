@@ -18,6 +18,7 @@ import { newId, nowIso, todayIso } from './data/clock'
 import type { EntityRow } from './data/dbRows'
 import type { LoadedData } from './data/loadData'
 import type { LiveBackend } from './data/remote'
+import { siteUrlFrom } from './data/site'
 import { RemoteSync, remoteNotice, savedRow, type SyncStatus } from './data/remoteSync'
 import { mergeRows, type ImportPlan } from './domain/backup'
 import { isInYear } from './domain/calendar'
@@ -106,6 +107,8 @@ function App({ data, live }: AppProps) {
   const [notice, setNotice] = useState('')
   // The Year prints on A4, A3 or the A1 poster; every other view has one paper (src/views/print.ts).
   const [yearPaper, setYearPaper] = useState<Paper>('A4')
+  // The live site's address, for the poster's QR code (Phase 7). A build setting, read once.
+  const [siteUrl] = useState(() => siteUrlFrom(import.meta.env))
   // The print header's date. It is read again as printing starts (the Print button or Ctrl+P), so a tab left open
   // overnight prints today's date. flushSync renders it before the browser lays out the page (R5V fix).
   const [printDate, setPrintDate] = useState(todayIso)
@@ -391,6 +394,7 @@ function App({ data, live }: AppProps) {
             trainings={shownTrainings}
             clashes={clashes}
             isSample={data.isSample}
+            siteUrl={siteUrl}
             onOpenEvent={openEvent}
           />
         )}

@@ -1,8 +1,12 @@
+import { SiteQr } from './SiteQr'
+
 interface PosterHeaderProps {
   isSample: boolean
+  /** The live site's address: a QR code to it sits at the right (Phase 7). None while it is blank. */
+  siteUrl: string | null
 }
 
-export function PosterHeader({ isSample }: PosterHeaderProps) {
+export function PosterHeader({ isSample, siteUrl }: PosterHeaderProps) {
   return (
     <header className="flex h-poster-header items-center justify-between">
       <div className="flex items-center gap-poster-pad">
@@ -21,11 +25,14 @@ export function PosterHeader({ isSample }: PosterHeaderProps) {
           </p>
         </div>
       </div>
-      {isSample && (
-        <p className="border border-gold px-poster-pad py-poster-gap font-display text-poster-small tracking-widest text-gold">
-          SAMPLE DATA · not real events
-        </p>
-      )}
+      <div className="flex items-center gap-poster-pad">
+        {isSample && (
+          <p className="border border-gold px-poster-pad py-poster-gap font-display text-poster-small tracking-widest text-gold">
+            SAMPLE DATA · not real events
+          </p>
+        )}
+        {siteUrl && <SiteQr url={siteUrl} />}
+      </div>
     </header>
   )
 }
