@@ -3,6 +3,7 @@ import { parseISO } from 'date-fns'
 import { EventChip } from '../components/EventChip'
 import { dayDropId, type DropData } from '../components/dragDrop'
 import { IMPACT_HEAT } from '../components/poster/impactStyles'
+import { MonthNav } from '../components/MonthNav'
 import { eventsOnDay, formatDayLong, isInYear, monthWeeks, trainingsOnDay, weekDays } from '../domain/calendar'
 import { gapOn, type Gap } from '../domain/gaps'
 import { MONTH_NAMES, WEEKDAY_SHORT } from '../domain/labels'
@@ -40,39 +41,7 @@ export function MonthView({
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto font-display text-3xl uppercase tracking-widest text-gold">{title}</h1>
-        <button
-          type="button"
-          aria-label="Previous month"
-          disabled={month === 0}
-          onClick={() => onMonthChange(month - 1)}
-          className="border border-line px-3 py-1 text-sm text-bone/80 enabled:hover:text-gold disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-gold"
-        >
-          Previous
-        </button>
-        <button
-          type="button"
-          aria-label="Next month"
-          disabled={month === 11}
-          onClick={() => onMonthChange(month + 1)}
-          className="border border-line px-3 py-1 text-sm text-bone/80 enabled:hover:text-gold disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-gold"
-        >
-          Next
-        </button>
-        <select
-          aria-label="Month"
-          value={month}
-          onChange={(event) => onMonthChange(Number(event.target.value))}
-          className="border border-line bg-panel px-2 py-1 text-sm text-bone focus-visible:outline-2 focus-visible:outline-gold"
-        >
-          {MONTH_NAMES.map((name, index) => (
-            <option key={name} value={index}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <MonthNav title={title} month={month} onMonthChange={onMonthChange} />
 
       <ul className="grid grid-cols-7 gap-1 text-xs uppercase tracking-widest text-bone/60">
         {WEEKDAY_SHORT.map((name) => (

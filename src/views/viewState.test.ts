@@ -60,6 +60,18 @@ describe('parseViewState', () => {
   it('decodes the search text', () => {
     expect(parseViewState('?q=Bord%20G%C3%A1is').filters.query).toBe('Bord Gáis')
   })
+
+  it('reads the training view and its department', () => {
+    const state = parseViewState('?view=training&month=6&dept=Rock%20Shop')
+    expect(state).toMatchObject({ view: 'training', month: 5, department: 'Rock Shop' })
+    const training: ViewState = { ...DEFAULT_VIEW_STATE, view: 'training', month: 5, department: 'Rock Shop' }
+    expect(serializeViewState(training, false)).toBe('view=training&month=6&dept=Rock%20Shop')
+  })
+
+  it('reads a plus-encoded department and drops unknown ones', () => {
+    expect(parseViewState('?dept=Rock+Shop').department).toBe('Rock Shop')
+    expect(parseViewState('?dept=Kitchen').department).toBeNull()
+  })
 })
 
 describe('serializeViewState', () => {
@@ -93,6 +105,7 @@ describe('serializeViewState', () => {
       week: '2027-06-21',
       filters: { categories: ['concert', 'tourism_peak'], impacts: ['high', 'peak'], statuses: ['tbc'], query: 'a&b c+d' },
       gapMinDays: 7,
+      department: 'Rock Shop',
     }
     expect(parseViewState('?' + serializeViewState(state, false))).toEqual(state)
   })

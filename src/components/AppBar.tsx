@@ -10,6 +10,7 @@ const VIEW_BUTTONS: { view: View; label: string }[] = [
   { view: 'year', label: 'Year' },
   { view: 'month', label: 'Month' },
   { view: 'week', label: 'Week' },
+  { view: 'training', label: 'Training' },
   { view: 'dashboard', label: 'Dashboard' },
 ]
 

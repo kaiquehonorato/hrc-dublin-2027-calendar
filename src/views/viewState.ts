@@ -12,7 +12,8 @@ import {
 } from '../domain/calendar'
 import { DEFAULT_GAP_MIN_DAYS, GAP_MIN_DAY_OPTIONS } from '../domain/gaps'
 import { NO_FILTERS, type EventFilters } from '../domain/filters'
-import { EVENT_CATEGORIES, EVENT_STATUSES, IMPACTS } from '../domain/schemas'
+import { DEPARTMENTS, EVENT_CATEGORIES, EVENT_STATUSES, IMPACTS } from '../domain/schemas'
+import type { Department } from '../domain/types'
 
 /*
  * The screen in the URL: which view, which month or week, the filters and the
@@ -20,7 +21,7 @@ import { EVENT_CATEGORIES, EVENT_STATUSES, IMPACTS } from '../domain/schemas'
  * App.tsx reads and writes the URL with them.
  */
 
-export const VIEWS = ['year', 'month', 'week', 'dashboard'] as const
+export const VIEWS = ['year', 'month', 'week', 'training', 'dashboard'] as const
 export type View = (typeof VIEWS)[number]
 
 export interface ViewState {
@@ -31,6 +32,8 @@ export interface ViewState {
   week: string
   filters: EventFilters
   gapMinDays: number
+  /** The Training view's department filter; null means every department. */
+  department: Department | null
 }
 
 export const DEFAULT_VIEW_STATE: ViewState = {
@@ -39,6 +42,7 @@ export const DEFAULT_VIEW_STATE: ViewState = {
   week: FIRST_WEEK,
   filters: NO_FILTERS,
   gapMinDays: DEFAULT_GAP_MIN_DAYS,
+  department: null,
 }
 
 /** Keeps the listed values that are known, in enum order, with no duplicates. */
@@ -67,6 +71,10 @@ function parseGap(raw: string | null): number {
   return (GAP_MIN_DAY_OPTIONS as readonly number[]).includes(number) ? number : DEFAULT_GAP_MIN_DAYS
 }
 
+function parseDepartment(raw: string | null): Department | null {
+  return (DEPARTMENTS as readonly string[]).includes(raw ?? '') ? (raw as Department) : null
+}
+
 export function parseViewState(search: string): ViewState {
   const params = new URLSearchParams(search)
   const state: ViewState = {
@@ -80,6 +88,7 @@ export function parseViewState(search: string): ViewState {
       query: params.get('q') ?? '',
     },
     gapMinDays: parseGap(params.get('gap')),
+    department: parseDepartment(params.get('dept')),
   }
   // Month and week are always in step. The Week view's week wins; in every other view the month wins.
   return state.view === 'week' ? changeWeek(state, state.week) : changeMonth(state, state.month)
@@ -92,6 +101,7 @@ export function serializeViewState(state: ViewState, isSample: boolean): string 
   if (state.view !== DEFAULT_VIEW_STATE.view) parts.push(`view=${state.view}`)
   if (state.month !== DEFAULT_VIEW_STATE.month) parts.push(`month=${state.month + 1}`)
   if (state.week !== DEFAULT_VIEW_STATE.week) parts.push(`week=${state.week}`)
+  if (state.department !== null) parts.push(`dept=${encodeURIComponent(state.department)}`)
   if (state.filters.categories.length > 0) parts.push(`cat=${state.filters.categories.join(',')}`)
   if (state.filters.impacts.length > 0) parts.push(`impact=${state.filters.impacts.join(',')}`)
   if (state.filters.statuses.length > 0) parts.push(`status=${state.filters.statuses.join(',')}`)
