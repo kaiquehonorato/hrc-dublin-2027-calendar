@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { loadSampleData } from './data/loadData'
@@ -89,6 +89,24 @@ describe('App editing', () => {
     expect(screen.getByText('Showing 24 of 24 events')).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'z', ctrlKey: true })
     expect(screen.getByText('Showing 25 of 25 events')).toBeInTheDocument()
+  })
+
+  it('moves focus to the view heading when the event it opened from is deleted (Phase 8)', async () => {
+    render(<App data={loadSampleData()} />)
+    const chip = screen.getAllByRole('button', { name: /^Sample: Arena concert/ })[0]!
+    chip.focus()
+    fireEvent.click(chip)
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'June 2027' })).toHaveFocus())
+  })
+
+  it('gives focus back to the chip it opened from when it is still there', async () => {
+    render(<App data={loadSampleData()} />)
+    const chip = screen.getAllByRole('button', { name: /^Sample: Arena concert/ })[0]!
+    chip.focus()
+    fireEvent.click(chip)
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(chip).toHaveFocus())
   })
 
   it('adds a future event and shows errors until the form is valid', () => {

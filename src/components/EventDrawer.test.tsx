@@ -24,8 +24,8 @@ function renderDrawer(overrides: Partial<Parameters<typeof EventDrawer>[0]> = {}
     onClose: vi.fn(),
     ...overrides,
   }
-  render(<EventDrawer {...props} />)
-  return props
+  const view = render(<EventDrawer {...props} />)
+  return { ...props, rerender: (next: Partial<typeof props>) => view.rerender(<EventDrawer {...props} {...next} />) }
 }
 
 describe('EventDrawer', () => {
@@ -75,5 +75,16 @@ describe('EventDrawer', () => {
   it('has no Delete button for a new event', () => {
     renderDrawer({ heading: 'New event', onDelete: undefined })
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
+  })
+
+  it('shows a conflict over the form, with the draft it brings, and keeps the drawer open (Phase 8)', () => {
+    const props = renderDrawer()
+    fireEvent.change(screen.getByRole('textbox', { name: 'Title' }), { target: { value: 'Sample: Typed' } })
+    const draft = { ...draftFromEvent(SHOW), title: 'Sample: Typed', impact: 'low' as const }
+    props.rerender({ conflict: { message: 'Not saved: someone else changed Sample: Show while it was open.', draft } })
+    expect(screen.getByRole('alert')).toHaveTextContent('Not saved: someone else changed Sample: Show while it was open.')
+    expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('Sample: Typed')
+    expect(screen.getByRole('combobox', { name: 'Impact' })).toHaveValue('low')
+    expect(screen.getByRole('dialog', { name: 'Edit event' })).toBeInTheDocument()
   })
 })

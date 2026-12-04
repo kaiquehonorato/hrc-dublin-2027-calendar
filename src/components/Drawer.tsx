@@ -24,6 +24,7 @@ export function Drawer({ heading, onClose, children }: DrawerProps) {
     return () => {
       // The dialog has left the page by now; give focus back to what opened it.
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+      else focusViewHeading()
     }
   }, [opener])
 
@@ -44,4 +45,17 @@ export function Drawer({ heading, onClose, children }: DrawerProps) {
       {children}
     </dialog>
   )
+}
+
+/**
+ * When what opened the drawer is gone (a deleted event, a chip that moved to
+ * another day), focus goes to the view's heading instead of the page body, so
+ * the next Tab carries on from the top of the view (Phase 8). The heading takes
+ * focus only from script, and the page stays where it was.
+ */
+function focusViewHeading(): void {
+  const heading = document.querySelector<HTMLElement>('main h1')
+  if (!heading) return
+  if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
+  heading.focus({ preventScroll: true })
 }

@@ -21,6 +21,7 @@ import type { LiveBackend } from './data/remote'
 import { siteUrlFrom } from './data/site'
 import { RemoteSync, remoteNotice, savedRow, type SyncStatus } from './data/remoteSync'
 import { mergeRows, type ImportPlan } from './domain/backup'
+import { conflictMessage, rebaseDraft, type DrawerConflict } from './domain/rebase'
 import { isInYear } from './domain/calendar'
 import { addEventChange, deleteEventChange, editEventChange, grabbedDay, moveEvent } from './domain/eventEdits'
 import { draftFromEvent, newEventDraft, sameEventFields, type EventDraft, type NewEventKind } from './domain/eventForm'
@@ -59,22 +60,37 @@ import {
   type ViewState,
 } from './views/viewState'
 
-/** What the drawer shows: an existing event, or a blank form with the id the new event will get. */
-type DrawerState = { mode: 'edit'; event: CalendarEvent } | { mode: 'new'; id: string; draft: EventDraft }
+/**
+ * What the drawer shows: an existing event, or a blank form with the id the new event will get. An edit refused
+ * because someone else saved the event meanwhile carries a conflict (Phase 8).
+ */
+type DrawerState =
+  | { mode: 'edit'; event: CalendarEvent; conflict?: DrawerConflict<EventDraft> }
+  | { mode: 'new'; id: string; draft: EventDraft }
 
 /** The training drawer: an existing session, or a blank (or duplicated) form with the id the new session will get. */
-type TrainingDrawerState = { mode: 'edit'; training: Training } | { mode: 'new'; id: string; draft: TrainingDraft }
+type TrainingDrawerState =
+  | { mode: 'edit'; training: Training; conflict?: DrawerConflict<TrainingDraft> }
+  | { mode: 'new'; id: string; draft: TrainingDraft }
 
 /**
  * Null while the screen still has the row a drawer opened with. Otherwise someone
  * else saved it meanwhile (R6): the drawer's copy is old, and saving it, or the
- * undo step made from it, would put their change back unseen. As with a refused
- * save, nothing is merged.
+ * undo step made from it, would put their change back unseen. Then their version,
+ * which the drawer shows next with the person's changes on top (Phase 8), or
+ * 'gone' when they deleted the row.
  */
-function changedMeanwhile(opened: CalendarEvent | Training, rows: readonly (CalendarEvent | Training)[]): string | null {
+function changedMeanwhile<T extends CalendarEvent | Training>(opened: T, rows: readonly T[]): { now: T } | 'gone' | null {
   const now = rows.find((row) => row.id === opened.id)
   if (now && sameContent(now, opened)) return null
-  return `Not saved: someone else changed ${opened.title} while it was open. You now see their version.`
+  return now && !now.deleted_at ? { now } : 'gone'
+}
+
+/** The notice when the row of an open drawer was deleted by someone else: there is nothing left to show. */
+function goneNotice(title: string, action: 'save' | 'delete'): string {
+  return action === 'save'
+    ? `Not saved: someone else deleted ${title} while it was open.`
+    : `${title} was already deleted by someone else.`
 }
 
 /** The shared calendar's side of the app (Phase 6). Without it, edits stay in this tab (the sample data). */
@@ -265,31 +281,63 @@ function App({ data, live }: AppProps) {
     if (training) setTrainingDrawer({ mode: 'new', id: newId(), draft: duplicateDraft(training) })
   }
   const handleSaveTraining = (saved: Training) => {
-    const stale = trainingDrawer?.mode === 'edit' ? changedMeanwhile(trainingDrawer.training, editor.trainings) : null
-    // Save with nothing changed adds no undo step (and, from Phase 6, no audit row).
-    if (stale) {
-      setNotice(stale)
-    } else if (trainingDrawer?.mode === 'edit' && sameTrainingFields(trainingDrawer.training, saved)) {
-      setNotice(`No changes to ${saved.title}`)
+    if (trainingDrawer?.mode === 'edit') {
+      const opened = trainingDrawer.training
+      const stale = changedMeanwhile(opened, editor.trainings)
+      if (stale === 'gone') {
+        setNotice(goneNotice(opened.title, 'save'))
+      } else if (stale) {
+        // Not saved, and nothing typed is lost: the drawer stays open on their version with these changes on top.
+        const draft = rebaseDraft(draftFromTraining(opened), draftFromTraining(saved), draftFromTraining(stale.now))
+        setTrainingDrawer({ mode: 'edit', training: stale.now, conflict: { message: conflictMessage(opened.title, 'save'), draft } })
+        return
+      } else if (sameTrainingFields(opened, saved)) {
+        // Save with nothing changed adds no undo step (and, from Phase 6, no audit row).
+        setNotice(`No changes to ${saved.title}`)
+      } else {
+        const change = editTrainingChange(opened, saved)
+        commit(change, withClash(change.label, saved))
+      }
     } else {
-      const change =
-        trainingDrawer?.mode === 'edit' ? editTrainingChange(trainingDrawer.training, saved) : addTrainingChange(saved)
+      const change = addTrainingChange(saved)
       commit(change, withClash(change.label, saved))
     }
     setTrainingDrawer(null)
   }
   const handleDeleteTraining = () => {
     if (trainingDrawer?.mode !== 'edit') return
-    const stale = changedMeanwhile(trainingDrawer.training, editor.trainings)
-    if (stale) setNotice(stale)
-    else commit(deleteTrainingChange(trainingDrawer.training, nowIso()))
+    const opened = trainingDrawer.training
+    const stale = changedMeanwhile(opened, editor.trainings)
+    if (stale === 'gone') {
+      setNotice(goneNotice(opened.title, 'delete'))
+    } else if (stale) {
+      const draft = draftFromTraining(stale.now)
+      setTrainingDrawer({ mode: 'edit', training: stale.now, conflict: { message: conflictMessage(opened.title, 'delete'), draft } })
+      return
+    } else {
+      commit(deleteTrainingChange(opened, nowIso()))
+    }
     setTrainingDrawer(null)
   }
   const handleSave = (saved: CalendarEvent) => {
-    const stale = drawer?.mode === 'edit' ? changedMeanwhile(drawer.event, editor.events) : null
-    if (stale) setNotice(stale)
-    else if (drawer?.mode === 'edit' && sameEventFields(drawer.event, saved)) setNotice(`No changes to ${saved.title}`)
-    else commit(drawer?.mode === 'edit' ? editEventChange(drawer.event, saved) : addEventChange(saved))
+    if (drawer?.mode === 'edit') {
+      const opened = drawer.event
+      const stale = changedMeanwhile(opened, editor.events)
+      if (stale === 'gone') {
+        setNotice(goneNotice(opened.title, 'save'))
+      } else if (stale) {
+        // Not saved, and nothing typed is lost: the drawer stays open on their version with these changes on top.
+        const draft = rebaseDraft(draftFromEvent(opened), draftFromEvent(saved), draftFromEvent(stale.now))
+        setDrawer({ mode: 'edit', event: stale.now, conflict: { message: conflictMessage(opened.title, 'save'), draft } })
+        return
+      } else if (sameEventFields(opened, saved)) {
+        setNotice(`No changes to ${saved.title}`)
+      } else {
+        commit(editEventChange(opened, saved))
+      }
+    } else {
+      commit(addEventChange(saved))
+    }
     setDrawer(null)
   }
   // The Week view's days outside 2027 are drop targets too, so a drop there gets a notice.
@@ -299,9 +347,17 @@ function App({ data, live }: AppProps) {
   }
   const handleDelete = () => {
     if (drawer?.mode !== 'edit') return
-    const stale = changedMeanwhile(drawer.event, editor.events)
-    if (stale) setNotice(stale)
-    else commit(deleteEventChange(drawer.event, nowIso()))
+    const opened = drawer.event
+    const stale = changedMeanwhile(opened, editor.events)
+    if (stale === 'gone') {
+      setNotice(goneNotice(opened.title, 'delete'))
+    } else if (stale) {
+      const draft = draftFromEvent(stale.now)
+      setDrawer({ mode: 'edit', event: stale.now, conflict: { message: conflictMessage(opened.title, 'delete'), draft } })
+      return
+    } else {
+      commit(deleteEventChange(opened, nowIso()))
+    }
     setDrawer(null)
   }
   // Import (Dashboard): on the shared calendar the file is planned again against the server's rows, written, then
@@ -499,6 +555,7 @@ function App({ data, live }: AppProps) {
           onSave={handleSave}
           onDelete={drawer.mode === 'edit' ? handleDelete : undefined}
           onClose={() => setDrawer(null)}
+          conflict={drawer.mode === 'edit' ? drawer.conflict : undefined}
         />
       )}
 
@@ -513,6 +570,7 @@ function App({ data, live }: AppProps) {
           onSave={handleSaveTraining}
           onDelete={trainingDrawer.mode === 'edit' ? handleDeleteTraining : undefined}
           onClose={() => setTrainingDrawer(null)}
+          conflict={trainingDrawer.mode === 'edit' ? trainingDrawer.conflict : undefined}
         />
       )}
       {live && syncStatus === 'offline' && <OfflineDialog onRetry={() => syncRef.current?.reload() ?? Promise.resolve()} />}

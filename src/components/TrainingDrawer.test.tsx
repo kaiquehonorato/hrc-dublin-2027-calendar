@@ -20,8 +20,8 @@ function renderDrawer(overrides: Partial<Parameters<typeof TrainingDrawer>[0]> =
     onClose: vi.fn(),
     ...overrides,
   }
-  render(<TrainingDrawer {...props} />)
-  return props
+  const view = render(<TrainingDrawer {...props} />)
+  return { ...props, rerender: (next: Partial<typeof props>) => view.rerender(<TrainingDrawer {...props} {...next} />) }
 }
 
 describe('TrainingDrawer', () => {
@@ -74,5 +74,13 @@ describe('TrainingDrawer', () => {
     renderDrawer({ heading: 'New training', initial: newTrainingDraft('2027-06-01'), base: { id: 'new-id' }, onDelete: undefined })
     expect(screen.getByRole('dialog', { name: 'New training' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
+  })
+
+  it('shows a conflict over the form, with the draft it brings (Phase 8)', () => {
+    const props = renderDrawer()
+    const draft = { ...draftFromTraining(BRIEFING), trainer: 'Sample: Other trainer' }
+    props.rerender({ conflict: { message: 'Not saved: someone else changed Sample: Management briefing while it was open.', draft } })
+    expect(screen.getAllByRole('alert')[0]).toHaveTextContent('Not saved: someone else changed Sample: Management briefing')
+    expect(screen.getByRole('textbox', { name: 'Trainer' })).toHaveValue('Sample: Other trainer')
   })
 })

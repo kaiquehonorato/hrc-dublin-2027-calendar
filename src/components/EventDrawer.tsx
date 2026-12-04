@@ -9,6 +9,7 @@ import {
 } from '../domain/eventForm'
 import { CATEGORY_LABEL, IMPACT_LABEL, STATUS_LABEL } from '../domain/labels'
 import { EVENT_CATEGORIES, EVENT_STATUSES, IMPACTS, SHORT_TITLE_MAX } from '../domain/schemas'
+import type { DrawerConflict } from '../domain/rebase'
 import type { CalendarEvent } from '../domain/types'
 import { Drawer } from './Drawer'
 import { FormField } from './FormField'
@@ -38,12 +39,27 @@ interface EventDrawerProps {
   /** Only for an existing event. */
   onDelete?: () => void
   onClose: () => void
+  /**
+   * Set when a save or delete was refused because someone else saved the event meanwhile (Phase 8): the form then
+   * shows this draft (their version with the person's changes on top) under the message.
+   */
+  conflict?: DrawerConflict<EventDraft>
 }
 
+
 /** Add or edit one event. Save validates with EventSchema; errors show next to their fields. */
-export function EventDrawer({ heading, initial, base, onSave, onDelete, onClose }: EventDrawerProps) {
+export function EventDrawer({ heading, initial, base, onSave, onDelete, onClose, conflict }: EventDrawerProps) {
   const [draft, setDraft] = useState(initial)
   const [errors, setErrors] = useState<DraftErrors>({})
+  // A new conflict replaces the form with its draft. The drawer stays open, so focus and the typed text stay put.
+  const [shownConflict, setShownConflict] = useState(conflict)
+  if (conflict !== shownConflict) {
+    setShownConflict(conflict)
+    if (conflict) {
+      setDraft(conflict.draft)
+      setErrors({})
+    }
+  }
 
   const set = <K extends DraftField>(field: K, value: EventDraft[K]) =>
     setDraft((current) => ({ ...current, [field]: value }))
@@ -67,6 +83,11 @@ export function EventDrawer({ heading, initial, base, onSave, onDelete, onClose 
   return (
     <Drawer heading={heading} onClose={onClose}>
       <form noValidate onSubmit={submit} className="flex flex-col gap-3">
+        {conflict && (
+          <p role="alert" className="border border-alert p-2 text-sm text-alert">
+            {conflict.message}
+          </p>
+        )}
         {errorFields.length > 0 && (
           <p role="alert" className="border border-alert p-2 text-sm text-alert">
             {`Check ${errorFields.map((field) => LABELS[field]).join(', ')}.`}

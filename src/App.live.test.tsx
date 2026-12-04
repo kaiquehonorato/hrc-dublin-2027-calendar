@@ -75,11 +75,43 @@ describe('App on the shared calendar', () => {
     act(() => change('event', arena.id))
     expect(await screen.findByText('Alex changed Sample: Arena concert')).toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
-    expect(
-      screen.getByText('Not saved: someone else changed Sample: Arena concert while it was open. You now see their version.'),
-    ).toBeInTheDocument()
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      'Not saved: someone else changed Sample: Arena concert while it was open. The form now shows their version, with your changes on top.',
+    )
     expect(backend.write).not.toHaveBeenCalled()
     expect(screen.getAllByRole('button', { name: 'Sample: Arena concert, 12 to 14 June, low impact, TBC' })).toHaveLength(3)
+
+    // Phase 8: the drawer stays open. The title typed here stays; the impact Alex changed shows theirs.
+    expect(within(dialog).getByRole('textbox', { name: 'Title' })).toHaveValue('Sample: Arena gig')
+    expect(within(dialog).getByRole('combobox', { name: 'Impact' })).toHaveValue('low')
+    // Saving again, knowingly, saves over their version: the version it now sees, with both changes.
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(backend.write).toHaveBeenLastCalledWith(
+      { entity: 'event', row: { ...arena, impact: 'low', updated_by: 'Alex', title: 'Sample: Arena gig' } },
+      2,
+      'Sam',
+    )
+    // Undo goes back to their version, not to the copy the drawer first opened with.
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    await waitFor(() => expect(backend.write).toHaveBeenCalledTimes(2))
+    expect(backend.write).toHaveBeenLastCalledWith({ entity: 'event', row: { ...arena, impact: 'low', updated_by: 'Alex' } }, 3, 'Sam')
+  })
+
+  it('closes a drawer whose row someone else deleted while it was open, and says so (Phase 8)', async () => {
+    const { backend, change, arena } = renderLive()
+    fireEvent.click(screen.getAllByRole('button', { name: /^Sample: Arena concert/ })[0]!)
+    const dialog = screen.getByRole('dialog', { name: 'Edit event' })
+    backend.fetchRow.mockResolvedValueOnce({
+      target: { entity: 'event', row: { ...arena, deleted_at: '2027-01-05T10:00:00Z', updated_by: 'Alex' } },
+      version: 2,
+    })
+    act(() => change('event', arena.id))
+    await waitFor(() => expect(screen.queryAllByRole('button', { name: /^Sample: Arena concert/ })).toHaveLength(0))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByText('Not saved: someone else deleted Sample: Arena concert while it was open.')).toBeInTheDocument()
+    expect(backend.write).not.toHaveBeenCalled()
   })
 
   it("doesn't delete from a drawer whose row was changed meanwhile (R6)", async () => {
@@ -91,6 +123,10 @@ describe('App on the shared calendar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
     expect(backend.write).not.toHaveBeenCalled()
     expect(screen.getAllByRole('button', { name: /^Sample: Arena concert/ })).toHaveLength(3)
+    // Phase 8: the drawer stays open on their version and says so.
+    const dialog = screen.getByRole('dialog', { name: 'Edit event' })
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Not deleted: someone else changed Sample: Arena concert while it was open.')
+    expect(within(dialog).getByRole('combobox', { name: 'Impact' })).toHaveValue('low')
   })
 
   it("ignores Ctrl+Z while Can't reach the calendar is open (R6)", async () => {
