@@ -1,4 +1,4 @@
-import { addDays, endOfMonth, format, parseISO, startOfISOWeek } from 'date-fns'
+import { addDays, endOfMonth, format, isValid, parseISO, startOfISOWeek } from 'date-fns'
 import { compareImpactDesc } from './impact'
 import type { CalendarEvent, Training } from './types'
 
@@ -60,6 +60,18 @@ export function yearDays(): string[] {
   const days: string[] = []
   for (let iso = YEAR_START; iso <= YEAR_END; iso = addDaysIso(iso, 1)) days.push(iso)
   return days
+}
+
+/** A real YYYY-MM-DD date (2027-02-30 is not). */
+export function isIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const date = parseISO(value)
+  return isValid(date) && format(date, DAY_FORMAT) === value
+}
+
+/** YYYY-MM-DD of the 1st of a 0-based month of 2027. */
+export function firstOfMonth(month: number): string {
+  return format(new Date(YEAR, month, 1), DAY_FORMAT)
 }
 
 export function isInYear(iso: string): boolean {

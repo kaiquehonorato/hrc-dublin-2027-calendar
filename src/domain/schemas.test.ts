@@ -89,6 +89,17 @@ describe('EventSchema', () => {
     expect(result.success).toBe(true)
   })
 
+  it('accepts a confirmed private event without a source_url', () => {
+    const result = EventSchema.safeParse(
+      baseEvent({ category: 'private_event', title: 'Sample: Booking', source_url: undefined }),
+    )
+    expect(result.success).toBe(true)
+  })
+
+  it('says "Required" for a blank title', () => {
+    expect(EventSchema.safeParse(baseEvent({ title: ' ' })).error?.issues[0]?.message).toBe('Required')
+  })
+
   it('accepts a placeholder without a source', () => {
     const result = EventSchema.safeParse(baseEvent({ status: 'placeholder', source_url: undefined }))
     expect(result.success).toBe(true)

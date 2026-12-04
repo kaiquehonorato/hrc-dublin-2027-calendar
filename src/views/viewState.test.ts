@@ -6,6 +6,7 @@ import {
   DEFAULT_VIEW_STATE,
   changeMonth,
   changeWeek,
+  contextDate,
   openWeek,
   parseViewState,
   serializeViewState,
@@ -152,5 +153,17 @@ describe('switchView', () => {
 describe('openWeek', () => {
   it('opens the week view on the Monday of the clicked day', () => {
     expect(openWeek(DEFAULT_VIEW_STATE, '2027-06-26')).toMatchObject({ view: 'week', week: '2027-06-21', month: 5 })
+  })
+})
+
+describe('contextDate', () => {
+  it('is the 1st of the month outside the Week view', () => {
+    expect(contextDate(DEFAULT_VIEW_STATE)).toBe('2027-01-01')
+    expect(contextDate({ ...DEFAULT_VIEW_STATE, month: 5 })).toBe('2027-06-01')
+  })
+
+  it('is the Monday in the Week view, and 1 January for the first week', () => {
+    expect(contextDate({ ...DEFAULT_VIEW_STATE, view: 'week', week: '2027-03-15', month: 2 })).toBe('2027-03-15')
+    expect(contextDate({ ...DEFAULT_VIEW_STATE, view: 'week' })).toBe('2027-01-01')
   })
 })

@@ -1,5 +1,15 @@
-import { format, isValid, parseISO } from 'date-fns'
-import { FIRST_WEEK, YEAR_END, YEAR_START, addDaysIso, clampWeek, mondayOf, weekTouchesMonth } from '../domain/calendar'
+import { parseISO } from 'date-fns'
+import {
+  FIRST_WEEK,
+  YEAR_END,
+  YEAR_START,
+  addDaysIso,
+  clampWeek,
+  firstOfMonth,
+  isIsoDate,
+  mondayOf,
+  weekTouchesMonth,
+} from '../domain/calendar'
 import { DEFAULT_GAP_MIN_DAYS, GAP_MIN_DAY_OPTIONS } from '../domain/gaps'
 import { NO_FILTERS, type EventFilters } from '../domain/filters'
 import { EVENT_CATEGORIES, EVENT_STATUSES, IMPACTS } from '../domain/schemas'
@@ -31,15 +41,6 @@ export const DEFAULT_VIEW_STATE: ViewState = {
   gapMinDays: DEFAULT_GAP_MIN_DAYS,
 }
 
-const DAY_FORMAT = 'yyyy-MM-dd'
-
-/** A real YYYY-MM-DD date (2027-02-30 is not). */
-function isRealIsoDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
-  const date = parseISO(value)
-  return isValid(date) && format(date, DAY_FORMAT) === value
-}
-
 /** Keeps the listed values that are known, in enum order, with no duplicates. */
 function knownValues<T extends string>(raw: string | null, known: readonly T[]): T[] {
   if (!raw) return []
@@ -57,7 +58,7 @@ function parseMonth(raw: string | null): number {
 }
 
 function parseWeek(raw: string | null): string {
-  if (raw === null || !isRealIsoDate(raw)) return FIRST_WEEK
+  if (raw === null || !isIsoDate(raw)) return FIRST_WEEK
   return clampWeek(mondayOf(raw))
 }
 
@@ -113,8 +114,7 @@ function monthOfWeek(monday: string): number {
  */
 export function changeMonth(state: ViewState, month: number): ViewState {
   if (weekTouchesMonth(state.week, month)) return { ...state, month }
-  const firstOfMonth = `2027-${String(month + 1).padStart(2, '0')}-01`
-  return { ...state, month, week: mondayOf(firstOfMonth) }
+  return { ...state, month, week: mondayOf(firstOfMonth(month)) }
 }
 
 /**
@@ -140,4 +140,14 @@ export function switchView(state: ViewState, view: View): ViewState {
 /** Week view on the week holding `iso`. */
 export function openWeek(state: ViewState, iso: string): ViewState {
   return { ...changeWeek(state, iso), view: 'week' }
+}
+
+/**
+ * The day a new event starts on when it is added from the edit bar: the week's
+ * Monday in the Week view (1 January for the first week), otherwise the 1st of
+ * the current month.
+ */
+export function contextDate(state: ViewState): string {
+  if (state.view === 'week') return state.week < YEAR_START ? YEAR_START : state.week
+  return firstOfMonth(state.month)
 }

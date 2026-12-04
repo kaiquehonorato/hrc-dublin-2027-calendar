@@ -4,10 +4,12 @@ import {
   LAST_WEEK,
   clampWeek,
   eventsOnDay,
+  firstOfMonth,
   formatDayLong,
   formatDayShort,
   formatWeekTitle,
   isInYear,
+  isIsoDate,
   mondayOf,
   monthWeeks,
   shiftWeek,
@@ -107,6 +109,18 @@ describe('year and month checks', () => {
   it('knows which dates are in 2027', () => {
     expect(isInYear('2026-12-31')).toBe(false)
     expect(isInYear('2027-12-31')).toBe(true)
+  })
+
+  it('knows real YYYY-MM-DD dates', () => {
+    expect(isIsoDate('2027-02-28')).toBe(true)
+    expect(isIsoDate('2027-02-30')).toBe(false)
+    expect(isIsoDate('2027-2-3')).toBe(false)
+    expect(isIsoDate('')).toBe(false)
+  })
+
+  it('gives the 1st of a month', () => {
+    expect(firstOfMonth(0)).toBe('2027-01-01')
+    expect(firstOfMonth(11)).toBe('2027-12-01')
   })
 
   it('knows which weeks touch a month', () => {

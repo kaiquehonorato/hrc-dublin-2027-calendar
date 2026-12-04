@@ -19,8 +19,8 @@ export const EVENT_CATEGORIES = [
   'hrc_promo',
   'private_event',
 ] as const
-/** Categories that may be confirmed without a source URL: only our own promos. */
-export const CATEGORIES_WITHOUT_SOURCE = ['hrc_promo'] as const
+/** Categories that may be confirmed without a source URL: our own promos and private bookings. */
+export const CATEGORIES_WITHOUT_SOURCE = ['hrc_promo', 'private_event'] as const
 export const DEPARTMENTS = ['FOH', 'BOH', 'Bar', 'Rock Shop', 'Management', 'All'] as const
 export const TRAINING_STATUSES = ['planned', 'confirmed', 'done', 'cancelled'] as const
 
@@ -56,7 +56,7 @@ const IsoTimestampSchema = z.iso.datetime({ offset: true })
 const SourceUrlSchema = z.url({ protocol: /^https?$/ })
 
 /** Required free text: surrounding whitespace is trimmed, and blank is rejected. */
-const RequiredTextSchema = z.string().trim().min(1)
+const RequiredTextSchema = z.string().trim().min(1, 'Required')
 
 /**
  * Longest short_title. A one-day bar on the poster fits about 6 characters,
