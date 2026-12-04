@@ -34,13 +34,13 @@ Node 22 (`.nvmrc`), Vite, React 18, TypeScript (strict), Tailwind CSS (tokens in
 src/domain/     types, zod schemas, pure date/impact/gap logic (unit-tested)
 src/theme/      tokens.css, fonts
 src/components/ UI components
-src/views/      YearPoster, MonthView, WeekView, TrainingView, Dashboard
-src/data/       loadData.ts: live or sample data (JSON now, Supabase later)
-data/           events-2027.json (researched, sourced); sample-*.json (fake, for tests and ?sample)
+src/views/      YearPoster, MonthView, WeekView, DayView, TrainingView, Dashboard
+src/data/       loadData.ts (sample data); remote.ts + remoteSync.ts (Supabase); clock.ts
+data/           events-2027.json (researched, sourced; imported into Supabase, not bundled); sample-*.json (fake, for tests and ?sample)
 public/brand/   logo files supplied by the user
 e2e/            Playwright tests + visual snapshots
 docs/           ROADMAP.md, handoffs/, research/
-supabase/       migrations (phase 6)
+supabase/       migrations (setup: docs/supabase-setup.md)
 ```
 
 ## Domain cheat-sheet
@@ -49,7 +49,8 @@ supabase/       migrations (phase 6)
 - Impact: `low | medium | high | peak`, shown as increasing gold intensity.
 - Status: `confirmed | tbc | placeholder`. A placeholder is a future-event slot.
 - `short_title` (optional, max 12 characters) is the label on the poster bar; the full `title` stays in tooltips and screen-reader text.
-- `/` shows live data; `/?sample` shows the sample data. Visual snapshots always use sample data.
+- `/` shows the shared calendar (Supabase, behind the team login); `/?sample` shows the sample data, edited in the tab only. Tests and visual snapshots always use sample data.
+- Supabase rows are read only through `src/data/remote.ts` (zod-validated, bad rows skipped with a warning). Row-level security lives in `supabase/migrations/`; its tests run on PGlite (`src/data/database.test.ts`).
 - **Training is a core feature with its own entity** (`trainings`: department, trainer, date/time, attendees, mandatory, status) and its own view. Training on High/Peak days must show a clash warning.
 - Categories: Concert, Sport, Festival, Holiday, Conference, Cruise, Tourism Peak, HRC Promo, Private Event. (Training is separate, see above.)
 - A1 landscape = 841 × 594 mm.
