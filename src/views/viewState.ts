@@ -16,6 +16,7 @@ import { DEFAULT_GAP_MIN_DAYS, GAP_MIN_DAY_OPTIONS } from '../domain/gaps'
 import { NO_FILTERS, type EventFilters } from '../domain/filters'
 import { DEPARTMENTS, EVENT_CATEGORIES, EVENT_STATUSES, IMPACTS } from '../domain/schemas'
 import type { Department } from '../domain/types'
+import type { DataSource } from '../data/loadData'
 
 /*
  * The screen in the URL: which view, which month, week or day, the show/hide
@@ -123,9 +124,10 @@ function hiddenList(filters: EventFilters): string[] {
 }
 
 /** The query string without the leading '?'. Parameters at their default are left out. */
-export function serializeViewState(state: ViewState, isSample: boolean): string {
+export function serializeViewState(state: ViewState, source: DataSource): string {
   const parts: string[] = []
-  if (isSample) parts.push('sample')
+  // A reload of a sample or backup tab must not land on the shared calendar's login (Phase 8 fix).
+  if (source !== 'live') parts.push(source)
   if (state.view !== DEFAULT_VIEW_STATE.view) parts.push(`view=${state.view}`)
   if (state.month !== DEFAULT_VIEW_STATE.month) parts.push(`month=${state.month + 1}`)
   if (state.week !== DEFAULT_VIEW_STATE.week) parts.push(`week=${state.week}`)

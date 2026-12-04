@@ -21,14 +21,15 @@ export interface LoadedData {
   events: CalendarEvent[]
   trainings: Training[]
   errors: { source: 'events' | 'trainings'; index: number; message: string }[]
-  isSample: boolean
+  /** Where the rows came from. Sample and backup rows are edited in this tab only; the URL keeps `?sample` or `?backup`. */
+  source: DataSource
 }
 
 /**
  * Validates raw event and training rows and drops soft-deleted ones. Never throws.
  * Rows that fail validation are reported in `errors`, not returned.
  */
-export function buildLoadedData(rawEvents: unknown, rawTrainings: unknown, isSample: boolean): LoadedData {
+export function buildLoadedData(rawEvents: unknown, rawTrainings: unknown, source: DataSource): LoadedData {
   const events = parseEvents(rawEvents)
   const trainings = parseTrainings(rawTrainings)
   return {
@@ -38,7 +39,7 @@ export function buildLoadedData(rawEvents: unknown, rawTrainings: unknown, isSam
       ...events.errors.map((error) => ({ source: 'events' as const, ...error })),
       ...trainings.errors.map((error) => ({ source: 'trainings' as const, ...error })),
     ],
-    isSample,
+    source,
   }
 }
 
@@ -51,5 +52,5 @@ export function dataSourceFromSearch(search: string): DataSource {
 
 /** The sample data, through the zod parsers. */
 export function loadSampleData(): LoadedData {
-  return buildLoadedData(sampleEventRows, sampleTrainingRows, true)
+  return buildLoadedData(sampleEventRows, sampleTrainingRows, 'sample')
 }

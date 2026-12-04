@@ -54,9 +54,9 @@ export function pageLabel(setup: PageSetup): string {
 
 /**
  * The @page rule for the current view, plus the printable height that the poster
- * sizes itself by (--print-area-height, used in print.css). Both are print-only,
- * so a PDF made with screen media (the Phase 7 A1 poster) keeps its own size and
- * margins (R5V).
+ * sizes itself by (--print-area-height, used in print.css). Both are print-only
+ * (R5V). Every paper prints with print media through this rule, the A1 poster
+ * too (Phase 7): CSS has no A1 keyword, so A1 is given in mm.
  */
 export function pageCss(setup: PageSetup): string {
   const sides = PAPER_MM[setup.paper]

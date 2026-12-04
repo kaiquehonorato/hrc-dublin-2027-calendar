@@ -4,7 +4,7 @@ import liveTrainingRows from '../../data/trainings-2027.json'
 import { buildLoadedData } from './loadData'
 
 // The research file is no longer bundled (Phase 6): it is imported into Supabase. Its checks stay.
-const { events, errors } = buildLoadedData(liveEventRows, liveTrainingRows, false)
+const { events, errors } = buildLoadedData(liveEventRows, liveTrainingRows, 'live')
 
 const IRISH_PUBLIC_HOLIDAYS: Array<[string, string]> = [
   ['2027-01-01', "New Year's Day"],

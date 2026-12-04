@@ -34,7 +34,7 @@ async function enter(backend: LiveBackend, who: string | null): Promise<Stage> {
     return {
       name: 'ready',
       who,
-      data: { events: rows.events, trainings: rows.trainings, errors: rows.errors, isSample: false },
+      data: { events: rows.events, trainings: rows.trainings, errors: rows.errors, source: 'live' },
       versions: rows.versions,
     }
   } catch (error) {

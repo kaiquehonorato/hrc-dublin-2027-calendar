@@ -121,10 +121,10 @@ function App({ data, live }: AppProps) {
   // The URL holds the screen, so a reload or a shared link opens the same view. replaceState keeps typing out of the
   // history. The hash is kept for links that use one.
   useEffect(() => {
-    const search = serializeViewState(state, data.isSample)
+    const search = serializeViewState(state, data.source)
     const { pathname, hash } = window.location
     window.history.replaceState(null, '', pathname + (search ? `?${search}` : '') + hash)
-  }, [state, data.isSample])
+  }, [state, data.source])
 
   // The shared calendar: saves go through one RemoteSync per session, and other people's saves come in through it.
   const syncRef = useRef<RemoteSync | null>(null)
@@ -330,6 +330,7 @@ function App({ data, live }: AppProps) {
   const showWeek = (iso: string) => setState((current) => openWeek(current, iso))
   const showDay = (iso: string) => setState((current) => openDay(current, iso))
   const page = pageSetup(state.view, yearPaper)
+  const isSample = data.source === 'sample'
 
   return (
     // data-paper: the A1 poster keeps black and gold in print (src/theme/tokens.css).
@@ -339,7 +340,7 @@ function App({ data, live }: AppProps) {
       <AppBar
         view={state.view}
         onViewChange={setView}
-        isSample={data.isSample}
+        isSample={isSample}
         account={
           live && (
             <AccountBar
@@ -386,7 +387,7 @@ function App({ data, live }: AppProps) {
           onAddFuture={() => openNew(contextDate(state), 'future')}
           notice={notice}
           isLive={live !== undefined}
-          isSample={data.isSample}
+          isSample={isSample}
         />
 
         {state.view === 'year' && (
@@ -394,7 +395,7 @@ function App({ data, live }: AppProps) {
             events={shown}
             trainings={shownTrainings}
             clashes={clashes}
-            isSample={data.isSample}
+            isSample={isSample}
             siteUrl={siteUrl}
             onOpenEvent={openEvent}
           />

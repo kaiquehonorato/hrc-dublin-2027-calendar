@@ -91,7 +91,7 @@ describe('parseViewState', () => {
     const state = parseViewState('?view=training&month=6&dept=Rock%20Shop')
     expect(state).toMatchObject({ view: 'training', month: 5, department: 'Rock Shop' })
     const training: ViewState = { ...DEFAULT_VIEW_STATE, view: 'training', month: 5, department: 'Rock Shop' }
-    expect(serializeViewState(training, false)).toBe('view=training&month=6&dept=Rock%20Shop')
+    expect(serializeViewState(training, 'live')).toBe('view=training&month=6&dept=Rock%20Shop')
   })
 
   it('reads a plus-encoded department and drops unknown ones', () => {
@@ -102,16 +102,21 @@ describe('parseViewState', () => {
 
 describe('serializeViewState', () => {
   it('writes nothing for the defaults', () => {
-    expect(serializeViewState(DEFAULT_VIEW_STATE, false)).toBe('')
+    expect(serializeViewState(DEFAULT_VIEW_STATE, 'live')).toBe('')
   })
 
   it('writes a bare sample flag for sample data', () => {
-    expect(serializeViewState(DEFAULT_VIEW_STATE, true)).toBe('sample')
+    expect(serializeViewState(DEFAULT_VIEW_STATE, 'sample')).toBe('sample')
+  })
+
+  it('keeps a bare backup flag for a backup file, so a reload opens the file screen, not the login (Phase 8 fix)', () => {
+    const state: ViewState = { ...DEFAULT_VIEW_STATE, view: 'month', month: 2 }
+    expect(serializeViewState(state, 'backup')).toBe('backup&view=month&month=3')
   })
 
   it('writes the month view for March on sample data', () => {
     const state: ViewState = { ...DEFAULT_VIEW_STATE, view: 'month', month: 2 }
-    expect(serializeViewState(state, true)).toBe('sample&view=month&month=3')
+    expect(serializeViewState(state, 'sample')).toBe('sample&view=month&month=3')
   })
 
   it('encodes the search text and keeps commas unencoded', () => {
@@ -119,7 +124,7 @@ describe('serializeViewState', () => {
       ...DEFAULT_VIEW_STATE,
       filters: { ...NO_FILTERS, query: 'Bord Gáis', hiddenCategories: ['concert', 'sport'] },
     }
-    const text = serializeViewState(state, false)
+    const text = serializeViewState(state, 'live')
     expect(text).toContain('q=Bord%20G%C3%A1is')
     expect(text).toContain('hide=concert,sport')
   })
@@ -129,11 +134,11 @@ describe('serializeViewState', () => {
       ...DEFAULT_VIEW_STATE,
       filters: { ...NO_FILTERS, hiddenCategories: ['cruise'], hideTraining: true, hiddenImpacts: ['low'], hiddenStatuses: ['placeholder'] },
     }
-    expect(serializeViewState(state, true)).toBe('sample&hide=cruise,training,low,placeholder')
+    expect(serializeViewState(state, 'sample')).toBe('sample&hide=cruise,training,low,placeholder')
   })
 
   it('writes the Day view and its day', () => {
-    expect(serializeViewState(openDay(DEFAULT_VIEW_STATE, '2027-06-12'), false)).toBe(
+    expect(serializeViewState(openDay(DEFAULT_VIEW_STATE, '2027-06-12'), 'live')).toBe(
       'view=day&month=6&week=2027-06-07&day=2027-06-12',
     )
   })
@@ -154,7 +159,7 @@ describe('serializeViewState', () => {
       gapMinDays: 7,
       department: 'Rock Shop',
     }
-    expect(parseViewState('?' + serializeViewState(state, false))).toEqual(state)
+    expect(parseViewState('?' + serializeViewState(state, 'live'))).toEqual(state)
   })
 })
 

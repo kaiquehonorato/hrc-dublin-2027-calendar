@@ -30,7 +30,7 @@ describe('loadData: sample', () => {
 
   it('loads the sample files with zero errors', () => {
     expect(data.errors).toEqual([])
-    expect(data.isSample).toBe(true)
+    expect(data.source).toBe('sample')
     expect(data.events.length).toBeGreaterThan(0)
     expect(data.trainings.length).toBeGreaterThan(0)
   })
@@ -43,11 +43,11 @@ describe('loadData: sample', () => {
 })
 
 describe('the research files (imported into Supabase, Phase 6)', () => {
-  const data = buildLoadedData(liveEventRows, liveTrainingRows, false)
+  const data = buildLoadedData(liveEventRows, liveTrainingRows, 'live')
 
   it('load with zero errors and are marked as not sample', () => {
     expect(data.errors).toEqual([])
-    expect(data.isSample).toBe(false)
+    expect(data.source).toBe('live')
   })
 
   it('contains no sample rows', () => {
@@ -80,25 +80,25 @@ describe('buildLoadedData', () => {
     const data = buildLoadedData(
       [EVENT, { ...EVENT, id: '3f2504e0-4f89-41d3-9a0c-0305e82c3302', deleted_at: '2027-02-01T10:00:00Z' }],
       [TRAINING],
-      false,
+      'live',
     )
     expect(data.events.map((event) => event.id)).toEqual([EVENT.id])
     expect(data.errors).toEqual([])
-    expect(data.isSample).toBe(false)
+    expect(data.source).toBe('live')
   })
 
   it('drops a soft-deleted training', () => {
     const data = buildLoadedData(
       [],
       [{ ...TRAINING, deleted_at: '2027-02-01T10:00:00Z' }],
-      false,
+      'live',
     )
     expect(data.trainings).toEqual([])
     expect(data.errors).toEqual([])
   })
 
   it('reports a bad row with its source and index, and keeps the good rows', () => {
-    const data = buildLoadedData([EVENT, { ...EVENT, id: 'not-a-uuid' }], [], false)
+    const data = buildLoadedData([EVENT, { ...EVENT, id: 'not-a-uuid' }], [], 'live')
     expect(data.events).toHaveLength(1)
     expect(data.errors).toHaveLength(1)
     expect(data.errors[0]).toMatchObject({ source: 'events', index: 1 })

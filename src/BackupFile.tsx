@@ -14,17 +14,28 @@ import { readImport } from './domain/backup'
 export function BackupFile() {
   const [data, setData] = useState<LoadedData | null>(null)
   const [message, setMessage] = useState('')
+  // A new key after each choice, so picking the same file again (fixed on disk, say) still fires (Phase 8 fix).
+  const [inputKey, setInputKey] = useState(0)
 
   const choose = async (file: File | undefined) => {
     if (!file) return
-    const result = readImport(await file.text(), { events: [], trainings: [] })
+    setInputKey((key) => key + 1)
+    let text: string
+    try {
+      text = await file.text()
+    } catch (error) {
+      // The file was moved or deleted after picking, or the disk is gone (Phase 8 fix).
+      setMessage(`Couldn't read ${file.name}: ${error instanceof Error ? error.message : String(error)}`)
+      return
+    }
+    const result = readImport(text, { events: [], trainings: [] })
     if (!result.ok) {
       setMessage(result.message)
       return
     }
     // Deleted rows come too, as in the backup; the views show only the others.
     const { file: rows, errors } = result.plan
-    setData({ events: rows.events, trainings: rows.trainings, errors, isSample: false })
+    setData({ events: rows.events, trainings: rows.trainings, errors, source: 'backup' })
   }
 
   if (data) return <App data={data} />
@@ -37,6 +48,7 @@ export function BackupFile() {
       <label className="flex flex-col gap-2 text-sm">
         Backup file
         <input
+          key={inputKey}
           type="file"
           accept=".json,application/json"
           onChange={(event) => void choose(event.target.files?.[0])}

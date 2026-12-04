@@ -9,7 +9,7 @@ function renderLive() {
   const onLockedOut = vi.fn()
   render(
     <App
-      data={{ events: fake.rows.events, trainings: fake.rows.trainings, errors: [], isSample: false }}
+      data={{ events: fake.rows.events, trainings: fake.rows.trainings, errors: [], source: 'live' }}
       live={{
         backend: fake.backend,
         who: 'Sam',

@@ -45,3 +45,13 @@ test('?backup opens a file in this tab, without the sample badge, and prints it 
     841, 594,
   ])
 })
+
+test('a reload of an opened backup asks for the file again, in the same view, and never shows the login (Phase 8 fix)', async ({ page }) => {
+  await page.goto('/?backup')
+  await page.getByLabel('Backup file').setInputFiles('data/sample-events-2027.json')
+  await page.getByRole('button', { name: /^Month$/ }).click()
+  await expect(page).toHaveURL(/\?backup&view=month$/)
+  await page.reload()
+  await page.getByLabel('Backup file').setInputFiles('data/sample-events-2027.json')
+  await expect(page.getByRole('heading', { level: 1, name: 'January 2027' })).toBeVisible()
+})
