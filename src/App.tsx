@@ -13,7 +13,10 @@ import { draftFromEvent, newEventDraft, type EventDraft, type NewEventKind } fro
 import { isFiltering, filterEvents, type EventFilters } from './domain/filters'
 import { findGaps, quietWeekends } from './domain/gaps'
 import { editorReducer, initEditor, liveRows, type Change } from './domain/history'
-import type { CalendarEvent } from './domain/types'
+import { IMPACT_LABEL } from './domain/labels'
+import { trainingClash } from './domain/training'
+import { moveTraining } from './domain/trainingEdits'
+import type { CalendarEvent, Department, Training } from './domain/types'
 import { Dashboard } from './views/Dashboard'
 import { MonthView } from './views/MonthView'
 import { WeekView } from './views/WeekView'
@@ -57,9 +60,9 @@ function App() {
   const gaps = useMemo(() => findGaps(events, state.gapMinDays), [events, state.gapMinDays])
   const weekends = useMemo(() => quietWeekends(events), [events])
 
-  const commit = (change: Change) => {
+  const commit = (change: Change, notice = change.label) => {
     dispatch({ type: 'commit', change })
-    setNotice(change.label)
+    setNotice(notice)
   }
   const undo = () => {
     const change = editor.past.at(-1)
@@ -109,6 +112,16 @@ function App() {
     if (result.ok) commit(result.change)
     else if (result.reason === 'outside-2027') setNotice(`${event.title} can't move outside 2027`)
   }
+  // A training's notice names its clash, so the planner's warning is also in the edit bar's status line.
+  const withClash = (label: string, training: Training) => {
+    const clash = trainingClash(events, training)
+    return clash ? `${label} · Clash: ${IMPACT_LABEL[clash]} day` : label
+  }
+  const handleMoveTraining = (training: Training, toIso: string, department: Department | undefined) => {
+    const result = moveTraining(training, toIso, department)
+    if (result.ok) commit(result.change, withClash(result.change.label, result.moved))
+    else if (result.reason === 'outside-2027') setNotice(`${training.title} can't move outside 2027`)
+  }
   const handleSave = (saved: CalendarEvent) => {
     commit(drawer?.mode === 'edit' ? editEventChange(drawer.event, saved) : addEventChange(saved))
     setDrawer(null)
@@ -129,7 +142,13 @@ function App() {
       <DataWarnings errors={data.errors} />
       <FilterBar filters={state.filters} onChange={setFilters} shownCount={shown.length} totalCount={events.length} />
 
-      <CalendarDnd events={events} onMoveEvent={handleMove} onDropFuture={(iso) => openNew(iso, 'future')}>
+      <CalendarDnd
+        events={events}
+        trainings={trainings}
+        onMoveEvent={handleMove}
+        onMoveTraining={handleMoveTraining}
+        onDropFuture={(iso) => openNew(iso, 'future')}
+      >
         <EditBar
           canUndo={editor.past.length > 0}
           canRedo={editor.future.length > 0}

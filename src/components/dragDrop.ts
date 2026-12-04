@@ -1,4 +1,5 @@
 import type { Announcements } from '@dnd-kit/core'
+import type { Department } from '../domain/types'
 
 /*
  * Shared drag-and-drop types and helpers. Every draggable puts a DragData in
@@ -6,16 +7,26 @@ import type { Announcements } from '@dnd-kit/core'
  */
 
 /** What is being dragged. `fromIso` is the day the chip stands for (Month and Week views); poster bars leave it out. */
-export type DragData = { kind: 'event'; eventId: string; fromIso?: string } | { kind: 'future' }
+export type DragData =
+  | { kind: 'event'; eventId: string; fromIso?: string }
+  | { kind: 'future' }
+  | { kind: 'training'; trainingId: string }
 
 /** A day you can drop on. */
 export interface DropData {
   iso: string
+  /** Set by the Training planner's cells: dropping there also sets the department. */
+  department?: Department
 }
 
 /** Drop target id of a day. Only one view is on screen, so it is unique. */
 export function dayDropId(iso: string): string {
   return `day:${iso}`
+}
+
+/** Drop target id of one planner cell. */
+export function slotDropId(department: Department, iso: string): string {
+  return `slot:${department}:${iso}`
 }
 
 /** The pointer position of a mouse or touch event. */
