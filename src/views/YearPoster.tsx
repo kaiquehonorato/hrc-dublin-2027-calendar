@@ -31,10 +31,11 @@ interface YearPosterProps {
   events: CalendarEvent[]
   trainings: Training[]
   isSample: boolean
+  onOpenEvent: (id: string) => void
 }
 
 /** The static 2027 year poster: 12 month rows aligned by weekday. */
-export function YearPoster({ events, trainings, isSample }: YearPosterProps) {
+export function YearPoster({ events, trainings, isSample, onOpenEvent }: YearPosterProps) {
   return (
     <div className="poster-frame">
       <div data-testid="year-poster" className="poster flex flex-col bg-ink p-poster-pad">
@@ -42,7 +43,7 @@ export function YearPoster({ events, trainings, isSample }: YearPosterProps) {
         <WeekdayRow />
         <div className="grid min-h-0 flex-1 grid-rows-[repeat(12,minmax(0,1fr))] gap-poster-gap">
           {MONTHS.map((month) => (
-            <MonthRow key={month} month={month} events={events} trainings={trainings} />
+            <MonthRow key={month} month={month} events={events} trainings={trainings} onOpenEvent={onOpenEvent} />
           ))}
         </div>
         <Legend isSample={isSample} />

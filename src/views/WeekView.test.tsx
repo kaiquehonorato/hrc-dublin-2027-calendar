@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { CalendarEvent, Training } from '../domain/types'
 import { WeekView } from './WeekView'
@@ -23,6 +23,7 @@ function renderWeek(overrides: Partial<Parameters<typeof WeekView>[0]> = {}) {
     trainings: [] as Training[],
     gaps: [],
     onWeekChange: vi.fn(),
+    onOpenEvent: vi.fn(),
     ...overrides,
   }
   render(<WeekView {...props} />)
@@ -55,6 +56,12 @@ describe('WeekView', () => {
     const link = screen.getByRole('link', { name: /Source/ })
     expect(link).toHaveAttribute('href', 'https://example.com/match')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('opens an event from the button in its card heading', () => {
+    const props = renderWeek({ events: [makeEvent({ id: 'a', title: 'Sample: Match' })] })
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Sample: Match' }))
+    expect(props.onOpenEvent).toHaveBeenCalledWith('a')
   })
 
   it('marks the days outside 2027 and disables Previous week at the first week', () => {

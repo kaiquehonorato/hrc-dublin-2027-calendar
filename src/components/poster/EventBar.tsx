@@ -1,8 +1,13 @@
+import { useDraggable } from '@dnd-kit/core'
 import { eventDescription, eventLabel, laneRow, type Bar } from '../../domain/poster'
+import type { DragData } from '../dragDrop'
 import { IMPACT_FILL } from './impactStyles'
 
 interface EventBarProps {
   bar: Bar
+  /** 0-based month of the row, to keep the drag id unique. */
+  month: number
+  onOpenEvent: (id: string) => void
 }
 
 /**
@@ -13,8 +18,11 @@ interface EventBarProps {
  * The label may run on past the event's own days (labelEndColumn). The gold fill
  * still covers only those days; the label copy under it runs on into free cells.
  */
-export function EventBar({ bar }: EventBarProps) {
+export function EventBar({ bar, month, onOpenEvent }: EventBarProps) {
   const { event, startColumn, endColumn, labelEndColumn, lane, continuesBefore, continuesAfter, isFirstSegment } = bar
+  // No fromIso: the grabbed day comes from the pointer (CalendarDnd), since a bar spans several days.
+  const data: DragData = { kind: 'event', eventId: event.id }
+  const { setNodeRef, listeners } = useDraggable({ id: `bar:${event.id}:${month}:${startColumn}`, data })
   const description = eventDescription(event)
   const label = eventLabel(event)
   const isPlaceholder = event.status === 'placeholder'
@@ -38,7 +46,6 @@ export function EventBar({ bar }: EventBarProps) {
       {runsOn && !isPlaceholder && (
         <span
           aria-hidden="true"
-          title={description}
           data-label={label}
           className={`poster-runon absolute inset-0 flex items-center border border-transparent px-poster-gap text-bone ${text}`}
         />
@@ -46,7 +53,6 @@ export function EventBar({ bar }: EventBarProps) {
       {/* 2. The fill: own days only. Its label is clipped at the fill edge when it runs on, truncated otherwise. */}
       <div
         aria-hidden="true"
-        title={description}
         className={`absolute inset-y-0 left-0 flex items-center overflow-hidden px-poster-gap ${edges} ${look}`}
         style={{ width: `${fillWidth}%` }}
       >
@@ -56,14 +62,24 @@ export function EventBar({ bar }: EventBarProps) {
       {isPlaceholder && (
         <span
           aria-hidden="true"
-          title={description}
           className={`absolute inset-0 flex items-center px-poster-gap italic text-gold-soft ${text}`}
         >
           {/* text-overflow needs a block box, so the ellipsis sits on an inner span. */}
           <span className="min-w-0 flex-1 truncate">{label}</span>
         </span>
       )}
-      {isFirstSegment && <span className="sr-only">{description}</span>}
+      {/* 4. On top: the button that opens the drawer and starts a drag. It carries the tooltip and the screen-reader text. */}
+      <button
+        ref={setNodeRef}
+        {...listeners}
+        type="button"
+        tabIndex={isFirstSegment ? undefined : -1}
+        title={description}
+        onClick={() => onOpenEvent(event.id)}
+        className="absolute inset-0 cursor-grab rounded-sm focus-visible:outline-2 focus-visible:outline-gold"
+      >
+        {isFirstSegment && <span className="sr-only">{description}</span>}
+      </button>
     </li>
   )
 }

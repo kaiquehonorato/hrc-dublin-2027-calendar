@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import App from './App'
 
@@ -31,5 +31,67 @@ describe('App', () => {
     expect(screen.getByText('Showing 25 of 25 events')).toBeInTheDocument()
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search events' }), { target: { value: 'cruise' } })
     expect(screen.getByText('Showing 1 of 25 events')).toBeInTheDocument()
+  })
+})
+
+describe('App editing', () => {
+  beforeEach(() => window.history.replaceState(null, '', '/?sample&view=month&month=6'))
+
+  it('edits, undoes and redoes an event from the Month view', () => {
+    render(<App />)
+    const chips = screen.getAllByRole('button', { name: 'Sample: Arena concert, 12 to 14 June, peak impact, TBC' })
+    expect(chips).toHaveLength(3)
+    fireEvent.click(chips[0]!)
+    const dialog = screen.getByRole('dialog', { name: 'Edit event' })
+    const title = within(dialog).getByRole('textbox', { name: 'Title' })
+    expect(title).toHaveValue('Sample: Arena concert')
+    fireEvent.change(title, { target: { value: 'Sample: Arena gig' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Sample: Arena gig, 12 to 14 June, peak impact, TBC' })).toHaveLength(3)
+    expect(screen.getByText('Edited Sample: Arena gig')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(screen.getAllByRole('button', { name: 'Sample: Arena concert, 12 to 14 June, peak impact, TBC' })).toHaveLength(3)
+    expect(screen.getByText('Undone: Edited Sample: Arena gig')).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'z', ctrlKey: true, shiftKey: true })
+    expect(screen.getAllByRole('button', { name: /^Sample: Arena gig/ })).toHaveLength(3)
+  })
+
+  it('deletes an event and brings it back with Ctrl+Z', () => {
+    render(<App />)
+    fireEvent.click(screen.getAllByRole('button', { name: /^Sample: Arena concert/ })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(screen.queryByRole('button', { name: /^Sample: Arena concert/ })).not.toBeInTheDocument()
+    expect(screen.getByText('Showing 24 of 24 events')).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'z', ctrlKey: true })
+    expect(screen.getByText('Showing 25 of 25 events')).toBeInTheDocument()
+  })
+
+  it('adds a future event and shows errors until the form is valid', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Add future event' }))
+    const dialog = screen.getByRole('dialog', { name: 'New event' })
+    expect(within(dialog).getByLabelText('Start date')).toHaveValue('2027-06-01')
+    expect(within(dialog).getByRole('combobox', { name: 'Status' })).toHaveValue('placeholder')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Check Title.')
+    expect(within(dialog).getByRole('textbox', { name: 'Title' })).toHaveAttribute('aria-invalid', 'true')
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Title' }), { target: { value: 'Sample: Tribute night' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(screen.getByText('Showing 26 of 26 events')).toBeInTheDocument()
+    expect(screen.getByText('Added Sample: Tribute night')).toBeInTheDocument()
+  })
+
+  it('asks for a source when an outside event is confirmed', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Add event' }))
+    const dialog = screen.getByRole('dialog', { name: 'New event' })
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Title' }), { target: { value: 'Sample: New gig' } })
+    fireEvent.change(within(dialog).getByRole('combobox', { name: 'Status' }), { target: { value: 'confirmed' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(within(dialog).getByText('Confirmed concert events need a source_url')).toBeInTheDocument()
+    expect(within(dialog).getByRole('textbox', { name: 'Source URL' })).toHaveAccessibleDescription(
+      'Needed when the status is Confirmed, except for HRC promo and Private event. Confirmed concert events need a source_url',
+    )
   })
 })

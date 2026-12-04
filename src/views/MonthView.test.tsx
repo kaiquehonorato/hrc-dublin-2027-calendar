@@ -26,6 +26,7 @@ function renderMonth(overrides: Partial<Parameters<typeof MonthView>[0]> = {}) {
     gapMinDays: 5,
     onMonthChange: vi.fn(),
     onOpenWeek: vi.fn(),
+    onOpenEvent: vi.fn(),
     ...overrides,
   }
   render(<MonthView {...props} />)
@@ -58,6 +59,7 @@ describe('MonthView', () => {
         gapMinDays={5}
         onMonthChange={vi.fn()}
         onOpenWeek={vi.fn()}
+        onOpenEvent={vi.fn()}
       />,
     )
     expect(screen.getByRole('button', { name: 'Previous month' })).toBeDisabled()
@@ -71,6 +73,7 @@ describe('MonthView', () => {
         gapMinDays={5}
         onMonthChange={vi.fn()}
         onOpenWeek={vi.fn()}
+        onOpenEvent={vi.fn()}
       />,
     )
     expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled()
@@ -80,6 +83,12 @@ describe('MonthView', () => {
     const props = renderMonth()
     fireEvent.click(screen.getByRole('button', { name: 'Open week of Wednesday 17 March' }))
     expect(props.onOpenWeek).toHaveBeenCalledWith('2027-03-17')
+  })
+
+  it('opens an event from its chip', () => {
+    const props = renderMonth({ events: [makeEvent({ id: 'a', title: 'Sample: Gig' })] })
+    fireEvent.click(screen.getByRole('button', { name: 'Sample: Gig, 10 March, medium impact, confirmed' }))
+    expect(props.onOpenEvent).toHaveBeenCalledWith('a')
   })
 
   it('marks each day of a seven-day gap as an opportunity', () => {

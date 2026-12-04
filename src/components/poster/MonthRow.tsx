@@ -1,3 +1,4 @@
+import { useDroppable } from '@dnd-kit/core'
 import { format } from 'date-fns'
 import {
   POSTER_YEAR,
@@ -9,7 +10,8 @@ import {
   layoutMonth,
   monthOffset,
 } from '../../domain/poster'
-import type { CalendarEvent, Training } from '../../domain/types'
+import type { CalendarEvent, Impact, Training } from '../../domain/types'
+import { dayDropId, type DropData } from '../dragDrop'
 import { EventBar } from './EventBar'
 import { TrainingBand } from './TrainingBand'
 import { IMPACT_HEAT } from './impactStyles'
@@ -18,13 +20,14 @@ interface MonthRowProps {
   month: number
   events: CalendarEvent[]
   trainings: Training[]
+  onOpenEvent: (id: string) => void
 }
 
 /**
  * One month as a grid: day cells underneath, event bars and the training band on top.
  * Rows: day numbers, three event lanes, training band.
  */
-export function MonthRow({ month, events, trainings }: MonthRowProps) {
+export function MonthRow({ month, events, trainings, onOpenEvent }: MonthRowProps) {
   const monthStart = new Date(POSTER_YEAR, month, 1)
   const monthName = format(monthStart, 'MMMM')
   const shortName = format(monthStart, 'MMM').toUpperCase()
@@ -34,28 +37,15 @@ export function MonthRow({ month, events, trainings }: MonthRowProps) {
 
   const dayCells = Array.from({ length: daysInMonth(month) }, (_, index) => {
     const day = index + 1
-    const column = offset + day
-    const impact = dayImpact(events, isoDateOf(month, day))
-    const hidden = layout.hiddenByDay.get(day) ?? 0
     return (
-      <div
+      <PosterDayCell
         key={day}
-        aria-hidden="true"
-        style={{ gridColumn: column + 1, gridRow: '1 / -1' }}
-        className={`relative border border-line ${isWeekendColumn(column) ? 'bg-weekend' : 'bg-panel'}`}
-      >
-        {impact && (
-          <div className={`absolute inset-x-0 top-0 h-poster-heat ${IMPACT_HEAT[impact]}`} />
-        )}
-        <span className="absolute top-0 left-0 flex h-poster-daynum items-center px-poster-gap text-poster-small text-bone/70 tabular-nums">
-          {day}
-        </span>
-        {hidden > 0 && (
-          <span className="absolute top-0 right-0 flex h-poster-daynum items-center px-poster-gap text-poster-small text-gold tabular-nums">
-            {`+${hidden}`}
-          </span>
-        )}
-      </div>
+        iso={isoDateOf(month, day)}
+        day={day}
+        column={offset + day}
+        impact={dayImpact(events, isoDateOf(month, day))}
+        hidden={layout.hiddenByDay.get(day) ?? 0}
+      />
     )
   })
 
@@ -74,7 +64,7 @@ export function MonthRow({ month, events, trainings }: MonthRowProps) {
         className="poster-columns poster-month-rows pointer-events-none absolute inset-0 grid"
       >
         {layout.bars.map((bar) => (
-          <EventBar key={`${bar.event.id}-${bar.startColumn}`} bar={bar} />
+          <EventBar key={`${bar.event.id}-${bar.startColumn}`} bar={bar} month={month} onOpenEvent={onOpenEvent} />
         ))}
         {/* Events with no room on the poster: shown as +N, and still listed for screen readers. */}
         {layout.hiddenEvents.map((event) => (
@@ -85,5 +75,39 @@ export function MonthRow({ month, events, trainings }: MonthRowProps) {
       </ul>
       <TrainingBand month={month} trainings={trainings} />
     </section>
+  )
+}
+
+interface PosterDayCellProps {
+  iso: string
+  day: number
+  column: number
+  impact: Impact | undefined
+  /** Events hidden on this day (the +N mark). */
+  hidden: number
+}
+
+/** One day under the bars: a drop target. It looks exactly as before Phase 5 until something is dragged over it. */
+function PosterDayCell({ iso, day, column, impact, hidden }: PosterDayCellProps) {
+  const data: DropData = { iso }
+  const { setNodeRef, isOver } = useDroppable({ id: dayDropId(iso), data })
+  return (
+    <div
+      ref={setNodeRef}
+      data-day={iso}
+      aria-hidden="true"
+      style={{ gridColumn: column + 1, gridRow: '1 / -1' }}
+      className={`relative border border-line ${isWeekendColumn(column) ? 'bg-weekend' : 'bg-panel'} ${isOver ? 'outline-2 -outline-offset-2 outline-gold' : ''}`}
+    >
+      {impact && <div className={`absolute inset-x-0 top-0 h-poster-heat ${IMPACT_HEAT[impact]}`} />}
+      <span className="absolute top-0 left-0 flex h-poster-daynum items-center px-poster-gap text-poster-small text-bone/70 tabular-nums">
+        {day}
+      </span>
+      {hidden > 0 && (
+        <span className="absolute top-0 right-0 flex h-poster-daynum items-center px-poster-gap text-poster-small text-gold tabular-nums">
+          {`+${hidden}`}
+        </span>
+      )}
+    </div>
   )
 }

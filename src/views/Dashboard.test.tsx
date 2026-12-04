@@ -26,6 +26,7 @@ function renderDashboard(overrides: Partial<Parameters<typeof Dashboard>[0]> = {
     quietWeekends: [] as string[],
     onGapMinDaysChange: vi.fn(),
     onOpenWeek: vi.fn(),
+    onAddFuture: vi.fn(),
     ...overrides,
   }
   render(<Dashboard {...props} />)
@@ -61,6 +62,7 @@ describe('Dashboard', () => {
         quietWeekends={[]}
         onGapMinDaysChange={vi.fn()}
         onOpenWeek={vi.fn()}
+        onAddFuture={vi.fn()}
       />,
     )
     expect(screen.queryByText(/Stats use the current filters/)).not.toBeInTheDocument()
@@ -86,6 +88,13 @@ describe('Dashboard', () => {
     const props = renderDashboard({ gaps: [gap] })
     fireEvent.click(screen.getByRole('button', { name: 'Open week of the opportunity from Thursday 11 March' }))
     expect(props.onOpenWeek).toHaveBeenCalledWith('2027-03-11')
+  })
+
+  it('adds a future event in a gap', () => {
+    const gap: Gap = { start: '2027-03-11', end: '2027-03-13', days: 3, weekends: 1, planned: [] }
+    const props = renderDashboard({ gaps: [gap] })
+    fireEvent.click(screen.getByRole('button', { name: 'Add future event in the opportunity from Thursday 11 March' }))
+    expect(props.onAddFuture).toHaveBeenCalledWith('2027-03-11')
   })
 
   it('gives every Open week button a unique name that starts with its visible text (R4 fix)', () => {

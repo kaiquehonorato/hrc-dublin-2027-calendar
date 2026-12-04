@@ -1,4 +1,6 @@
+import { useDraggable, useDroppable } from '@dnd-kit/core'
 import { parseISO } from 'date-fns'
+import { dayDropId, type DragData, type DropData } from '../components/dragDrop'
 import { IMPACT_BORDER, IMPACT_FILL, IMPACT_HEAT } from '../components/poster/impactStyles'
 import {
   FIRST_WEEK,
@@ -23,10 +25,11 @@ interface WeekViewProps {
   trainings: Training[]
   gaps: Gap[]
   onWeekChange: (weekStart: string) => void
+  onOpenEvent: (id: string) => void
 }
 
 /** Seven day columns, each with its event cards and trainings. */
-export function WeekView({ weekStart, events, trainings, gaps, onWeekChange }: WeekViewProps) {
+export function WeekView({ weekStart, events, trainings, gaps, onWeekChange, onOpenEvent }: WeekViewProps) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -66,35 +69,17 @@ export function WeekView({ weekStart, events, trainings, gaps, onWeekChange }: W
             )
           }
 
-          const impact = dayImpact(events, iso)
-          const gap = gapOn(gaps, iso)
-          const dayEvents = eventsOnDay(events, iso)
-          const dayTrainings = trainingsOnDay(trainings, iso)
-
           return (
-            <section
+            <WeekDay
               key={iso}
-              aria-labelledby={headingId}
-              className={`flex min-w-0 flex-col gap-2 border border-line p-2 ${weekend ? 'bg-weekend' : 'bg-ink'}`}
-            >
-              {impact && <div aria-hidden="true" className={`h-1 ${IMPACT_HEAT[impact]}`} />}
-              <div className="flex items-center justify-between gap-1">
-                <h2 id={headingId} className="font-display text-sm uppercase tracking-widest text-gold">
-                  {formatDayShort(iso)}
-                </h2>
-                {gap && <span className="border border-dashed border-gap px-1 text-xs text-bone/70">Opportunity</span>}
-              </div>
-
-              {dayEvents.map((event) => (
-                <EventCard key={event.id} event={event} />
-              ))}
-
-              {dayTrainings.map((training) => (
-                <p key={training.id} className="bg-training px-2 py-1 text-xs text-ink">
-                  {`${training.start_time} to ${training.end_time} · ${training.title} · ${training.department}`}
-                </p>
-              ))}
-            </section>
+              iso={iso}
+              headingId={headingId}
+              weekend={weekend}
+              events={events}
+              trainings={trainings}
+              gap={gapOn(gaps, iso)}
+              onOpenEvent={onOpenEvent}
+            />
           )
         })}
       </div>
@@ -102,8 +87,56 @@ export function WeekView({ weekStart, events, trainings, gaps, onWeekChange }: W
   )
 }
 
+interface WeekDayProps {
+  iso: string
+  headingId: string
+  weekend: boolean
+  events: CalendarEvent[]
+  trainings: Training[]
+  gap: Gap | undefined
+  onOpenEvent: (id: string) => void
+}
+
+/** One day of 2027 as a column: a drop target with its event cards and trainings. */
+function WeekDay({ iso, headingId, weekend, events, trainings, gap, onOpenEvent }: WeekDayProps) {
+  const data: DropData = { iso }
+  const { setNodeRef, isOver } = useDroppable({ id: dayDropId(iso), data })
+  const impact = dayImpact(events, iso)
+  const dayEvents = eventsOnDay(events, iso)
+  const dayTrainings = trainingsOnDay(trainings, iso)
+
+  return (
+    <section
+      ref={setNodeRef}
+      data-day={iso}
+      aria-labelledby={headingId}
+      className={`flex min-w-0 flex-col gap-2 border border-line p-2 ${weekend ? 'bg-weekend' : 'bg-ink'} ${isOver ? 'outline-2 -outline-offset-2 outline-gold' : ''}`}
+    >
+      {impact && <div aria-hidden="true" className={`h-1 ${IMPACT_HEAT[impact]}`} />}
+      <div className="flex items-center justify-between gap-1">
+        <h2 id={headingId} className="font-display text-sm uppercase tracking-widest text-gold">
+          {formatDayShort(iso)}
+        </h2>
+        {gap && <span className="border border-dashed border-gap px-1 text-xs text-bone/70">Opportunity</span>}
+      </div>
+
+      {dayEvents.map((event) => (
+        <EventCard key={event.id} event={event} dayIso={iso} onOpen={onOpenEvent} />
+      ))}
+
+      {dayTrainings.map((training) => (
+        <p key={training.id} className="bg-training px-2 py-1 text-xs text-ink">
+          {`${training.start_time} to ${training.end_time} · ${training.title} · ${training.department}`}
+        </p>
+      ))}
+    </section>
+  )
+}
+
 /** One event as a card: title, venue, category, impact, status, attendance and source. */
-function EventCard({ event }: { event: CalendarEvent }) {
+function EventCard({ event, dayIso, onOpen }: { event: CalendarEvent; dayIso: string; onOpen: (id: string) => void }) {
+  const data: DragData = { kind: 'event', eventId: event.id, fromIso: dayIso }
+  const { setNodeRef, listeners, isDragging } = useDraggable({ id: `card:${event.id}:${dayIso}`, data })
   const venueLine = event.venue ? `${event.venue} · ${CATEGORY_LABEL[event.category]}` : CATEGORY_LABEL[event.category]
   const statusBadge =
     event.status === 'tbc' ? (
@@ -113,8 +146,21 @@ function EventCard({ event }: { event: CalendarEvent }) {
     ) : null
 
   return (
-    <article className={`border-l-4 bg-panel p-2 ${IMPACT_BORDER[event.impact]}`}>
-      <h3 className="text-sm font-semibold text-bone">{event.title}</h3>
+    <article
+      ref={setNodeRef}
+      {...listeners}
+      className={`cursor-grab border-l-4 bg-panel p-2 ${IMPACT_BORDER[event.impact]} ${isDragging ? 'opacity-50' : ''}`}
+    >
+      <h3 className="text-sm font-semibold text-bone">
+        <button
+          type="button"
+          aria-label={`Edit ${event.title}`}
+          onClick={() => onOpen(event.id)}
+          className="text-left hover:text-gold focus-visible:outline-2 focus-visible:outline-gold"
+        >
+          {event.title}
+        </button>
+      </h3>
       <p className="text-xs text-bone/70">{venueLine}</p>
       <div className="mt-1 flex flex-wrap items-center gap-1">
         <span className={`px-1 text-xs ${IMPACT_FILL[event.impact]}`}>{IMPACT_LABEL[event.impact]}</span>

@@ -22,6 +22,8 @@ interface DashboardProps {
   quietWeekends: string[]
   onGapMinDaysChange: (days: number) => void
   onOpenWeek: (iso: string) => void
+  /** Opens a placeholder form on the day. */
+  onAddFuture: (iso: string) => void
 }
 
 const SECTION_HEADING = 'font-display text-lg uppercase tracking-widest text-gold'
@@ -41,6 +43,7 @@ export function Dashboard({
   quietWeekends,
   onGapMinDaysChange,
   onOpenWeek,
+  onAddFuture,
 }: DashboardProps) {
   const stats = useMemo(() => dashboardStats(events), [events])
   const quietDays = gaps.reduce((sum, gap) => sum + gap.days, 0)
@@ -144,6 +147,14 @@ export function Dashboard({
                 className={OPEN_WEEK_BUTTON}
               >
                 Open week
+              </button>
+              <button
+                type="button"
+                aria-label={`Add future event in the opportunity from ${formatDayLong(gap.start)}`}
+                onClick={() => onAddFuture(gap.start)}
+                className={OPEN_WEEK_BUTTON}
+              >
+                Add future event
               </button>
             </li>
           ))}
