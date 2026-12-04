@@ -12,7 +12,7 @@
 - [x] R4: Review Phase 4 + write the phase-5 and phase-5T handoffs (Opus/xhigh)
 - [x] Phase 5: Drag & drop, edit drawer, placeholders, undo (Haiku/high)
 - [x] Phase 5T: Training module: Training view, planner, clash warnings (Haiku/high)
-- [ ] R5: Review Phases 5 and 5T + write the phase-5V handoff (Opus/xhigh)
+- [x] R5: Review Phases 5 and 5T + write the phase-5V handoff (Opus/xhigh)
 - [ ] Phase 5V: Show/hide switches, Day view, print any view (Haiku/high)
 - [ ] R5V: Review Phase 5V + write the phase-6 handoff (Opus/xhigh)
 - [ ] Phase 6: Supabase, shared password, "Who's here?", audit log (Sonnet recommended)
@@ -36,8 +36,8 @@
 | Accounts | Supabase and Netlify are hooked up later. Everything is built and tested locally first. |
 | **Opportunity gap** (R3) | A run of at least N days (default 5; 3, 5 or 7 selectable) with no High or Peak event. Placeholders and our own events never count as demand; they are listed as "planned" inside the gap. Gaps are always found from **all** events, whatever the filters. Shown in the Month and Week views and on the Dashboard, not on the poster (over half of 2027 is a 5+ day quiet run while later events are unannounced). A **quiet weekend** is a Friday and Saturday with no High or Peak event. |
 | **Training clash** (R4) | A clash is a **planned or confirmed** session on a day whose busy level is **High or Peak**.<ul><li>The level comes from every live event, whatever the filters. Placeholders don't count; our own events do, because a private party keeps staff busy.</li><li>It shows in orange (the `alert` token) with "!" wherever sessions appear.</li><li>It is a warning, never a block.</li><li>The drawer suggests up to 3 quieter days within a week either side: quieter first, then Monday to Thursday, then fewer sessions already booked, then closer.</li></ul> |
-| **Show / hide** (user, 4 Dec 2026) | One switch per category (Concert, Sport, Festival, Holiday, Conference, Cruise, Tourism peak, HRC promo, Private event) and one for **Training**, so screens don't get cluttered.<ul><li>All switches are on by default. Turning one off hides that kind in every calendar view **and in prints**.</li><li>They replace Phase 4's "show only" category chips. The impact and status chips become switches too, and search stays.</li><li>The switches live in the URL.</li><li>Gaps and training clashes still use every event, and the Training view always shows training.</li></ul> |
-| **Printing** (user, 4 Dec 2026) | Print any view: **Day, Week, Month, Year**, and the Training schedule. The print is what the screen shows, so it follows the switches and the search.<ul><li>Paper: Day on A4 portrait. Week, Month and Training on A4 landscape. Year on A4 or A3 landscape from an office printer, or **A1** from a print shop (Phase 7).</li><li>A print header names the view, the dates and what is hidden.</li><li>Proposed, to confirm at R5: A4 and A3 prints use a light, ink-saving style, and the A1 poster keeps black and gold.</li></ul> |
+| **Show / hide** (user, 4 Dec 2026) | One switch per category (Concert, Sport, Festival, Holiday, Conference, Cruise, Tourism peak, HRC promo, Private event) and one for **Training**, so screens don't get cluttered.<ul><li>All switches are on by default. Turning one off hides that kind in every calendar view **and in prints**.</li><li>They replace Phase 4's "show only" category chips. The impact and status chips become switches too, and search stays.</li><li>The switches live in the URL as one `hide=` list. Phase 4's `cat=`, `impact=` and `status=` parameters are ignored (R5).</li><li>Gaps and training clashes still use every event, and the Training view always shows training.</li></ul> |
+| **Printing** (user, 4 Dec 2026) | Print any view: **Day, Week, Month, Year**, and the Training schedule. The print is what the screen shows, so it follows the switches and the search.<ul><li>Paper: Day on A4 portrait. Week, Month and Training on A4 landscape. Year on A4 or A3 landscape from an office printer, or **A1** from a print shop (Phase 7).</li><li>A print header names the view, the dates and what is hidden.</li><li>**Style (user, R5):** A4 and A3 prints use a light, ink-saving style: white paper, dark text, gold shades for impact. The A1 poster keeps black and gold.</li><li>**Training print (user, R5):** the planner plus the session list, with the attendees' names (on paper only).</li><li>The Dashboard has no Print button.</li></ul> |
 | **Event times** (R4) | No `start_time` field for events yet: times stay in `notes`, because the researched times vary too much in form. The column can be added later without breaking anything. |
 | **Private bookings** (R4) | A `private_event` may be confirmed without a source URL, like `hrc_promo`: the team takes these bookings itself (CLAUDE.md rule 3, from Phase 5). |
 | **Poster design** (after R2) | Bar labels use the condensed display font (Oswald). A label may **run on into the free days to its right** in the same lane, while the gold fill still marks only the event's own days. Lanes grow to use each month row's spare height. Weekend stripes get a stronger tone at the Phase 7 print proof. |
@@ -103,7 +103,7 @@ Deleting an event is a soft delete, so an Undo / restore is always possible.
 | R5V | Opus | Review Phase 5V; write the phase-6 handoff |
 | 6 | Sonnet (recommended) | Supabase: migrations, RLS, shared-password login, "Who's here?", audit log, realtime, JSON export/import |
 | R6 | Opus | `/code-review` + `/security-review` |
-| 7 | Haiku | **A1 poster**: an A1 landscape paper choice (841×594 mm) for the Year print, `npm run poster` (a vector PDF via Playwright), the print proof with a stronger weekend tone ("Poster design" decision), and a QR code to the live site. Printing from the app arrives in Phase 5V. |
+| 7 | Haiku | **A1 poster**: an A1 landscape paper choice (841×594 mm) for the Year print, `npm run poster` (a vector PDF via Playwright), the print proof with a stronger weekend tone ("Poster design" decision), and a QR code to the live site. Printing from the app arrives in Phase 5V. Make the PDF with **screen** media (`page.emulateMedia({ media: 'screen' })`) and the A1 size in the `pdf()` options: print media switches to the light A4/A3 palette (R5). |
 | 8 | Opus | Final hardening: accessibility, performance, e2e pass |
 | 9 | Only when the user says "publish" | Netlify site created; `netlify deploy --prod --dir=dist` with a locally built bundle (no Netlify build minutes); `noindex` headers |
 
@@ -189,6 +189,37 @@ Deleting an event is a soft delete, so an Undo / restore is always possible.
   - the A4 training print moves to Phase 5V, so printing is built once.
 - **User requests (4 Dec 2026):** show/hide switches per category and for Training, and printing of any view that follows them. Planned as **Phase 5V**, after 5T.
 - **Noted for Phase 8:** the JavaScript bundle is over 500 kB (574 kB with dnd-kit), because the live and the sample JSON are both bundled. Phase 6 loads live data from Supabase, which removes most of it. Split the rest in Phase 8 if needed.
+
+### R5 (Phases 5 and 5T review)
+- **Phases 5 and 5T met their "done when" lists.** CI was green on `fbb9b5b`. The one deviation is accepted: the legend's item gap narrowed (`pr-poster-lane`) so the new "Clash" swatch fits.
+- **Fixed in R5** (`/code-review`, commit `99b2de6`, each with a test):
+  - **Unsaved edits.** The reload warning disappeared once more than 50 edits had been undone. The history now remembers dropped steps (`hasEdits`).
+  - **Empty undo steps.** Saving a form with nothing changed added one. Now it adds none and says "No changes to …".
+  - **Numbers.** Expected attendance and Capacity are text fields with a strict whole-number check. A half-typed number shows an error instead of saving as blank.
+  - **Shortcuts.** Ctrl/Cmd+Z works again after using a select or a checkbox.
+  - **Dropping outside 2027.**
+    - The Week view's days outside 2027 are drop targets now, so a drop there gets the "outside 2027" notice.
+    - The Future event chip is refused there too.
+  - **Ids.** `newId()` works on plain HTTP (a phone testing the dev server over the LAN), via `getRandomValues`.
+- **Left as it is:** dropping the Future event chip on a Training planner cell opens a new event on that day. That is useful.
+- **Noted for Phase 8:**
+  - **Focus after a drawer.** When the button that opened a drawer is gone by the time it closes (after a delete, say), focus falls back to the page body.
+  - **Split poster bars.** A long event split around a full day has a second segment that is `aria-hidden` but can still take keyboard focus.
+  - **Planner width.** The Training planner (31 day columns) is wider than a 1600 px screen and scrolls sideways. Its print fits the page.
+  - **Bundle size.** The bundle is 594 kB (574 kB at R4). Phase 6 removes most of it: the bundled JSON.
+- **Phase 5V was built once by R5** and verified end to end, so `phase-5V.md` holds tested code to copy.
+  - It comes in four steps. Each passes `npm run check` and the e2e suite on its own, and the poster snapshot never changes.
+  - The handoff's blocks were applied to the Phase 5T code by script, and the result matched the verified code byte for byte.
+  - Lessons, now in the handoff:
+    - Playwright's `page.pdf({ preferCSSPageSize: true })` prints with print media and the page's own `@page` size, so the e2e tests can check the paper and the page count.
+    - In print, `bg-ink` stays black because it is the text colour on gold fills. Backgrounds therefore use a new `page` token: ink on screen, white in print.
+    - A 12 px root font in print makes a 6-week month and a 31-day planner each fit one A4 landscape page.
+    - Playwright reuses a preview server that is already running, so an old build can make the e2e tests check old code.
+- **Decisions** (see the table above):
+  - the light print style for A4 and A3, while the A1 poster keeps black and gold;
+  - the Training print is the planner plus the session list with names;
+  - the Training view has no switch bar, because the switches never change it;
+  - the old filter URL parameters are ignored.
 
 ## Ideas for you to accept or reject later
 - An **.ics feed** so the calendar shows up in Google or Outlook.
