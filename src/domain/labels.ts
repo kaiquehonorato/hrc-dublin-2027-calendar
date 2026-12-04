@@ -1,4 +1,4 @@
-import type { EventCategory, EventStatus, Impact } from './types'
+import type { EventCategory, EventStatus, Impact, TrainingStatus } from './types'
 
 /* Display names for the filter bar, the month chips and the week cards. */
 
@@ -25,6 +25,13 @@ export const STATUS_LABEL: Record<EventStatus, string> = {
   confirmed: 'Confirmed',
   tbc: 'TBC',
   placeholder: 'Placeholder',
+}
+
+export const TRAINING_STATUS_LABEL: Record<TrainingStatus, string> = {
+  planned: 'Planned',
+  confirmed: 'Confirmed',
+  done: 'Done',
+  cancelled: 'Cancelled',
 }
 
 export const MONTH_NAMES = [
