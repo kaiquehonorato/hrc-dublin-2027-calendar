@@ -11,7 +11,7 @@
 - [x] Phase 4: Month / Week / Dashboard views, gap finder, filters, poster labels (Haiku/high)
 - [x] R4: Review Phase 4 + write the phase-5 and phase-5T handoffs (Opus/xhigh)
 - [x] Phase 5: Drag & drop, edit drawer, placeholders, undo (Haiku/high)
-- [ ] Phase 5T: Training module: Training view, planner, clash warnings (Haiku/high)
+- [x] Phase 5T: Training module: Training view, planner, clash warnings (Haiku/high)
 - [ ] R5: Review Phases 5 and 5T + write the phase-5V handoff (Opus/xhigh)
 - [ ] Phase 5V: Show/hide switches, Day view, print any view (Haiku/high)
 - [ ] R5V: Review Phase 5V + write the phase-6 handoff (Opus/xhigh)
