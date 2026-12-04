@@ -68,6 +68,11 @@ describe('dataSourceFromSearch', () => {
     expect(dataSourceFromSearch('?sample')).toBe('sample')
     expect(dataSourceFromSearch('?sample=1&foo=2')).toBe('sample')
   })
+
+  it('selects a backup file with ?backup (Phase 7)', () => {
+    expect(dataSourceFromSearch('?backup')).toBe('backup')
+    expect(dataSourceFromSearch('?backup&view=year')).toBe('backup')
+  })
 })
 
 describe('buildLoadedData', () => {

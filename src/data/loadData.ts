@@ -11,8 +11,11 @@ import type { CalendarEvent, Training } from '../domain/types'
  *   database once, with the Dashboard's Import button.
  * - sample: the obviously fake files in data/sample-*.json, edited in this tab
  *   only. Used by the tests and the visual snapshot; open the app with ?sample.
+ * - backup: a backup or research file the person picks, edited in this tab only
+ *   (Phase 7): for printing the poster without logging in, and for
+ *   `npm run poster`. Open the app with ?backup.
  */
-export type DataSource = 'live' | 'sample'
+export type DataSource = 'live' | 'sample' | 'backup'
 
 export interface LoadedData {
   events: CalendarEvent[]
@@ -39,9 +42,11 @@ export function buildLoadedData(rawEvents: unknown, rawTrainings: unknown, isSam
   }
 }
 
-/** `?sample` in the page URL selects the sample data; anything else is live. */
+/** `?sample` in the page URL selects the sample data, `?backup` a file; anything else is live. */
 export function dataSourceFromSearch(search: string): DataSource {
-  return new URLSearchParams(search).has('sample') ? 'sample' : 'live'
+  const params = new URLSearchParams(search)
+  if (params.has('sample')) return 'sample'
+  return params.has('backup') ? 'backup' : 'live'
 }
 
 /** The sample data, through the zod parsers. */

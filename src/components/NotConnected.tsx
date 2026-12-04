@@ -25,6 +25,9 @@ export function NotConnected({ problem }: { problem?: string }) {
       >
         Open the sample data
       </a>
+      <a href="?backup" className="self-start text-sm text-gold underline focus-visible:outline-2 focus-visible:outline-gold">
+        Open a backup file
+      </a>
     </GateScreen>
   )
 }

@@ -28,3 +28,20 @@ test('the Dashboard exports a backup and imports it back after a change (sample 
   await page.getByRole('button', { name: /^Year$/ }).click()
   await expect(page.getByText('Sample: Arena gig · TBC')).toBeVisible()
 })
+
+test('?backup opens a file in this tab, without the sample badge, and prints it as the A1 poster (Phase 7)', async ({ page }) => {
+  // A sample file, as every test uses: what counts is that it comes from a file, not the bundle.
+  await page.goto('/?backup')
+  await page.getByLabel('Backup file').setInputFiles('data/sample-events-2027.json')
+  await expect(page.getByTestId('year-poster')).toBeVisible()
+  await expect(page.getByText('Sample: Arena concert · TBC')).toBeVisible()
+  await expect(page.getByText('SAMPLE DATA · not real events')).toBeHidden()
+  await expect(page.getByText(/This is a backup file: edits stay in this browser tab/)).toBeVisible()
+  // playwright.config.ts builds with a fixed site address, so the QR code is there.
+  await expect(page.getByRole('img', { name: 'QR code for https://hrc-dublin-2027.example.com/' })).toBeVisible()
+  await page.getByRole('combobox', { name: 'Paper' }).selectOption('A1')
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1')
+  expect(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/.exec(pdf)?.slice(1).map((points) => Math.round((Number(points) * 25.4) / 72))).toEqual([
+    841, 594,
+  ])
+})

@@ -386,6 +386,7 @@ function App({ data, live }: AppProps) {
           onAddFuture={() => openNew(contextDate(state), 'future')}
           notice={notice}
           isLive={live !== undefined}
+          isSample={data.isSample}
         />
 
         {state.view === 'year' && (

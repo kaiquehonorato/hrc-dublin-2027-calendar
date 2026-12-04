@@ -10,6 +10,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+# npm run poster output (Phase 7)
+/poster/
 *.local
 
 # Editor directories and files
