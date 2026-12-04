@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import type { LiveBackend } from '../data/remote'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import type { LiveBackend, StaffNames } from '../data/remote'
 import { NAME_MAX, cleanName } from '../data/who'
 import { FormField } from './FormField'
 import { BUTTON, INPUT, PRIMARY_BUTTON } from './formStyles'
@@ -15,10 +15,18 @@ interface WhoPickerProps {
  * an honesty log, not accounts. The screen around it gives the heading.
  */
 export function WhoPicker({ backend, onPick }: WhoPickerProps) {
-  const [names, setNames] = useState<string[] | 'loading' | 'failed'>('loading')
+  const [names, setNames] = useState<StaffNames | 'loading' | 'failed'>('loading')
   const [draft, setDraft] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  // False once the picker has gone (a log-out, say): a name added after that is not picked (R6).
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
 
   useEffect(() => {
     let current = true
@@ -41,8 +49,10 @@ export function WhoPicker({ backend, onPick }: WhoPickerProps) {
     setBusy(true)
     setError('')
     try {
-      onPick(await backend.addStaffName(name))
+      const added = await backend.addStaffName(name)
+      if (mounted.current) onPick(added)
     } catch (caught) {
+      if (!mounted.current) return
       setError(`Couldn't add the name: ${caught instanceof Error ? caught.message : 'no connection'}`)
       setBusy(false)
     }
@@ -57,9 +67,14 @@ export function WhoPicker({ backend, onPick }: WhoPickerProps) {
           Couldn't load the names. You can still add yours below.
         </p>
       )}
-      {Array.isArray(names) && names.length > 0 && (
+      {typeof names === 'object' && names.skipped > 0 && (
+        <p role="alert" className="text-sm text-alert">
+          {`${names.skipped} ${names.skipped === 1 ? "name couldn't" : "names couldn't"} be read and ${names.skipped === 1 ? 'is' : 'are'} not listed.`}
+        </p>
+      )}
+      {typeof names === 'object' && names.names.length > 0 && (
         <ul aria-label="Names" className="flex flex-wrap gap-2">
-          {names.map((name) => (
+          {names.names.map((name) => (
             <li key={name}>
               <button type="button" onClick={() => onPick(name)} className={BUTTON}>
                 {name}

@@ -1,3 +1,4 @@
+import { planImport, type ImportFile, type ImportPlan } from '../domain/backup'
 import type { Change } from '../domain/history'
 import type { CalendarEvent, Training } from '../domain/types'
 import type { Entity, EntityRow } from './dbRows'
@@ -9,7 +10,12 @@ import type { Fetched, FetchedRows, LiveBackend, WriteResult } from './remote'
  * Saving: every change is shown at once, then saved in order, one at a time,
  * "where version = the version I last saw". If someone else saved that row
  * first, or a save fails, nothing is merged: the queue is dropped, the screen
- * reloads every row from the server and says what wasn't saved.
+ * reloads every row from the server and says what wasn't saved, naming every
+ * dropped change (R6).
+ *
+ * Reloading: one at a time. A read during which a save landed or a newer row
+ * came in may be older than the screen, so it is read again (R6). A read with
+ * no rows at all asks whether the login is still on the team list.
  *
  * Live updates: Realtime says which row changed; the row is then read back
  * through the API (so it passes the same policies and schemas as a load). A
@@ -37,8 +43,10 @@ export function savedRow(change: Change, side: 'before' | 'after', at: string): 
 export function remoteNotice(target: EntityRow, local: CalendarEvent | Training | undefined): string {
   const who = target.row.updated_by ?? 'Someone'
   const { title } = target.row
-  if (!local || local.deleted_at) return target.row.deleted_at ? `${who} deleted ${title}` : `${who} added ${title}`
-  return target.row.deleted_at ? `${who} deleted ${title}` : `${who} changed ${title}`
+  const deleted = Boolean(target.row.deleted_at)
+  if (!local) return deleted ? `${who} deleted ${title}` : `${who} added ${title}`
+  if (local.deleted_at && !deleted) return `${who} restored ${title}`
+  return deleted ? `${who} deleted ${title}` : `${who} changed ${title}`
 }
 
 export interface SyncCallbacks {
@@ -53,15 +61,25 @@ export interface SyncCallbacks {
   onFailure(message: string): void
   /** Bad rows found while catching up, replacing the last list. */
   onErrors(errors: FetchedRows['errors']): void
+  /** The login can't read the calendar any more: it was taken off the team list (R6). */
+  onLockedOut(): void
 }
 
 interface Waiting extends Fetched {
   quiet: boolean
 }
 
-function failureMessage(target: EntityRow, result: Extract<WriteResult, { ok: false }>): string {
-  if (result.conflict) return `Not saved: someone else changed ${target.row.title} first. You now see their version.`
-  return `Not saved: ${target.row.title} (${result.message}). The calendar was reloaded.`
+/** Reads of every row in one reload at most, while saves or live updates keep landing during them. */
+const MAX_READS = 3
+
+/** What wasn't saved: the row that failed, then every other row whose queued save was dropped with it (R6). */
+function failureMessage(target: EntityRow, result: Extract<WriteResult, { ok: false }>, dropped: readonly EntityRow[]): string {
+  const first = result.conflict
+    ? `Not saved: someone else changed ${target.row.title} first. You now see their version.`
+    : `Not saved: ${target.row.title} (${result.message}). The calendar was reloaded.`
+  // By id, with the title of the last queued save.
+  const others = new Map(dropped.filter((item) => item.row.id !== target.row.id).map((item) => [item.row.id, item.row.title]))
+  return others.size === 0 ? first : `${first} Also not saved: ${[...others.values()].join(', ')}.`
 }
 
 export class RemoteSync {
@@ -74,6 +92,14 @@ export class RemoteSync {
   private stopped = false
   /** True while an import writes and reloads: its rows are read back all at once, not one by one. */
   private importing = false
+  /** True after a reload couldn't reach the server, until one does. */
+  private offline = false
+  /** Bumped when a save lands or a newer row is taken: a read of every row that started before may be older. */
+  private changes = 0
+  /** Reloads run one after another, so the last one to finish is the newest read. */
+  private reloads: Promise<void> = Promise.resolve()
+  /** Called once no save is waiting or under way. */
+  private idleWaiters: (() => void)[] = []
   /** The newest server copy of a row whose save is still queued, by id. */
   private readonly waiting = new Map<string, Waiting>()
   private unsubscribe: () => void = () => undefined
@@ -100,6 +126,7 @@ export class RemoteSync {
   stop(): void {
     this.stopped = true
     this.unsubscribe()
+    this.wakeIdle()
   }
 
   /** True while a save is waiting or under way. */
@@ -115,32 +142,88 @@ export class RemoteSync {
   }
 
   /**
-   * Import: writes the rows, then reads every row again. Live updates for the
-   * imported rows are ignored meanwhile, so hundreds of rows don't come back one
-   * by one, each with a notice. Throws when the write fails.
+   * Import: plans the file against the server's rows as they are now (R6),
+   * writes the new and changed ones, then reads every row again, even when the
+   * write failed part-way (R6), so the rows already written show. Live updates
+   * for the imported rows are ignored meanwhile, so hundreds of rows don't come
+   * back one by one, each with a notice. The status is 'saving' throughout.
+   * Returns what was written; throws when the write fails.
    */
-  async importRows(events: readonly CalendarEvent[], trainings: readonly Training[]): Promise<void> {
+  async importRows(file: ImportFile): Promise<ImportPlan> {
     this.importing = true
+    this.report()
     try {
-      await this.backend.importRows(events, trainings, this.who())
-      await this.reload()
+      const plan = planImport(file, await this.backend.fetchAll())
+      await this.backend.importRows(plan.events, plan.trainings, this.who())
+      return plan
     } finally {
+      await this.reload()
       this.importing = false
+      if (!this.offline && !this.stopped) this.report()
     }
   }
 
   /** Reads every row again and replaces the screen's rows. Offline when the server can't be reached. */
-  async reload(): Promise<void> {
-    try {
-      const rows = await this.backend.fetchAll()
+  reload(): Promise<void> {
+    const next = this.reloads.then(() => this.readEverything())
+    this.reloads = next
+    return next
+  }
+
+  private async readEverything(): Promise<void> {
+    for (let read = 1; ; read += 1) {
+      await this.idle()
       if (this.stopped) return
+      const seen = this.changes
+      let rows: FetchedRows
+      try {
+        rows = await this.backend.fetchAll()
+      } catch {
+        if (!this.stopped) {
+          this.offline = true
+          this.callbacks.onStatus('offline')
+        }
+        return
+      }
+      if (this.stopped) return
+      // A save landed or a newer row came in meanwhile: this read may be older than the screen (R6).
+      if ((this.changes !== seen || this.pending) && read < MAX_READS) continue
+      // RLS hides every row from a login that left the team list (a new password, say): no rows at all asks.
+      if (rows.events.length + rows.trainings.length === 0 && !(await this.stillTeam())) {
+        if (!this.stopped) this.callbacks.onLockedOut()
+        return
+      }
+      this.offline = false
       this.versions = new Map(rows.versions)
       this.waiting.clear()
       this.callbacks.onReset(rows)
-      this.callbacks.onStatus(this.pending ? 'saving' : 'saved')
-    } catch {
-      if (!this.stopped) this.callbacks.onStatus('offline')
+      this.report()
+      return
     }
+  }
+
+  private async stillTeam(): Promise<boolean> {
+    try {
+      return await this.backend.isTeam()
+    } catch {
+      // Can't tell: show the rows read.
+      return true
+    }
+  }
+
+  private report(): void {
+    this.callbacks.onStatus(this.pending || this.importing ? 'saving' : 'saved')
+  }
+
+  private idle(): Promise<void> {
+    if (!this.running && !this.pending) return Promise.resolve()
+    return new Promise((resolve) => this.idleWaiters.push(resolve))
+  }
+
+  private wakeIdle(): void {
+    const waiters = this.idleWaiters
+    this.idleWaiters = []
+    for (const wake of waiters) wake()
   }
 
   private async run(): Promise<void> {
@@ -158,18 +241,22 @@ export class RemoteSync {
       }
       if (this.stopped) return
       if (!result.ok) {
+        const dropped = this.queue
         this.queue = []
         this.running = false
-        this.callbacks.onFailure(failureMessage(target, result))
+        this.wakeIdle()
+        this.callbacks.onFailure(failureMessage(target, result, dropped))
         await this.reload()
         return
       }
       this.raise(target.row.id, result.version)
+      this.changes += 1
       this.queue.shift()
       this.release(target.row.id)
     }
     this.running = false
-    this.callbacks.onStatus('saved')
+    this.wakeIdle()
+    this.report()
   }
 
   /** Never lowers a version: a late reply must not undo a newer copy we already have. */
@@ -186,6 +273,7 @@ export class RemoteSync {
       return
     }
     this.versions.set(id, fetched.version)
+    this.changes += 1
     this.callbacks.onRemote(fetched.target, quiet)
   }
 

@@ -30,6 +30,8 @@ Even with sign-ups left on, a new account sees nothing, because every rule asks 
 3. Password: the shared team password. Make it long: four or more random words.
 4. Tick **Auto Confirm User** and create it.
 
+If the login page later says "The team login isn't confirmed", the box wasn't ticked. Delete the user, then create it again with the box ticked, and repeat step 5.
+
 ## 5. Put the login on the team list
 In the SQL Editor, run this with the login's email:
 
@@ -60,8 +62,11 @@ The researched files stay in the repository as the research record. The page no 
 ## Looking after it
 - **Back up weekly.** Dashboard → **Export backup** downloads every row, deleted ones too. **Import backup** puts a backup's rows back. It adds and replaces rows; it never deletes any.
 - **The audit log** keeps every save: who, when, and the row before and after. The Dashboard shows the newest 30 changes.
+- **Log out** logs out only the device it is clicked on. Everyone shares the one login, so the other devices stay logged in.
 - **If the password leaks, or someone leaves:**
-  1. In **Authentication → Users**, delete the team login. Everyone is logged out at once, and the login leaves the team list with it.
+  1. In **Authentication → Users**, delete the team login. The login leaves the team list with it, so from that moment it can read and save nothing.
+     - Pages that are already open keep showing the calendar for a while, but they can no longer save. The first save they try shows "Not on the team list" with a **Log out** button.
+     - Every open page logs out on its own within the hour, when its login expires.
   2. Create it again with the same email and a new password (step 4).
   3. Put it back on the team list (step 5).
   4. Give the team the new password. No settings change, so the page needs no rebuild.

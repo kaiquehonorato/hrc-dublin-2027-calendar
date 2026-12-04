@@ -64,6 +64,18 @@ type DrawerState = { mode: 'edit'; event: CalendarEvent } | { mode: 'new'; id: s
 /** The training drawer: an existing session, or a blank (or duplicated) form with the id the new session will get. */
 type TrainingDrawerState = { mode: 'edit'; training: Training } | { mode: 'new'; id: string; draft: TrainingDraft }
 
+/**
+ * Null while the screen still has the row a drawer opened with. Otherwise someone
+ * else saved it meanwhile (R6): the drawer's copy is old, and saving it, or the
+ * undo step made from it, would put their change back unseen. As with a refused
+ * save, nothing is merged.
+ */
+function changedMeanwhile(opened: CalendarEvent | Training, rows: readonly (CalendarEvent | Training)[]): string | null {
+  const now = rows.find((row) => row.id === opened.id)
+  if (now && sameContent(now, opened)) return null
+  return `Not saved: someone else changed ${opened.title} while it was open. You now see their version.`
+}
+
 /** The shared calendar's side of the app (Phase 6). Without it, edits stay in this tab (the sample data). */
 export interface LiveSession {
   backend: LiveBackend
@@ -73,6 +85,8 @@ export interface LiveSession {
   versions: ReadonlyMap<string, number>
   onChangeName: () => void
   onLogOut: () => void
+  /** The login was taken off the team list while the calendar was open (R6). */
+  onLockedOut: () => void
 }
 
 interface AppProps {
@@ -116,9 +130,11 @@ function App({ data, live }: AppProps) {
   // Read by RemoteSync's callbacks, which outlive a render.
   const editorRef = useRef<EditorState>(editor)
   const whoRef = useRef(live?.who ?? '')
+  const lockedOutRef = useRef(live?.onLockedOut)
   useEffect(() => {
     editorRef.current = editor
     whoRef.current = live?.who ?? ''
+    lockedOutRef.current = live?.onLockedOut
   })
   const backend = live?.backend
   const versions = live?.versions
@@ -142,6 +158,7 @@ function App({ data, live }: AppProps) {
         onLive: setLiveUpdates,
         onFailure: setNotice,
         onErrors: setErrors,
+        onLockedOut: () => lockedOutRef.current?.(),
       },
       versions,
       () => whoRef.current,
@@ -187,10 +204,11 @@ function App({ data, live }: AppProps) {
     save(savedRow(change, 'after', nowIso()))
   }
 
-  // Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z, except in text fields and while the drawer is open.
+  // Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z, except in text fields and while any dialog is open: the drawers, "Who's here?"
+  // and Can't reach the calendar, which stops all editing (R6).
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (drawer || trainingDrawer) return
+      if (drawer || trainingDrawer || syncStatus === 'offline' || document.querySelector('dialog[open]')) return
       const action = historyShortcut(event, isTextField(event.target))
       if (!action) return
       event.preventDefault()
@@ -244,8 +262,11 @@ function App({ data, live }: AppProps) {
     if (training) setTrainingDrawer({ mode: 'new', id: newId(), draft: duplicateDraft(training) })
   }
   const handleSaveTraining = (saved: Training) => {
+    const stale = trainingDrawer?.mode === 'edit' ? changedMeanwhile(trainingDrawer.training, editor.trainings) : null
     // Save with nothing changed adds no undo step (and, from Phase 6, no audit row).
-    if (trainingDrawer?.mode === 'edit' && sameTrainingFields(trainingDrawer.training, saved)) {
+    if (stale) {
+      setNotice(stale)
+    } else if (trainingDrawer?.mode === 'edit' && sameTrainingFields(trainingDrawer.training, saved)) {
       setNotice(`No changes to ${saved.title}`)
     } else {
       const change =
@@ -256,11 +277,15 @@ function App({ data, live }: AppProps) {
   }
   const handleDeleteTraining = () => {
     if (trainingDrawer?.mode !== 'edit') return
-    commit(deleteTrainingChange(trainingDrawer.training, nowIso()))
+    const stale = changedMeanwhile(trainingDrawer.training, editor.trainings)
+    if (stale) setNotice(stale)
+    else commit(deleteTrainingChange(trainingDrawer.training, nowIso()))
     setTrainingDrawer(null)
   }
   const handleSave = (saved: CalendarEvent) => {
-    if (drawer?.mode === 'edit' && sameEventFields(drawer.event, saved)) setNotice(`No changes to ${saved.title}`)
+    const stale = drawer?.mode === 'edit' ? changedMeanwhile(drawer.event, editor.events) : null
+    if (stale) setNotice(stale)
+    else if (drawer?.mode === 'edit' && sameEventFields(drawer.event, saved)) setNotice(`No changes to ${saved.title}`)
     else commit(drawer?.mode === 'edit' ? editEventChange(drawer.event, saved) : addEventChange(saved))
     setDrawer(null)
   }
@@ -271,23 +296,30 @@ function App({ data, live }: AppProps) {
   }
   const handleDelete = () => {
     if (drawer?.mode !== 'edit') return
-    commit(deleteEventChange(drawer.event, nowIso()))
+    const stale = changedMeanwhile(drawer.event, editor.events)
+    if (stale) setNotice(stale)
+    else commit(deleteEventChange(drawer.event, nowIso()))
     setDrawer(null)
   }
-  // Import (Dashboard): on the shared calendar the rows are written, then every row is read again; the sample data
-  // takes them in this tab. Either way the undo history starts over.
-  const handleImport = async (plan: ImportPlan) => {
+  // Import (Dashboard): on the shared calendar the file is planned again against the server's rows, written, then
+  // every row is read again; the sample data takes the plan in this tab. Either way the undo history starts over.
+  // Returns what was written.
+  const handleImport = async (plan: ImportPlan): Promise<ImportPlan> => {
+    let done = plan
     if (syncRef.current) {
-      await syncRef.current.importRows(plan.events, plan.trainings)
+      done = await syncRef.current.importRows(plan.file)
     } else {
       dispatch({
         type: 'reset',
         events: mergeRows(editor.events, plan.events),
         trainings: mergeRows(editor.trainings, plan.trainings),
+        // The imported rows live only in this tab, so leaving still asks first (R6).
+        edited: true,
       })
     }
-    const count = plan.events.length + plan.trainings.length
+    const count = done.events.length + done.trainings.length
     setNotice(`Imported ${count} ${count === 1 ? 'row' : 'rows'}. Undo starts again from here.`)
+    return done
   }
 
   const setView = (view: View) => setState((current) => switchView(current, view))

@@ -70,6 +70,53 @@ describe('LiveGate', () => {
     expect(backend.fetchAll).toHaveBeenCalledOnce()
   })
 
+  it('stays logged out when a name added before the log-out comes back after it (R6)', async () => {
+    window.localStorage.setItem(WHO_KEY, 'Alex')
+    const { backend, signOutElsewhere } = fakeBackend()
+    let added: (name: string) => void = () => undefined
+    backend.addStaffName.mockReturnValueOnce(new Promise((resolve) => (added = resolve)))
+    render(<LiveGate backend={backend} />)
+    fireEvent.click(await screen.findByRole('button', { name: "Who's here?" }))
+    const dialog = screen.getByRole('dialog', { name: "Who's here?" })
+    fireEvent.change(within(dialog).getByLabelText('Not on the list? Add your name'), { target: { value: 'Robin' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Add my name' }))
+    signOutElsewhere()
+    expect(await screen.findByLabelText('Team password')).toBeInTheDocument()
+    added('Robin')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(screen.getByLabelText('Team password')).toBeInTheDocument()
+    expect(screen.queryByTestId('year-poster')).not.toBeInTheDocument()
+    expect(window.localStorage.getItem(WHO_KEY)).toBeNull()
+  })
+
+  it("doesn't open the calendar from a read that finishes after a log-out (R6)", async () => {
+    window.localStorage.setItem(WHO_KEY, 'Alex')
+    const { backend, rows, signOutElsewhere } = fakeBackend()
+    let read: (value: typeof rows) => void = () => undefined
+    backend.fetchAll.mockReturnValueOnce(new Promise((resolve) => (read = resolve)))
+    render(<LiveGate backend={backend} />)
+    await waitFor(() => expect(backend.fetchAll).toHaveBeenCalledOnce())
+    signOutElsewhere()
+    expect(await screen.findByLabelText('Team password')).toBeInTheDocument()
+    read(rows)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(screen.getByLabelText('Team password')).toBeInTheDocument()
+  })
+
+  it('shows Not on the team list when the open calendar finds its login taken off the list (R6)', async () => {
+    window.localStorage.setItem(WHO_KEY, 'Alex')
+    const { backend } = fakeBackend()
+    render(<LiveGate backend={backend} />)
+    await screen.findByTestId('year-poster')
+    window.history.replaceState(null, '', '/?view=month&month=6')
+    backend.write.mockResolvedValueOnce({ ok: false, conflict: true, message: 'Someone else saved this first.' })
+    backend.fetchAll.mockResolvedValueOnce({ events: [], trainings: [], versions: new Map(), errors: [] })
+    backend.isTeam.mockResolvedValueOnce(false)
+    fireEvent.click(screen.getAllByRole('button', { name: /^Sample: Arena concert/ })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(await screen.findByRole('heading', { name: 'Not on the team list' })).toBeInTheDocument()
+  })
+
   it('goes back to the password, forgetting the name, on Log out or when the session ends elsewhere', async () => {
     window.localStorage.setItem(WHO_KEY, 'Alex')
     const { backend, signOutElsewhere } = fakeBackend()

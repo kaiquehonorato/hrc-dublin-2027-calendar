@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { AuditEntrySchema, type AuditEntry } from '../domain/audit'
-import { parseEvents, parseTrainings } from '../domain/schemas'
+import { NAME_MAX, parseEvents, parseTrainings } from '../domain/schemas'
 import type { CalendarEvent, Training } from '../domain/types'
 import { TABLE, dbRow, type Entity, type EntityRow } from './dbRows'
 import type { LoadedData } from './loadData'
@@ -32,9 +32,16 @@ export type WriteResult = { ok: true; version: number } | { ok: false; conflict:
 
 export type SignInResult = { ok: true } | { ok: false; message: string }
 
+export interface StaffNames {
+  names: string[]
+  /** Rows that failed the schema and aren't listed. */
+  skipped: number
+}
+
 export interface LiveBackend {
   hasSession(): Promise<boolean>
   signIn(password: string): Promise<SignInResult>
+  /** Logs out this browser only: the team shares one login, so the other devices stay logged in (R6). */
   signOut(): Promise<void>
   /** Calls back when the session ends (log out here or in another tab, or an expired login). */
   onSignedOut(callback: () => void): () => void
@@ -52,7 +59,8 @@ export interface LiveBackend {
   importRows(events: readonly CalendarEvent[], trainings: readonly Training[], who: string): Promise<void>
   /** Live updates: which row changed, and whether the channel is connected. */
   subscribe(onChange: (entity: Entity, id: string) => void, onLive: (live: boolean) => void): () => void
-  staffNames(): Promise<string[]>
+  /** The "Who's here?" names. A row the schema refuses is skipped and counted (CLAUDE.md rule 7). */
+  staffNames(): Promise<StaffNames>
   /** Adds a name to the list and returns it; a name already there (any case) is returned as stored. */
   addStaffName(name: string): Promise<string>
   recentChanges(limit: number): Promise<{ entries: AuditEntry[]; skipped: number }>
@@ -60,7 +68,7 @@ export interface LiveBackend {
 
 const VersionedSchema = z.object({ id: z.uuid(), version: z.int().positive() })
 const IdSchema = z.object({ id: z.uuid() })
-const NamesSchema = z.array(z.object({ name: z.string() }))
+const NameRowSchema = z.object({ name: z.string().trim().min(1).max(NAME_MAX) })
 const UNIQUE_VIOLATION = '23505'
 /** Rows per upsert request when importing. */
 const IMPORT_CHUNK = 200
@@ -90,11 +98,13 @@ export function createLiveBackend(client: SupabaseClient, teamEmail: string): Li
     }
   }
 
-  async function staffNames(): Promise<string[]> {
+  async function staffNames(): Promise<StaffNames> {
     const { data, error } = await client.from('staff_names').select('name').order('name')
     if (error) throw new Error(error.message)
-    const names = NamesSchema.safeParse(data)
-    return names.success ? names.data.map((row) => row.name) : []
+    // Row by row: one bad row is skipped and counted, and the rest are still listed (R6).
+    const parsed = data.map((row) => NameRowSchema.safeParse(row))
+    const names = parsed.flatMap((result) => (result.success ? [result.data.name] : []))
+    return { names, skipped: parsed.length - names.length }
   }
 
   /** Adds or replaces rows, a chunk per request. */
@@ -115,7 +125,13 @@ export function createLiveBackend(client: SupabaseClient, teamEmail: string): Li
     async signIn(password) {
       const { error } = await client.auth.signInWithPassword({ email: teamEmail, password })
       if (!error) return { ok: true }
-      if (error.code === 'invalid_credentials' || error.status === 400) return { ok: false, message: 'That password is not right.' }
+      // Only a wrong password says so (R6). Other 400s, such as an unconfirmed login, show their own reason.
+      if (error.code === 'invalid_credentials' || (!error.code && error.status === 400)) {
+        return { ok: false, message: 'That password is not right.' }
+      }
+      if (error.code === 'email_not_confirmed') {
+        return { ok: false, message: "The team login isn't confirmed. A manager fixes it: step 4 of docs/supabase-setup.md." }
+      }
       if (error.code === 'over_request_rate_limit' || error.status === 429) {
         return { ok: false, message: 'Too many tries. Wait a few minutes, then try again.' }
       }
@@ -123,7 +139,8 @@ export function createLiveBackend(client: SupabaseClient, teamEmail: string): Li
     },
 
     async signOut() {
-      await client.auth.signOut()
+      // 'local': the default ('global') would log out every device, as they all share the one team login (R6).
+      await client.auth.signOut({ scope: 'local' })
     },
 
     onSignedOut(callback) {
@@ -213,7 +230,7 @@ export function createLiveBackend(client: SupabaseClient, teamEmail: string): Li
       const { error } = await client.from('staff_names').insert({ name })
       if (!error) return name
       if (error.code !== UNIQUE_VIOLATION) throw new Error(error.message)
-      const names = await staffNames()
+      const { names } = await staffNames()
       return names.find((stored) => stored.toLowerCase() === name.toLowerCase()) ?? name
     },
 

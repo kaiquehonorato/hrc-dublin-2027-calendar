@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import App from './App'
 import { Drawer } from './components/Drawer'
 import { GateScreen } from './components/GateScreen'
@@ -46,20 +46,24 @@ export function LiveGate({ backend }: { backend: LiveBackend }) {
   const [stage, setStage] = useState<Stage>({ name: 'busy', text: 'Checking the login…' })
   // "Who's here?" again, from the app bar, while the calendar stays open.
   const [renaming, setRenaming] = useState(false)
+  // Bumped by every log-out. A reply that started before one is dropped, so it can't reopen the calendar (R6).
+  const session = useRef(0)
 
   useEffect(() => {
     let current = true
+    const started = session.current
     const show = (next: Stage) => {
-      if (current) setStage(next)
+      if (current && session.current === started) setStage(next)
     }
     backend.hasSession().then(
       async (has) => show(has ? await enter(backend, rememberedName()) : { name: 'login' }),
       () => show({ name: 'login' }),
     )
     const stop = backend.onSignedOut(() => {
+      session.current += 1
       rememberName(null)
       setRenaming(false)
-      show({ name: 'login' })
+      if (current) setStage({ name: 'login' })
     })
     return () => {
       current = false
@@ -68,8 +72,10 @@ export function LiveGate({ backend }: { backend: LiveBackend }) {
   }, [backend])
 
   const open = async (who: string | null) => {
+    const started = session.current
     setStage(OPENING)
-    setStage(await enter(backend, who))
+    const next = await enter(backend, who)
+    if (session.current === started) setStage(next)
   }
   const signIn = async (password: string) => {
     const result = await backend.signIn(password)
@@ -79,7 +85,8 @@ export function LiveGate({ backend }: { backend: LiveBackend }) {
   const pick = (who: string) => {
     rememberName(who)
     if (stage.name === 'ready') {
-      setStage({ ...stage, who })
+      // From the current stage, not this render's (R6).
+      setStage((current) => (current.name === 'ready' ? { ...current, who } : current))
       setRenaming(false)
     } else {
       void open(who)
@@ -87,6 +94,7 @@ export function LiveGate({ backend }: { backend: LiveBackend }) {
   }
   // The sign-out event also lands on the login screen; this covers a sign-out that fails offline.
   const logOut = async () => {
+    session.current += 1
     rememberName(null)
     setRenaming(false)
     setStage({ name: 'busy', text: 'Logging out…' })
@@ -114,8 +122,9 @@ export function LiveGate({ backend }: { backend: LiveBackend }) {
       return (
         <GateScreen heading="Not on the team list">
           <p className="text-sm">
-            This login works, but the database doesn't let it see the calendar yet. A manager adds it to the team list
-            (step 5 of <code>docs/supabase-setup.md</code>).
+            The database doesn't let this login see the calendar. If the team password has changed, log out and log in
+            with the new one. Otherwise a manager adds the login to the team list (step 5 of{' '}
+            <code>docs/supabase-setup.md</code>).
           </p>
           <button type="button" onClick={() => void logOut()} className={`self-start ${BUTTON}`}>
             Log out
@@ -155,6 +164,11 @@ export function LiveGate({ backend }: { backend: LiveBackend }) {
               versions: stage.versions,
               onChangeName: () => setRenaming(true),
               onLogOut: () => void logOut(),
+              // The login no longer reads anything (taken off the team list, as when the password changes).
+              onLockedOut: () => {
+                setRenaming(false)
+                setStage({ name: 'not-team' })
+              },
             }}
           />
           {renaming && (

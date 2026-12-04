@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { backupFileName, backupJson, mergeRows, planSummary, readImport } from './backup'
+import { backupFileName, backupJson, mergeRows, planImport, planSummary, readImport } from './backup'
 import type { CalendarEvent, Training } from './types'
 
 const EVENT: CalendarEvent = {
@@ -46,7 +46,15 @@ describe('backupJson', () => {
     const result = readImport(text, { events: [EVENT], trainings: [TRAINING] })
     expect(result).toEqual({
       ok: true,
-      plan: { events: [], trainings: [], added: 0, changed: 0, unchanged: 2, errors: [] },
+      plan: {
+        file: { events: [EVENT], trainings: [TRAINING] },
+        events: [],
+        trainings: [],
+        added: 0,
+        changed: 0,
+        unchanged: 2,
+        errors: [],
+      },
     })
   })
 })
@@ -78,6 +86,15 @@ describe('readImport', () => {
     ])
   })
 
+  it("keeps every valid row of the file, so the shared calendar can plan again against the server's rows (R6)", () => {
+    const changed = { ...EVENT, impact: 'peak' as const }
+    const result = readImport(JSON.stringify([EVENT, OTHER]), { events: [EVENT, OTHER], trainings: [] })
+    expect(result.ok && result.plan).toMatchObject({ file: { events: [EVENT, OTHER], trainings: [] }, unchanged: 2 })
+    // The server has another copy of EVENT now: planned again, it is written back.
+    const again = result.ok ? planImport(result.plan.file, { events: [changed, OTHER], trainings: [] }) : undefined
+    expect(again).toMatchObject({ events: [EVENT], added: 0, changed: 1, unchanged: 1 })
+  })
+
   it('refuses a file that is not JSON, or has no rows in it', () => {
     expect(readImport('not json', NOTHING)).toEqual({ ok: false, message: 'This file is not JSON.' })
     expect(readImport('{"name": "x"}', NOTHING)).toEqual({ ok: false, message: 'This file has no events or trainings in it.' })
@@ -86,7 +103,7 @@ describe('readImport', () => {
 
 describe('planSummary and mergeRows', () => {
   it('counts what an import will do', () => {
-    const plan = { events: [], trainings: [], added: 12, changed: 3, unchanged: 320, errors: [] }
+    const plan = { file: { events: [], trainings: [] }, events: [], trainings: [], added: 12, changed: 3, unchanged: 320, errors: [] }
     expect(planSummary(plan)).toBe('12 new, 3 changed, 320 unchanged')
     expect(planSummary({ ...plan, errors: [{ source: 'events' as const, index: 0, message: 'x' }] })).toBe(
       '12 new, 3 changed, 320 unchanged · 1 row skipped',

@@ -21,7 +21,10 @@ export interface EditorState {
   past: Change[]
   /** The first entry is the next redo. */
   future: Change[]
-  /** True once a step fell off the start of `past` (HISTORY_LIMIT): its edit can't be undone, so the rows stay edited. */
+  /**
+   * True once a step fell off the start of `past` (HISTORY_LIMIT): its edit can't be undone, so the rows stay edited.
+   * An import into the sample data sets it too.
+   */
   trimmed: boolean
 }
 
@@ -32,8 +35,12 @@ export type EditorAction =
   /** Someone saved this row on another screen (Phase 6). */
   | { type: 'remote'; entity: 'event'; row: CalendarEvent }
   | { type: 'remote'; entity: 'training'; row: Training }
-  /** Every row again, from the server: the history starts over (Phase 6). */
-  | { type: 'reset'; events: CalendarEvent[]; trainings: Training[] }
+  /**
+   * Every row again: the history starts over (Phase 6). From the server, or an
+   * import into the sample data, which is `edited`: its rows exist only in this
+   * tab, like edits that can't be undone (R6).
+   */
+  | { type: 'reset'; events: CalendarEvent[]; trainings: Training[]; edited?: boolean }
 
 export function initEditor(events: CalendarEvent[], trainings: Training[]): EditorState {
   return { events, trainings, past: [], future: [], trimmed: false }
@@ -119,7 +126,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       }
     }
     case 'reset':
-      return initEditor(action.events, action.trainings)
+      return { ...initEditor(action.events, action.trainings), trimmed: action.edited ?? false }
   }
 }
 

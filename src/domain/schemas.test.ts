@@ -128,6 +128,18 @@ describe('EventSchema', () => {
     expect(result.data?.created_by).toBe('Aoife')
   })
 
+  it('accepts only what the database stores: created_by of 1 to 40 characters, a link with //, a 32-bit attendance (R6)', () => {
+    expect(issuePaths(EventSchema.safeParse(baseEvent({ created_by: 'x'.repeat(41) })))).toEqual(['created_by'])
+    expect(issuePaths(EventSchema.safeParse(baseEvent({ created_by: ' ' })))).toEqual(['created_by'])
+    expect(EventSchema.safeParse(baseEvent({ created_by: 'x'.repeat(40) })).success).toBe(true)
+    expect(issuePaths(EventSchema.safeParse(baseEvent({ source_url: 'http:example.com' })))).toEqual(['source_url'])
+    expect(EventSchema.safeParse(baseEvent({ source_url: 'HTTPS://www.example.ie/' })).success).toBe(true)
+    expect(issuePaths(EventSchema.safeParse(baseEvent({ expected_attendance: 2_147_483_648 })))).toEqual([
+      'expected_attendance',
+    ])
+    expect(EventSchema.safeParse(baseEvent({ expected_attendance: 2_147_483_647 })).success).toBe(true)
+  })
+
   it('accepts a TBC event without a source', () => {
     const result = EventSchema.safeParse(baseEvent({ status: 'tbc', source_url: undefined }))
     expect(result.success).toBe(true)
@@ -162,6 +174,11 @@ describe('TrainingSchema', () => {
   it('rejects a blank trainer', () => {
     const result = TrainingSchema.safeParse(baseTraining({ trainer: ' ' }))
     expect(issuePaths(result)).toEqual(['trainer'])
+  })
+
+  it('rejects a capacity or a created_by the database would refuse (R6)', () => {
+    expect(issuePaths(TrainingSchema.safeParse(baseTraining({ capacity: 2_147_483_648 })))).toEqual(['capacity'])
+    expect(issuePaths(TrainingSchema.safeParse(baseTraining({ created_by: 'x'.repeat(41) })))).toEqual(['created_by'])
   })
 
   it('rejects an unknown department', () => {

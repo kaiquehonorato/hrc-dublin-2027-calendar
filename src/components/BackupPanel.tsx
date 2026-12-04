@@ -10,8 +10,11 @@ interface BackupPanelProps {
   trainings: readonly Training[]
   /** False while saves are under way: an import waits for them. */
   canImport: boolean
-  /** Writes the plan's rows. Throws when it fails. */
-  onImport: (plan: ImportPlan) => Promise<void>
+  /**
+   * Writes the plan's rows and returns what was written: on the shared calendar
+   * the file is planned again against the server's rows first (R6). Throws when it fails.
+   */
+  onImport: (plan: ImportPlan) => Promise<ImportPlan>
 }
 
 const SECTION_HEADING = 'font-display text-lg uppercase tracking-widest text-gold'
@@ -52,11 +55,14 @@ export function BackupPanel({ events, trainings, canImport, onImport }: BackupPa
     if (!plan) return
     setBusy(true)
     try {
-      await onImport(plan)
-      setMessage(`Imported ${plan.added} new and ${plan.changed} changed rows.`)
+      const done = await onImport(plan)
+      setMessage(`Imported ${done.added} new and ${done.changed} changed rows.`)
       setPlan(null)
     } catch (caught) {
-      setMessage(`Import failed: ${caught instanceof Error ? caught.message : 'no connection'}. Nothing was lost.`)
+      // Rows written before the failure stay written; the calendar was read again, so they show.
+      setMessage(
+        `Import failed: ${caught instanceof Error ? caught.message : 'no connection'}. Nothing was lost; the calendar shows every row saved so far.`,
+      )
     }
     setBusy(false)
   }

@@ -58,6 +58,20 @@ describe('App editing', () => {
     expect(screen.getAllByRole('button', { name: /^Sample: Arena gig/ })).toHaveLength(3)
   })
 
+  it('still asks before leaving after an import into the sample data, which lives only in this tab (R6)', async () => {
+    const arena = loadSampleData().events.find((event) => event.title === 'Sample: Arena concert')
+    render(<App data={loadSampleData()} />)
+    fireEvent.click(screen.getByRole('button', { name: /^Dashboard$/ }))
+    fireEvent.change(screen.getByLabelText('Backup file'), {
+      target: { files: [new File([JSON.stringify([{ ...arena, impact: 'low' }])], 'backup.json')] },
+    })
+    fireEvent.click(await screen.findByRole('button', { name: 'Import 1 row' }))
+    expect(await screen.findByText('Imported 0 new and 1 changed rows.')).toBeInTheDocument()
+    const leaving = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(leaving)
+    expect(leaving.defaultPrevented).toBe(true)
+  })
+
   it('adds no undo step when Save changes nothing (R5)', () => {
     render(<App data={loadSampleData()} />)
     fireEvent.click(screen.getAllByRole('button', { name: /^Sample: Arena concert/ })[0]!)

@@ -1,7 +1,7 @@
 import { vi } from 'vitest'
 import type { Entity } from '../data/dbRows'
 import { loadSampleData } from '../data/loadData'
-import type { FetchedRows, LiveBackend, SignInResult, WriteResult } from '../data/remote'
+import type { FetchedRows, LiveBackend, SignInResult, StaffNames, WriteResult } from '../data/remote'
 
 /**
  * A LiveBackend for tests, answering at once from the sample data: logged in,
@@ -41,7 +41,7 @@ export function fakeBackend() {
       onLive = live
       return () => undefined
     }),
-    staffNames: vi.fn(async () => ['Alex', 'Sam']),
+    staffNames: vi.fn(async (): Promise<StaffNames> => ({ names: ['Alex', 'Sam'], skipped: 0 })),
     addStaffName: vi.fn(async (name: string) => name),
     recentChanges: vi.fn(async () => ({ entries: [], skipped: 0 })),
   } satisfies LiveBackend

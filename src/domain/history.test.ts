@@ -83,6 +83,16 @@ describe('editorReducer', () => {
     expect(hasEdits(state)).toBe(false)
   })
 
+  it('starts over on a reset, which keeps the edits warning only for an import into the sample data (R6)', () => {
+    let state = editorReducer(initEditor([A], []), { type: 'commit', change: change('Moved', A, MOVED_A) })
+    state = editorReducer(state, { type: 'reset', events: [MOVED_A], trainings: [] })
+    expect(state).toEqual(initEditor([MOVED_A], []))
+    expect(hasEdits(state)).toBe(false)
+    state = editorReducer(state, { type: 'reset', events: [A], trainings: [], edited: true })
+    expect(state.past).toEqual([])
+    expect(hasEdits(state)).toBe(true)
+  })
+
   it('still has edits after undoing every step it kept (R5)', () => {
     let state = initEditor([A], [])
     for (let step = 0; step <= HISTORY_LIMIT; step++) {

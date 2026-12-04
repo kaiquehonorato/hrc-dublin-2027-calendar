@@ -35,7 +35,20 @@ export interface ImportError extends ParseError {
   source: 'events' | 'trainings'
 }
 
+/** Every valid row in a chosen file. */
+export interface ImportFile {
+  events: CalendarEvent[]
+  trainings: Training[]
+}
+
 export interface ImportPlan {
+  /**
+   * Every valid row in the file. The shared calendar plans again from these
+   * when Import is clicked, against the server's rows as they are then (R6):
+   * the screen's rows can be older, and a row that differs on the server would
+   * be skipped as unchanged.
+   */
+  file: ImportFile
   /** New and changed rows only: an unchanged row isn't written again (no audit row, no new version). */
   events: CalendarEvent[]
   trainings: Training[]
@@ -63,7 +76,7 @@ function splitRows(json: unknown): { events: unknown; trainings: unknown } | und
   return undefined
 }
 
-function sortRows<T extends { id: string }>(incoming: T[], current: readonly T[]) {
+function sortRows<T extends { id: string }>(incoming: readonly T[], current: readonly T[]) {
   const byId = new Map(current.map((row) => [row.id, row]))
   const write: T[] = []
   let added = 0
@@ -76,6 +89,25 @@ function sortRows<T extends { id: string }>(incoming: T[], current: readonly T[]
     write.push(row)
   }
   return { write, added, changed, unchanged: incoming.length - write.length }
+}
+
+/** What importing `file` would write over `current`: its new and changed rows. */
+export function planImport(
+  file: ImportFile,
+  current: { events: readonly CalendarEvent[]; trainings: readonly Training[] },
+  errors: ImportError[] = [],
+): ImportPlan {
+  const eventRows = sortRows(file.events, current.events)
+  const trainingRows = sortRows(file.trainings, current.trainings)
+  return {
+    file,
+    events: eventRows.write,
+    trainings: trainingRows.write,
+    added: eventRows.added + trainingRows.added,
+    changed: eventRows.changed + trainingRows.changed,
+    unchanged: eventRows.unchanged + trainingRows.unchanged,
+    errors,
+  }
 }
 
 /**
@@ -96,22 +128,11 @@ export function readImport(
   if (!rows) return { ok: false, message: 'This file has no events or trainings in it.' }
   const events = parseEvents(rows.events)
   const trainings = parseTrainings(rows.trainings)
-  const eventRows = sortRows(events.valid, current.events)
-  const trainingRows = sortRows(trainings.valid, current.trainings)
-  return {
-    ok: true,
-    plan: {
-      events: eventRows.write,
-      trainings: trainingRows.write,
-      added: eventRows.added + trainingRows.added,
-      changed: eventRows.changed + trainingRows.changed,
-      unchanged: eventRows.unchanged + trainingRows.unchanged,
-      errors: [
-        ...events.errors.map((error) => ({ source: 'events' as const, ...error })),
-        ...trainings.errors.map((error) => ({ source: 'trainings' as const, ...error })),
-      ],
-    },
-  }
+  const errors = [
+    ...events.errors.map((error) => ({ source: 'events' as const, ...error })),
+    ...trainings.errors.map((error) => ({ source: 'trainings' as const, ...error })),
+  ]
+  return { ok: true, plan: planImport({ events: events.valid, trainings: trainings.valid }, current, errors) }
 }
 
 /** "12 new, 3 changed, 320 unchanged · 2 rows skipped" */

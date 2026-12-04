@@ -1,13 +1,15 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { loadSampleData } from '../data/loadData'
+import type { ImportPlan } from '../domain/backup'
 import { BackupPanel } from './BackupPanel'
 
 const { events, trainings } = loadSampleData()
 const first = events[0]!
 
 function renderPanel(canImport = true) {
-  const onImport = vi.fn(async () => undefined)
+  // Writes what it was given, as the sample data does.
+  const onImport = vi.fn(async (plan: ImportPlan) => plan)
   render(<BackupPanel events={events} trainings={trainings} canImport={canImport} onImport={onImport} />)
   return { onImport }
 }
@@ -17,8 +19,15 @@ const choose = (text: string) =>
     target: { files: [new File([text], 'backup.json', { type: 'application/json' })] },
   })
 
+// jsdom has no createObjectURL; the export test sets one. Put back what was there, so no later test sees it (R6).
+const { createObjectURL, revokeObjectURL } = URL
+
 describe('BackupPanel', () => {
-  afterEach(() => vi.restoreAllMocks())
+  afterEach(() => {
+    vi.restoreAllMocks()
+    URL.createObjectURL = createObjectURL
+    URL.revokeObjectURL = revokeObjectURL
+  })
 
   it('exports every row as one dated JSON file', async () => {
     const createObjectURL = vi.fn((blob: Blob) => (void blob, 'blob:backup'))
@@ -43,6 +52,26 @@ describe('BackupPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Import 2 rows' }))
     expect(await screen.findByText('Imported 1 new and 1 changed rows.')).toBeInTheDocument()
     expect(onImport).toHaveBeenCalledWith(expect.objectContaining({ events: [{ ...first, impact: 'low' }, newEvent] }))
+  })
+
+  it('reports what was written, which the shared calendar plans again against the server (R6)', async () => {
+    const { onImport } = renderPanel()
+    onImport.mockImplementationOnce(async (plan) => ({ ...plan, added: 0, changed: 0, unchanged: 1, events: [] }))
+    choose(JSON.stringify([{ ...first, impact: 'low' }]))
+    fireEvent.click(await screen.findByRole('button', { name: 'Import 1 row' }))
+    expect(await screen.findByText('Imported 0 new and 0 changed rows.')).toBeInTheDocument()
+  })
+
+  it('says rows saved before a failed import still show', async () => {
+    const { onImport } = renderPanel()
+    onImport.mockRejectedValueOnce(new Error('violates check constraint'))
+    choose(JSON.stringify([{ ...first, impact: 'low' }]))
+    fireEvent.click(await screen.findByRole('button', { name: 'Import 1 row' }))
+    expect(
+      await screen.findByText(
+        'Import failed: violates check constraint. Nothing was lost; the calendar shows every row saved so far.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('says when a file is not a backup, and waits for saves before importing', async () => {

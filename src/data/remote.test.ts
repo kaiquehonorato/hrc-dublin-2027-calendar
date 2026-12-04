@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { CalendarEvent } from '../domain/types'
 import { createLiveBackend } from './remote'
 
@@ -46,7 +46,7 @@ function backendAnswering(reply: (request: Request) => { status: number; body: u
     global: { fetch },
     auth: { persistSession: false, autoRefreshToken: false },
   })
-  return { backend: createLiveBackend(client, 'team@example.com'), requests }
+  return { backend: createLiveBackend(client, 'team@example.com'), requests, client }
 }
 
 describe('createLiveBackend: saving', () => {
@@ -148,6 +148,37 @@ describe('createLiveBackend: logging in and names', () => {
       path: '/auth/v1/token?grant_type=password',
       body: { email: 'team@example.com', password: 'wrong' },
     })
+  })
+
+  it("gives an unconfirmed login's real reason instead of a wrong password (R6)", async () => {
+    const { backend } = backendAnswering(() => ({
+      status: 400,
+      body: { code: 400, error_code: 'email_not_confirmed', msg: 'Email not confirmed' },
+    }))
+    expect(await backend.signIn('right')).toEqual({
+      ok: false,
+      message: "The team login isn't confirmed. A manager fixes it: step 4 of docs/supabase-setup.md.",
+    })
+  })
+
+  it('shows the reason of any other refused login (R6)', async () => {
+    const { backend } = backendAnswering(() => ({
+      status: 400,
+      body: { code: 400, error_code: 'validation_failed', msg: 'Unsupported email' },
+    }))
+    expect(await backend.signIn('right')).toEqual({ ok: false, message: "Couldn't log in: Unsupported email" })
+  })
+
+  it('logs out this browser only, as every device shares the login (R6)', async () => {
+    const { backend, client } = backendAnswering(() => ({ status: 204, body: null }))
+    const signOut = vi.spyOn(client.auth, 'signOut')
+    await backend.signOut()
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local' })
+  })
+
+  it('lists the names, skipping and counting a row the schema refuses (R6)', async () => {
+    const { backend } = backendAnswering(() => ({ status: 200, body: [{ name: 'Alex' }, { name: '' }, { name: 'Sam' }] }))
+    expect(await backend.staffNames()).toEqual({ names: ['Alex', 'Sam'], skipped: 1 })
   })
 
   it('says when there were too many tries', async () => {

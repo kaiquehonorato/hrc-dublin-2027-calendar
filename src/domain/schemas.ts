@@ -53,7 +53,23 @@ export const TimeSchema = z
 
 const IsoTimestampSchema = z.iso.datetime({ offset: true })
 
-const SourceUrlSchema = z.url({ protocol: /^https?$/ })
+/*
+ * An http(s) link. The URL parser also accepts "http:example.com", which the
+ * database refuses (source_url must start with http:// or https://), so the
+ * text is checked too (R6).
+ */
+const SourceUrlSchema = z
+  .url({ protocol: /^https?$/, abort: true })
+  .refine((value) => /^https?:\/\//i.test(value), 'Must start with http:// or https://')
+
+/** The longest name a save is stamped with: "Who's here?" and the database's created_by and updated_by checks. */
+export const NAME_MAX = 40
+
+/** Who created a row. The database needs 1 to NAME_MAX characters (R6: a longer one used to fail a whole import). */
+const CreatedBySchema = z.string().trim().min(1).max(NAME_MAX)
+
+/** The largest whole number the database stores (a Postgres integer). */
+export const INT_MAX = 2_147_483_647
 
 /** Required free text: surrounding whitespace is trimmed, and blank is rejected. */
 const RequiredTextSchema = z.string().trim().min(1, 'Required')
@@ -76,10 +92,10 @@ export const EventSchema = z
     venue: z.string().optional(),
     impact: ImpactSchema,
     status: EventStatusSchema,
-    expected_attendance: z.int().min(0).optional(),
+    expected_attendance: z.int().min(0).max(INT_MAX).optional(),
     source_url: SourceUrlSchema.optional(),
     notes: z.string().optional(),
-    created_by: z.string().optional(),
+    created_by: CreatedBySchema.optional(),
     updated_by: z.string().optional(),
     updated_at: IsoTimestampSchema.optional(),
     deleted_at: IsoTimestampSchema.nullable().optional(),
@@ -112,12 +128,12 @@ export const TrainingSchema = z
     start_time: TimeSchema,
     end_time: TimeSchema,
     location: z.string().optional(),
-    capacity: z.int().positive().optional(),
+    capacity: z.int().positive().max(INT_MAX).optional(),
     attendees: z.array(z.string()).default([]),
     mandatory: z.boolean().default(false),
     status: TrainingStatusSchema,
     notes: z.string().optional(),
-    created_by: z.string().optional(),
+    created_by: CreatedBySchema.optional(),
     updated_by: z.string().optional(),
     updated_at: IsoTimestampSchema.optional(),
     deleted_at: IsoTimestampSchema.nullable().optional(),
