@@ -17,7 +17,7 @@
 - [x] R5V: Review Phase 5V + write the phase-6 handoff (Opus/xhigh)
 - [x] Phase 6: Supabase, shared password, "Who's here?", audit log (Sonnet recommended)
 - [x] R6: Code + security review (Opus/xhigh)
-- [ ] Phase 7: A1 poster PDF, print proof, QR (Haiku/high)
+- [x] Phase 7: A1 poster PDF, print proof, QR (Haiku/high)
 - [ ] Phase 8: White mode toggle + final hardening (Opus/xhigh)
 - [ ] Phase 9: Netlify publish (ONLY when user says "publish")
 
