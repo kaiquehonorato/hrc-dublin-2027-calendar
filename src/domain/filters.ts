@@ -38,22 +38,31 @@ function searchText(query: string): string {
   return normaliseText(query).trim()
 }
 
+/** True when the search narrows the events. A query of only accents ("^", "·") matches everything, so it doesn't. */
+export function isSearching(filters: EventFilters): boolean {
+  return searchText(filters.query) !== ''
+}
+
 /**
  * True when a switch or the search hides events. The Training switch hides no
- * events, so it doesn't count. A query of only accents ("^", "·") hides nothing.
+ * events, so it doesn't count.
  */
 export function isFiltering(filters: EventFilters): boolean {
   return (
     filters.hiddenCategories.length > 0 ||
     filters.hiddenImpacts.length > 0 ||
     filters.hiddenStatuses.length > 0 ||
-    searchText(filters.query) !== ''
+    isSearching(filters)
   )
 }
 
-/** True when every switch is on and nothing is searched: "Show all" has nothing to do. */
+/**
+ * True when every switch is on and the search box is empty: "Show all" has
+ * nothing to do. Any text in the box counts, even "^" that hides nothing, so
+ * Show all can always clear what the box shows (R5V).
+ */
 export function isShowingAll(filters: EventFilters): boolean {
-  return !isFiltering(filters) && !filters.hideTraining
+  return !isFiltering(filters) && !filters.hideTraining && filters.query === ''
 }
 
 export function matchesFilters(event: CalendarEvent, filters: EventFilters): boolean {

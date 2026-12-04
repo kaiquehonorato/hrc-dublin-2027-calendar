@@ -60,7 +60,7 @@ describe('DayView', () => {
     expect(screen.getByText('Busy level: no events')).toBeInTheDocument()
     expect(screen.getByText('No events on this day.')).toBeInTheDocument()
     expect(screen.getByText('No training on this day.')).toBeInTheDocument()
-    expect(screen.getByText(/^Opportunity: part of a 83-day run \(21 March to 11 June\)/)).toBeInTheDocument()
+    expect(screen.getByText(/^Opportunity: part of a run of 83 days \(21 March to 11 June\)/)).toBeInTheDocument()
   })
 
   it('moves to the previous and the next day, but not out of 2027', () => {
@@ -85,5 +85,18 @@ describe('DayView', () => {
     const props = renderDay()
     fireEvent.change(screen.getByLabelText('Day'), { target: { value: '2027-09-25' } })
     expect(props.onDayChange).toHaveBeenCalledWith('2027-09-25')
+  })
+
+  it('waits while a year is typed digit by digit, and puts the day back on leaving the field (R5V fix)', () => {
+    const props = renderDay()
+    const field = screen.getByLabelText('Day')
+    // Chrome reports each digit of the year as it is typed.
+    for (const value of ['0002-09-25', '0020-09-25', '0202-09-25', '2028-09-25']) {
+      fireEvent.change(field, { target: { value } })
+      expect(field).toHaveValue(value)
+    }
+    expect(props.onDayChange).not.toHaveBeenCalled()
+    fireEvent.blur(field)
+    expect(field).toHaveValue('2027-06-12')
   })
 })

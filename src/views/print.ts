@@ -1,6 +1,6 @@
 import { format, parseISO } from 'date-fns'
 import { formatDayLong, formatWeekTitle } from '../domain/calendar'
-import type { EventFilters } from '../domain/filters'
+import { isSearching, type EventFilters } from '../domain/filters'
 import { CATEGORY_LABEL, IMPACT_LABEL, MONTH_NAMES, STATUS_LABEL } from '../domain/labels'
 import type { View, ViewState } from './viewState'
 
@@ -45,14 +45,18 @@ export function pageLabel(setup: PageSetup): string {
 
 /**
  * The @page rule for the current view, plus the printable height that the poster
- * sizes itself by (--print-area-height, used in print.css).
+ * sizes itself by (--print-area-height, used in print.css). Both are print-only,
+ * so a PDF made with screen media (the Phase 7 A1 poster) keeps its own size and
+ * margins (R5V).
  */
 export function pageCss(setup: PageSetup): string {
   const sides = PAPER_MM[setup.paper]
   const height = (setup.orientation === 'portrait' ? sides.long : sides.short) - 2 * PRINT_MARGIN_MM
   return (
-    `@page { size: ${setup.paper} ${setup.orientation}; margin: ${PRINT_MARGIN_MM}mm; }\n` +
-    `@media print { :root { --print-area-height: ${height}mm; } }`
+    `@media print {\n` +
+    `  @page { size: ${setup.paper} ${setup.orientation}; margin: ${PRINT_MARGIN_MM}mm; }\n` +
+    `  :root { --print-area-height: ${height}mm; }\n` +
+    `}`
   )
 }
 
@@ -96,8 +100,8 @@ export function printScope(state: ViewState, today: string): string {
   } else {
     const hidden = hiddenLabels(state.filters)
     parts.push(hidden.length > 0 ? `Hidden: ${hidden.join(', ')}` : 'Everything shown')
-    const query = state.filters.query.trim()
-    if (query !== '') parts.push(`Search: “${query}”`)
+    // Only a search that narrows the events is named, as in the switch bar's count (R5V).
+    if (isSearching(state.filters)) parts.push(`Search: “${state.filters.query.trim()}”`)
   }
   parts.push(`Printed ${format(parseISO(today), 'd MMMM yyyy')}`)
   return parts.join(' · ')

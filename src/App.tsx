@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useReducer, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { AppBar } from './components/AppBar'
 import { CalendarDnd } from './components/CalendarDnd'
 import { DataWarnings } from './components/DataWarnings'
@@ -66,6 +67,14 @@ function App() {
   const [notice, setNotice] = useState('')
   // The Year prints on A4 or A3; every other view has one paper (src/views/print.ts).
   const [yearPaper, setYearPaper] = useState<Paper>('A4')
+  // The print header's date. It is read again as printing starts (the Print button or Ctrl+P), so a tab left open
+  // overnight prints today's date. flushSync renders it before the browser lays out the page (R5V fix).
+  const [printDate, setPrintDate] = useState(todayIso)
+  useEffect(() => {
+    const refresh = () => flushSync(() => setPrintDate(todayIso()))
+    window.addEventListener('beforeprint', refresh)
+    return () => window.removeEventListener('beforeprint', refresh)
+  }, [])
 
   // The URL holds the screen, so a reload or a shared link opens the same view. replaceState keeps typing out of the
   // history. The hash is kept for links that use one.
@@ -211,7 +220,7 @@ function App() {
           />
         )}
       </AppBar>
-      <PrintHeader title={printTitle(state)} scope={printScope(state, todayIso())} />
+      <PrintHeader title={printTitle(state)} scope={printScope(state, printDate)} />
       <DataWarnings errors={data.errors} />
       {/* The Training view always shows every session and is busy from every event, so it has no switches. */}
       {state.view !== 'training' && (

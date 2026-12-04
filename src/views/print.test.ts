@@ -25,10 +25,14 @@ describe('pageSetup', () => {
 describe('pageCss', () => {
   it('writes the @page rule and the printable height', () => {
     expect(pageCss({ paper: 'A4', orientation: 'landscape' })).toBe(
-      '@page { size: A4 landscape; margin: 10mm; }\n@media print { :root { --print-area-height: 190mm; } }',
+      '@media print {\n  @page { size: A4 landscape; margin: 10mm; }\n  :root { --print-area-height: 190mm; }\n}',
     )
     expect(pageCss({ paper: 'A3', orientation: 'landscape' })).toContain('--print-area-height: 277mm')
     expect(pageCss({ paper: 'A4', orientation: 'portrait' })).toContain('--print-area-height: 277mm')
+  })
+
+  it('applies only in print, so a screen-media PDF keeps its own paper (R5V)', () => {
+    expect(pageCss({ paper: 'A3', orientation: 'landscape' })).toMatch(/^@media print \{[^]*@page[^]*\}$/)
   })
 })
 
@@ -70,5 +74,10 @@ describe('printScope', () => {
       'Departments: Bar and All · Printed 4 December 2026',
     )
     expect(printScope({ ...training, department: 'All' }, '2026-12-04')).toBe('Department: All · Printed 4 December 2026')
+  })
+
+  it('leaves out a search that hides nothing, as the count line does (R5V)', () => {
+    const filters = { ...NO_FILTERS, query: ' ^ ' }
+    expect(printScope({ ...DEFAULT_VIEW_STATE, filters }, '2026-12-04')).toBe('Everything shown · Printed 4 December 2026')
   })
 })

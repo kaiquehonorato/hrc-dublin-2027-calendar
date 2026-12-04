@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 
@@ -222,6 +222,23 @@ describe('App switches, Day view and printing', () => {
     render(<App />)
     expect(screen.getByText('HRC Dublin 2027 · June 2027')).toBeInTheDocument()
     expect(screen.getByText(/^Hidden: Cruise, Training · Printed /)).toBeInTheDocument()
+  })
+
+  it('dates the print when printing starts, not when the page was opened (R5V fix)', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(new Date(2026, 11, 4, 18, 0))
+      render(<App />)
+      expect(screen.getByText(/Printed 4 December 2026$/)).toBeInTheDocument()
+      // The tab stays open overnight; the next morning someone prints.
+      vi.setSystemTime(new Date(2026, 11, 5, 9, 0))
+      act(() => {
+        window.dispatchEvent(new Event('beforeprint'))
+      })
+      expect(screen.getByText(/Printed 5 December 2026$/)).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

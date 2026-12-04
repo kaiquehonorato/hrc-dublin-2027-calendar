@@ -96,3 +96,17 @@ test('each view opens where you left it (R4)', async ({ page }) => {
 
   expect(problems).toEqual([])
 })
+
+test.describe('the Day view date field', () => {
+  // Chrome orders a date field's parts by locale: month, day, year in en-US.
+  test.use({ locale: 'en-US' })
+
+  test('typing a date digit by digit lands on that day (R5V fix)', async ({ page }) => {
+    await page.goto('/?sample&view=day&day=2027-06-12')
+    await page.getByLabel('Day', { exact: true }).focus()
+    // While the year is typed, Chrome reports 0002, 0020 and 0202 first; those used to jump to 1 January.
+    await page.keyboard.type('09252027')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Saturday 25 September 2027')
+    await expect(page).toHaveURL(/day=2027-09-25/)
+  })
+})

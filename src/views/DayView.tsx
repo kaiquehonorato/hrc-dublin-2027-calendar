@@ -1,7 +1,17 @@
 import { useDroppable } from '@dnd-kit/core'
+import { useState } from 'react'
 import { dayDropId, type DropData } from '../components/dragDrop'
 import { IMPACT_FILL, IMPACT_HEAT } from '../components/poster/impactStyles'
-import { YEAR_END, YEAR_START, addDaysIso, eventsOnDay, formatDayLong, isIsoDate, trainingsOnDay } from '../domain/calendar'
+import {
+  YEAR_END,
+  YEAR_START,
+  addDaysIso,
+  eventsOnDay,
+  formatDayLong,
+  isInYear,
+  isIsoDate,
+  trainingsOnDay,
+} from '../domain/calendar'
 import { gapOn, type Gap } from '../domain/gaps'
 import { CATEGORY_LABEL, IMPACT_LABEL, STATUS_LABEL, TRAINING_STATUS_LABEL } from '../domain/labels'
 import { dayImpact, formatDateRange } from '../domain/poster'
@@ -28,6 +38,43 @@ interface DayViewProps {
   onDayChange: (iso: string) => void
   onOpenEvent: (id: string) => void
   onOpenTraining: (id: string) => void
+}
+
+interface DayPickerProps {
+  day: string
+  onDayChange: (iso: string) => void
+}
+
+/**
+ * The date field. While a year is typed digit by digit, Chrome reports
+ * "0002-09-25", then "0020-09-25", and so on. Those stay in the field as a draft
+ * and only a real day of 2027 moves the view; leaving the field puts the shown
+ * day back (R5V fix: the view used to jump to 1 January).
+ */
+function DayPicker({ day, onDayChange }: DayPickerProps) {
+  const [draft, setDraft] = useState(day)
+  const [draftDay, setDraftDay] = useState(day)
+  // The day changed from outside (Previous day, Next day, a typed day): show it.
+  if (draftDay !== day) {
+    setDraftDay(day)
+    setDraft(day)
+  }
+  return (
+    <input
+      type="date"
+      aria-label="Day"
+      min={YEAR_START}
+      max={YEAR_END}
+      value={draft}
+      onChange={(event) => {
+        const value = event.target.value
+        setDraft(value)
+        if (isIsoDate(value) && isInYear(value)) onDayChange(value)
+      }}
+      onBlur={() => setDraft(day)}
+      className="border border-line bg-panel px-2 py-1 text-sm text-bone scheme-dark focus-visible:outline-2 focus-visible:outline-gold print:hidden"
+    />
+  )
 }
 
 /**
@@ -77,17 +124,7 @@ export function DayView({
         >
           Next day
         </button>
-        <input
-          type="date"
-          aria-label="Day"
-          min={YEAR_START}
-          max={YEAR_END}
-          value={day}
-          onChange={(event) => {
-            if (isIsoDate(event.target.value)) onDayChange(event.target.value)
-          }}
-          className="border border-line bg-panel px-2 py-1 text-sm text-bone scheme-dark focus-visible:outline-2 focus-visible:outline-gold print:hidden"
-        />
+        <DayPicker day={day} onDayChange={onDayChange} />
       </div>
 
       <div className="flex flex-col gap-1 text-sm">
@@ -97,7 +134,7 @@ export function DayView({
         </p>
         {gap && (
           <p className="text-bone/70">
-            {`Opportunity: part of a ${gap.days}-day run (${formatDateRange(gap.start, gap.end)}) with no High or Peak event. Gaps of ${gapMinDays} or more days count.`}
+            {`Opportunity: part of a run of ${gap.days} days (${formatDateRange(gap.start, gap.end)}) with no High or Peak event. Gaps of ${gapMinDays} or more days count.`}
           </p>
         )}
       </div>

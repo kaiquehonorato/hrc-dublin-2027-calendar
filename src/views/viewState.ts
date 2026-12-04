@@ -152,14 +152,25 @@ function monthOf(iso: string): number {
 }
 
 /**
+ * The day that is in step with a week and a month: `day` itself when it is in
+ * both, otherwise the week's first day in the month. So the Day button opens on
+ * a day the Week view shows (R5V).
+ */
+function dayInStep(day: string, week: string, month: number): string {
+  const days = weekDays(week).filter((date) => isInYear(date) && monthOf(date) === month)
+  return days.includes(day) ? day : (days[0] ?? YEAR_START)
+}
+
+/**
  * Shows `month` (0-based). The week moves to the week holding the 1st when it
  * doesn't touch the month, so the Week view follows the Month view. The day
- * stays when it is in the month, and otherwise becomes the 1st.
+ * stays when it is in the month (its week then touches the month too), and
+ * otherwise becomes the week's first day in the month: the 1st when the week
+ * moved, or the first day of a week kept across two months.
  */
 export function changeMonth(state: ViewState, month: number): ViewState {
-  const day = monthOf(state.day) === month ? state.day : firstOfMonth(month)
-  if (weekTouchesMonth(state.week, month)) return { ...state, month, day }
-  return { ...state, month, day, week: mondayOf(firstOfMonth(month)) }
+  const week = weekTouchesMonth(state.week, month) ? state.week : mondayOf(firstOfMonth(month))
+  return { ...state, month, week, day: dayInStep(state.day, week, month) }
 }
 
 /**
@@ -171,9 +182,7 @@ export function changeMonth(state: ViewState, month: number): ViewState {
 export function changeWeek(state: ViewState, iso: string): ViewState {
   const week = clampWeek(mondayOf(iso))
   const month = weekTouchesMonth(week, state.month) ? state.month : monthOfWeek(week)
-  const days = weekDays(week).filter(isInYear)
-  const day = days.includes(state.day) ? state.day : (days.find((date) => monthOf(date) === month) ?? YEAR_START)
-  return { ...state, week, month, day }
+  return { ...state, week, month, day: dayInStep(state.day, week, month) }
 }
 
 /** Shows the day `iso` (kept inside 2027), with its week and month. */

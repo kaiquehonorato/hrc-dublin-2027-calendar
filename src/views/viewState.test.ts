@@ -172,6 +172,14 @@ describe('changeMonth', () => {
     expect(changeMonth(june12, 5).day).toBe('2027-06-12')
     expect(changeMonth(june12, 6).day).toBe('2027-07-01')
   })
+
+  it('keeps the day inside the week it keeps, so the Week and Day views agree (R5V fix)', () => {
+    // From 1 April back to March: the week of 29 March touches March and stays, so the day is 29 March, not 1 March.
+    const march = changeMonth(changeDay(DEFAULT_VIEW_STATE, '2027-04-01'), 2)
+    expect(march).toMatchObject({ month: 2, week: '2027-03-29', day: '2027-03-29' })
+    // From 31 May forward to June: the week of 31 May stays, and 31 May isn't in June, so the day is 1 June.
+    expect(changeMonth(changeDay(DEFAULT_VIEW_STATE, '2027-05-31'), 5)).toMatchObject({ week: '2027-05-31', day: '2027-06-01' })
+  })
 })
 
 describe('changeWeek', () => {

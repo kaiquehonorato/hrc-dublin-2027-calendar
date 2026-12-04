@@ -102,6 +102,8 @@ describe('isShowingAll', () => {
     expect(isShowingAll(withFilters({ hideTraining: true }))).toBe(false)
     expect(isShowingAll(withFilters({ hiddenCategories: ['cruise'] }))).toBe(false)
     expect(isShowingAll(withFilters({ query: 'arena' }))).toBe(false)
+    // "^" hides nothing, but Show all must still be able to clear it (R5V).
+    expect(isShowingAll(withFilters({ query: '^' }))).toBe(false)
   })
 })
 

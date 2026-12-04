@@ -82,3 +82,11 @@ test('the Training print lists attendee names; the screen shows only the count',
   expect(await printed(page)).toEqual(A4_LANDSCAPE)
   expect(problems).toEqual([])
 })
+
+test('a long print header stays on one line, so the Year still prints on one page (R5V fix)', async ({ page }) => {
+  const problems = watchProblems(page)
+  const hide = 'concert,sport,festival,holiday,conference,cruise,tourism_peak,hrc_promo,training,low,tbc,placeholder'
+  await page.goto(`/?sample&hide=${hide}&q=${encodeURIComponent('Sample long search '.repeat(12))}`)
+  expect(await printed(page)).toEqual(A4_LANDSCAPE)
+  expect(problems).toEqual([])
+})
