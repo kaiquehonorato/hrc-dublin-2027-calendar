@@ -1,4 +1,5 @@
 import { POSTER_COLUMNS, isWeekendColumn } from '../domain/poster'
+import type { ClashLevel } from '../domain/training'
 import type { CalendarEvent, Training } from '../domain/types'
 import { Legend } from '../components/poster/Legend'
 import { MonthRow } from '../components/poster/MonthRow'
@@ -30,12 +31,14 @@ function WeekdayRow() {
 interface YearPosterProps {
   events: CalendarEvent[]
   trainings: Training[]
+  /** Sessions on a High or Peak day, by id: drawn as clash ticks. */
+  clashes: ReadonlyMap<string, ClashLevel>
   isSample: boolean
   onOpenEvent: (id: string) => void
 }
 
 /** The static 2027 year poster: 12 month rows aligned by weekday. */
-export function YearPoster({ events, trainings, isSample, onOpenEvent }: YearPosterProps) {
+export function YearPoster({ events, trainings, clashes, isSample, onOpenEvent }: YearPosterProps) {
   return (
     <div className="poster-frame">
       <div data-testid="year-poster" className="poster flex flex-col bg-ink p-poster-pad">
@@ -43,7 +46,14 @@ export function YearPoster({ events, trainings, isSample, onOpenEvent }: YearPos
         <WeekdayRow />
         <div className="grid min-h-0 flex-1 grid-rows-[repeat(12,minmax(0,1fr))] gap-poster-gap">
           {MONTHS.map((month) => (
-            <MonthRow key={month} month={month} events={events} trainings={trainings} onOpenEvent={onOpenEvent} />
+            <MonthRow
+              key={month}
+              month={month}
+              events={events}
+              trainings={trainings}
+              clashes={clashes}
+              onOpenEvent={onOpenEvent}
+            />
           ))}
         </div>
         <Legend isSample={isSample} />

@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { loadData } from '../data/loadData'
 import type { Gap } from '../domain/gaps'
-import type { CalendarEvent } from '../domain/types'
+import type { CalendarEvent, Training } from '../domain/types'
 import { Dashboard } from './Dashboard'
 
 function makeEvent(overrides: Partial<CalendarEvent> & { id: string }): CalendarEvent {
@@ -24,9 +25,12 @@ function renderDashboard(overrides: Partial<Parameters<typeof Dashboard>[0]> = {
     gaps: [] as Gap[],
     gapMinDays: 5,
     quietWeekends: [] as string[],
+    trainings: [] as Training[],
+    clashes: new Map<string, 'high' | 'peak'>(),
     onGapMinDaysChange: vi.fn(),
     onOpenWeek: vi.fn(),
     onAddFuture: vi.fn(),
+    onOpenTraining: vi.fn(),
     ...overrides,
   }
   render(<Dashboard {...props} />)
@@ -60,9 +64,12 @@ describe('Dashboard', () => {
         gaps={[]}
         gapMinDays={5}
         quietWeekends={[]}
+        trainings={[]}
+        clashes={new Map()}
         onGapMinDaysChange={vi.fn()}
         onOpenWeek={vi.fn()}
         onAddFuture={vi.fn()}
+        onOpenTraining={vi.fn()}
       />,
     )
     expect(screen.queryByText(/Stats use the current filters/)).not.toBeInTheDocument()
@@ -112,5 +119,31 @@ describe('Dashboard', () => {
       'Open week of the quiet weekend from Friday 1 January',
     ])
     expect(screen.getAllByText('Open week')).toHaveLength(3)
+  })
+})
+
+describe('Dashboard training', () => {
+  const { events, trainings } = loadData('sample')
+
+  it('totals training hours per department', () => {
+    renderDashboard({ trainings })
+    const row = screen.getByRole('row', { name: /^FOH/ })
+    expect(within(row).getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['2', '3'])
+  })
+
+  it('lists the sessions on busy days', () => {
+    const { trainings: sample } = loadData('sample')
+    const busy = sample.find((training) => training.title === 'Sample: Management briefing')
+    renderDashboard({ events, trainings: sample, clashes: new Map(busy ? [[busy.id, 'peak' as const]] : []) })
+    expect(
+      screen
+        .getAllByRole('listitem')
+        .some((item) => item.textContent?.startsWith('Sat 12 Jun · 09:00 to 10:00 · Sample: Management briefing · Management · Peak day')),
+    ).toBe(true)
+  })
+
+  it('says so when no session is on a busy day', () => {
+    renderDashboard({ events, trainings, clashes: new Map() })
+    expect(screen.getByText('No training on High or Peak days.')).toBeInTheDocument()
   })
 })

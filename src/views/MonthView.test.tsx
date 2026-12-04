@@ -1,8 +1,23 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Gap } from '../domain/gaps'
-import type { CalendarEvent } from '../domain/types'
+import type { CalendarEvent, Training } from '../domain/types'
 import { MonthView } from './MonthView'
+
+function makeTraining(overrides: Partial<Training> & { id: string }): Training {
+  return {
+    title: 'Sample: Briefing',
+    department: 'FOH',
+    trainer: 'Sample Trainer',
+    date: '2027-03-10',
+    start_time: '10:00',
+    end_time: '11:00',
+    attendees: [],
+    mandatory: false,
+    status: 'planned',
+    ...overrides,
+  }
+}
 
 function makeEvent(overrides: Partial<CalendarEvent> & { id: string }): CalendarEvent {
   return {
@@ -21,12 +36,14 @@ function renderMonth(overrides: Partial<Parameters<typeof MonthView>[0]> = {}) {
   const props = {
     month: 2,
     events: [] as CalendarEvent[],
-    trainings: [],
+    trainings: [] as Training[],
     gaps: [] as Gap[],
     gapMinDays: 5,
+    clashes: new Map<string, 'high' | 'peak'>(),
     onMonthChange: vi.fn(),
     onOpenWeek: vi.fn(),
     onOpenEvent: vi.fn(),
+    onOpenTraining: vi.fn(),
     ...overrides,
   }
   render(<MonthView {...props} />)
@@ -57,9 +74,11 @@ describe('MonthView', () => {
         trainings={[]}
         gaps={[]}
         gapMinDays={5}
+        clashes={new Map()}
         onMonthChange={vi.fn()}
         onOpenWeek={vi.fn()}
         onOpenEvent={vi.fn()}
+        onOpenTraining={vi.fn()}
       />,
     )
     expect(screen.getByRole('button', { name: 'Previous month' })).toBeDisabled()
@@ -71,9 +90,11 @@ describe('MonthView', () => {
         trainings={[]}
         gaps={[]}
         gapMinDays={5}
+        clashes={new Map()}
         onMonthChange={vi.fn()}
         onOpenWeek={vi.fn()}
         onOpenEvent={vi.fn()}
+        onOpenTraining={vi.fn()}
       />,
     )
     expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled()
@@ -83,6 +104,14 @@ describe('MonthView', () => {
     const props = renderMonth()
     fireEvent.click(screen.getByRole('button', { name: 'Open week of Wednesday 17 March' }))
     expect(props.onOpenWeek).toHaveBeenCalledWith('2027-03-17')
+  })
+
+  it('marks a training on a busy day as a clash and opens it', () => {
+    const training = makeTraining({ id: 'b', date: '2027-03-10' })
+    const props = renderMonth({ trainings: [training], clashes: new Map([['b', 'peak']]) })
+    expect(screen.getByText('! 10:00 Sample: Briefing')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Sample: Briefing, FOH, 10:00 to 11:00, 10 March, clash: Peak day/ }))
+    expect(props.onOpenTraining).toHaveBeenCalledWith('b')
   })
 
   it('opens an event from its chip', () => {

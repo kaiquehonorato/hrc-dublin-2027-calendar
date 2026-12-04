@@ -4,10 +4,12 @@ import { EventChip } from '../components/EventChip'
 import { dayDropId, type DropData } from '../components/dragDrop'
 import { IMPACT_HEAT } from '../components/poster/impactStyles'
 import { MonthNav } from '../components/MonthNav'
+import { TrainingChip } from '../components/TrainingChip'
 import { eventsOnDay, formatDayLong, isInYear, monthWeeks, trainingsOnDay, weekDays } from '../domain/calendar'
 import { gapOn, type Gap } from '../domain/gaps'
 import { MONTH_NAMES, WEEKDAY_SHORT } from '../domain/labels'
 import { dayImpact } from '../domain/poster'
+import type { ClashLevel } from '../domain/training'
 import type { CalendarEvent, Training } from '../domain/types'
 
 /** Events shown in a day cell before the "+n more" line. */
@@ -20,9 +22,12 @@ interface MonthViewProps {
   trainings: Training[]
   gaps: Gap[]
   gapMinDays: number
+  /** Sessions on a High or Peak day, by id. */
+  clashes: ReadonlyMap<string, ClashLevel>
   onMonthChange: (month: number) => void
   onOpenWeek: (iso: string) => void
   onOpenEvent: (id: string) => void
+  onOpenTraining: (id: string) => void
 }
 
 /** A month as a grid of weeks, with event chips, trainings and opportunity tags. */
@@ -32,9 +37,11 @@ export function MonthView({
   trainings,
   gaps,
   gapMinDays,
+  clashes,
   onMonthChange,
   onOpenWeek,
   onOpenEvent,
+  onOpenTraining,
 }: MonthViewProps) {
   const title = `${MONTH_NAMES[month]} 2027`
   const cells = monthWeeks(month).flatMap((monday) => weekDays(monday))
@@ -62,9 +69,11 @@ export function MonthView({
               iso={iso}
               events={events}
               trainings={trainings}
+              clashes={clashes}
               gap={gapOn(gaps, iso)}
               onOpenWeek={onOpenWeek}
               onOpenEvent={onOpenEvent}
+              onOpenTraining={onOpenTraining}
             />
           )
         })}
@@ -81,13 +90,15 @@ interface MonthDayCellProps {
   iso: string
   events: CalendarEvent[]
   trainings: Training[]
+  clashes: ReadonlyMap<string, ClashLevel>
   gap: Gap | undefined
   onOpenWeek: (iso: string) => void
   onOpenEvent: (id: string) => void
+  onOpenTraining: (id: string) => void
 }
 
 /** One day of the month: a drop target holding the heat strip, the day button, chips and trainings. */
-function MonthDayCell({ iso, events, trainings, gap, onOpenWeek, onOpenEvent }: MonthDayCellProps) {
+function MonthDayCell({ iso, events, trainings, clashes, gap, onOpenWeek, onOpenEvent, onOpenTraining }: MonthDayCellProps) {
   const data: DropData = { iso }
   const { setNodeRef, isOver } = useDroppable({ id: dayDropId(iso), data })
   const impact = dayImpact(events, iso)
@@ -136,8 +147,13 @@ function MonthDayCell({ iso, events, trainings, gap, onOpenWeek, onOpenEvent }: 
       {dayTrainings.length > 0 && (
         <ul aria-label="Trainings" className="flex flex-col gap-0.5">
           {dayTrainings.map((training) => (
-            <li key={training.id} className="truncate bg-training px-1 text-xs text-ink">
-              {`${training.start_time} ${training.title}`}
+            <li key={training.id} className="min-w-0">
+              <TrainingChip
+                training={training}
+                clash={clashes.get(training.id)}
+                label={`${training.start_time} ${training.title}`}
+                onOpen={onOpenTraining}
+              />
             </li>
           ))}
         </ul>

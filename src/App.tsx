@@ -5,6 +5,7 @@ import { DataWarnings } from './components/DataWarnings'
 import { EditBar } from './components/EditBar'
 import { EventDrawer } from './components/EventDrawer'
 import { FilterBar } from './components/FilterBar'
+import { TrainingDrawer } from './components/TrainingDrawer'
 import { historyShortcut, isTextField } from './components/shortcuts'
 import { newId, nowIso } from './data/clock'
 import { dataSourceFromSearch, loadData } from './data/loadData'
@@ -14,11 +15,13 @@ import { isFiltering, filterEvents, type EventFilters } from './domain/filters'
 import { findGaps, quietWeekends } from './domain/gaps'
 import { editorReducer, initEditor, liveRows, type Change } from './domain/history'
 import { IMPACT_LABEL } from './domain/labels'
-import { trainingClash } from './domain/training'
-import { moveTraining } from './domain/trainingEdits'
+import { trainingClash, trainingClashes } from './domain/training'
+import { addTrainingChange, deleteTrainingChange, editTrainingChange, moveTraining } from './domain/trainingEdits'
+import { duplicateDraft, draftFromTraining, newTrainingDraft, type TrainingDraft } from './domain/trainingForm'
 import type { CalendarEvent, Department, Training } from './domain/types'
 import { Dashboard } from './views/Dashboard'
 import { MonthView } from './views/MonthView'
+import { TrainingView } from './views/TrainingView'
 import { WeekView } from './views/WeekView'
 import { YearPoster } from './views/YearPoster'
 import {
@@ -36,6 +39,9 @@ import {
 /** What the drawer shows: an existing event, or a blank form with the id the new event will get. */
 type DrawerState = { mode: 'edit'; event: CalendarEvent } | { mode: 'new'; id: string; draft: EventDraft }
 
+/** The training drawer: an existing session, or a blank (or duplicated) form with the id the new session will get. */
+type TrainingDrawerState = { mode: 'edit'; training: Training } | { mode: 'new'; id: string; draft: TrainingDraft }
+
 function App() {
   // Loaded inside the component, so the ErrorBoundary also covers the loader.
   const data = useMemo(() => loadData(dataSourceFromSearch(window.location.search)), [])
@@ -43,6 +49,7 @@ function App() {
   // Every edit goes through the history, so it can be undone. Local only until Phase 6.
   const [editor, dispatch] = useReducer(editorReducer, data, (loaded) => initEditor(loaded.events, loaded.trainings))
   const [drawer, setDrawer] = useState<DrawerState | null>(null)
+  const [trainingDrawer, setTrainingDrawer] = useState<TrainingDrawerState | null>(null)
   const [notice, setNotice] = useState('')
 
   // The URL holds the screen, so a reload or a shared link opens the same view. replaceState keeps typing out of the
@@ -55,6 +62,8 @@ function App() {
 
   const events = useMemo(() => liveRows(editor.events), [editor.events])
   const trainings = useMemo(() => liveRows(editor.trainings), [editor.trainings])
+  // Clashes use every live event, so a filter never hides one.
+  const clashes = useMemo(() => trainingClashes(events, trainings), [events, trainings])
   const shown = useMemo(() => filterEvents(events, state.filters), [events, state.filters])
   // Gaps and quiet weekends always use every event, so filters never invent quiet days.
   const gaps = useMemo(() => findGaps(events, state.gapMinDays), [events, state.gapMinDays])
@@ -80,7 +89,7 @@ function App() {
   // Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z, except in text fields and while the drawer is open.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (drawer) return
+      if (drawer || trainingDrawer) return
       const action = historyShortcut(event, isTextField(event.target))
       if (!action) return
       event.preventDefault()
@@ -122,6 +131,27 @@ function App() {
     if (result.ok) commit(result.change, withClash(result.change.label, result.moved))
     else if (result.reason === 'outside-2027') setNotice(`${training.title} can't move outside 2027`)
   }
+  const openTraining = (id: string) => {
+    const training = trainings.find((candidate) => candidate.id === id)
+    if (training) setTrainingDrawer({ mode: 'edit', training })
+  }
+  const openNewTraining = (iso: string, department: Department | undefined) =>
+    setTrainingDrawer({ mode: 'new', id: newId(), draft: newTrainingDraft(iso, department) })
+  const duplicateTraining = (id: string) => {
+    const training = trainings.find((candidate) => candidate.id === id)
+    if (training) setTrainingDrawer({ mode: 'new', id: newId(), draft: duplicateDraft(training) })
+  }
+  const handleSaveTraining = (saved: Training) => {
+    const change =
+      trainingDrawer?.mode === 'edit' ? editTrainingChange(trainingDrawer.training, saved) : addTrainingChange(saved)
+    commit(change, withClash(change.label, saved))
+    setTrainingDrawer(null)
+  }
+  const handleDeleteTraining = () => {
+    if (trainingDrawer?.mode !== 'edit') return
+    commit(deleteTrainingChange(trainingDrawer.training, nowIso()))
+    setTrainingDrawer(null)
+  }
   const handleSave = (saved: CalendarEvent) => {
     commit(drawer?.mode === 'edit' ? editEventChange(drawer.event, saved) : addEventChange(saved))
     setDrawer(null)
@@ -160,7 +190,13 @@ function App() {
         />
 
         {state.view === 'year' && (
-          <YearPoster events={shown} trainings={trainings} isSample={data.isSample} onOpenEvent={openEvent} />
+          <YearPoster
+            events={shown}
+            trainings={trainings}
+            clashes={clashes}
+            isSample={data.isSample}
+            onOpenEvent={openEvent}
+          />
         )}
         {state.view === 'month' && (
           <MonthView
@@ -169,9 +205,11 @@ function App() {
             trainings={trainings}
             gaps={gaps}
             gapMinDays={state.gapMinDays}
+            clashes={clashes}
             onMonthChange={(month) => setState((current) => changeMonth(current, month))}
             onOpenWeek={showWeek}
             onOpenEvent={openEvent}
+            onOpenTraining={openTraining}
           />
         )}
         {state.view === 'week' && (
@@ -180,8 +218,24 @@ function App() {
             events={shown}
             trainings={trainings}
             gaps={gaps}
+            clashes={clashes}
             onWeekChange={(week) => setState((current) => changeWeek(current, week))}
             onOpenEvent={openEvent}
+            onOpenTraining={openTraining}
+          />
+        )}
+        {state.view === 'training' && (
+          <TrainingView
+            month={state.month}
+            events={events}
+            trainings={trainings}
+            clashes={clashes}
+            department={state.department}
+            onMonthChange={(month) => setState((current) => changeMonth(current, month))}
+            onDepartmentChange={(department) => setState((current) => ({ ...current, department }))}
+            onOpenTraining={openTraining}
+            onAddTraining={openNewTraining}
+            onDuplicateTraining={duplicateTraining}
           />
         )}
         {state.view === 'dashboard' && (
@@ -191,9 +245,12 @@ function App() {
             gaps={gaps}
             gapMinDays={state.gapMinDays}
             quietWeekends={weekends}
+            trainings={trainings}
+            clashes={clashes}
             onGapMinDaysChange={(gapMinDays) => setState((current) => ({ ...current, gapMinDays }))}
             onOpenWeek={showWeek}
             onAddFuture={(iso) => openNew(iso, 'future')}
+            onOpenTraining={openTraining}
           />
         )}
       </CalendarDnd>
@@ -207,6 +264,20 @@ function App() {
           onSave={handleSave}
           onDelete={drawer.mode === 'edit' ? handleDelete : undefined}
           onClose={() => setDrawer(null)}
+        />
+      )}
+
+      {trainingDrawer && (
+        <TrainingDrawer
+          key={trainingDrawer.mode === 'edit' ? trainingDrawer.training.id : trainingDrawer.id}
+          heading={trainingDrawer.mode === 'edit' ? 'Edit training' : 'New training'}
+          initial={trainingDrawer.mode === 'edit' ? draftFromTraining(trainingDrawer.training) : trainingDrawer.draft}
+          base={trainingDrawer.mode === 'edit' ? trainingDrawer.training : { id: trainingDrawer.id }}
+          events={events}
+          trainings={trainings}
+          onSave={handleSaveTraining}
+          onDelete={trainingDrawer.mode === 'edit' ? handleDeleteTraining : undefined}
+          onClose={() => setTrainingDrawer(null)}
         />
       )}
     </main>

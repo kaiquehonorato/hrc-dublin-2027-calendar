@@ -95,3 +95,48 @@ describe('App editing', () => {
     )
   })
 })
+
+describe('App training', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/?sample&view=training&month=6')
+  })
+
+  it('moves a session to a quieter day from its drawer, and undoes it', () => {
+    render(<App />)
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sample: Management briefing, Management, 09:00 to 10:00, 12 June, clash: Peak day' }),
+    )
+    const dialog = screen.getByRole('dialog', { name: 'Edit training' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Thu 10 Jun' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(screen.getByText('Edited Sample: Management briefing')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Sample: Management briefing, Management, 09:00 to 10:00, 12 June, clash: Peak day' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Sample: Management briefing, Management, 09:00 to 10:00, 10 June' }),
+    ).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'z', ctrlKey: true })
+    expect(screen.getByText('Undone: Edited Sample: Management briefing')).toBeInTheDocument()
+  })
+
+  it('adds a session on the first of the month', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Add training' }))
+    const dialog = screen.getByRole('dialog', { name: 'New training' })
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Title' }), { target: { value: 'Sample: Refresher' } })
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Trainer' }), { target: { value: 'Sample Trainer' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    const edit = screen.getByRole('button', { name: 'Edit Sample: Refresher, Tuesday 1 June' })
+    expect(edit.closest('tr')).toHaveTextContent('Tue 1 Jun')
+  })
+
+  it('duplicates a session as a planned copy', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Duplicate Sample: Management briefing, Saturday 12 June' }))
+    const dialog = screen.getByRole('dialog', { name: 'New training' })
+    expect(within(dialog).getByRole('textbox', { name: 'Title' })).toHaveValue('Sample: Management briefing')
+    expect(within(dialog).getByRole('combobox', { name: 'Status' })).toHaveValue('planned')
+  })
+})
+

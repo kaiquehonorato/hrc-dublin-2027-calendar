@@ -1,4 +1,5 @@
 import { format } from 'date-fns'
+import { IMPACT_LABEL } from '../../domain/labels'
 import {
   BAND_ROW,
   POSTER_YEAR,
@@ -6,15 +7,18 @@ import {
   trainingDescription,
   trainingsByDay,
 } from '../../domain/poster'
+import type { ClashLevel } from '../../domain/training'
 import type { Training } from '../../domain/types'
 
 interface TrainingBandProps {
   month: number
   trainings: Training[]
+  /** Sessions on a High or Peak day, by id. A day with any of them is drawn as a clash. */
+  clashes: ReadonlyMap<string, ClashLevel>
 }
 
-/** The training band: one tick per day with training, on the last grid row of the month. */
-export function TrainingBand({ month, trainings }: TrainingBandProps) {
+/** The training band: one tick per day with training, on the last grid row of the month. A clash turns the tick orange. */
+export function TrainingBand({ month, trainings, clashes }: TrainingBandProps) {
   const monthName = format(new Date(POSTER_YEAR, month, 1), 'MMMM')
   const offset = monthOffset(month)
   const days = [...trainingsByDay(trainings, month).entries()].sort(([a], [b]) => a - b)
@@ -25,11 +29,17 @@ export function TrainingBand({ month, trainings }: TrainingBandProps) {
       className="poster-columns poster-month-rows pointer-events-none absolute inset-0 grid"
     >
       {days.map(([day, dayTrainings]) => {
-        const description = dayTrainings.map(trainingDescription).join('; ')
+        const description = dayTrainings
+          .map((training) => {
+            const clash = clashes.get(training.id)
+            return clash ? `${trainingDescription(training)}, clash: ${IMPACT_LABEL[clash]} day` : trainingDescription(training)
+          })
+          .join('; ')
+        const clashing = dayTrainings.some((training) => clashes.has(training.id))
         return (
           <li
             key={day}
-            className="pointer-events-auto rounded-sm bg-training"
+            className={`pointer-events-auto rounded-sm ${clashing ? 'bg-alert' : 'bg-training'}`}
             style={{ gridColumn: offset + day + 1, gridRow: BAND_ROW }}
           >
             <span

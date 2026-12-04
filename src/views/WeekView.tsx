@@ -2,6 +2,7 @@ import { useDraggable, useDroppable } from '@dnd-kit/core'
 import { parseISO } from 'date-fns'
 import { dayDropId, type DragData, type DropData } from '../components/dragDrop'
 import { IMPACT_BORDER, IMPACT_FILL, IMPACT_HEAT } from '../components/poster/impactStyles'
+import { TrainingChip } from '../components/TrainingChip'
 import {
   FIRST_WEEK,
   LAST_WEEK,
@@ -16,6 +17,7 @@ import {
 import { gapOn, type Gap } from '../domain/gaps'
 import { CATEGORY_LABEL, IMPACT_LABEL } from '../domain/labels'
 import { dayImpact } from '../domain/poster'
+import type { ClashLevel } from '../domain/training'
 import type { CalendarEvent, Training } from '../domain/types'
 
 interface WeekViewProps {
@@ -24,12 +26,15 @@ interface WeekViewProps {
   events: CalendarEvent[]
   trainings: Training[]
   gaps: Gap[]
+  /** Sessions on a High or Peak day, by id. */
+  clashes: ReadonlyMap<string, ClashLevel>
   onWeekChange: (weekStart: string) => void
   onOpenEvent: (id: string) => void
+  onOpenTraining: (id: string) => void
 }
 
 /** Seven day columns, each with its event cards and trainings. */
-export function WeekView({ weekStart, events, trainings, gaps, onWeekChange, onOpenEvent }: WeekViewProps) {
+export function WeekView({ weekStart, events, trainings, gaps, clashes, onWeekChange, onOpenEvent, onOpenTraining }: WeekViewProps) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -77,8 +82,10 @@ export function WeekView({ weekStart, events, trainings, gaps, onWeekChange, onO
               weekend={weekend}
               events={events}
               trainings={trainings}
+              clashes={clashes}
               gap={gapOn(gaps, iso)}
               onOpenEvent={onOpenEvent}
+              onOpenTraining={onOpenTraining}
             />
           )
         })}
@@ -93,12 +100,14 @@ interface WeekDayProps {
   weekend: boolean
   events: CalendarEvent[]
   trainings: Training[]
+  clashes: ReadonlyMap<string, ClashLevel>
   gap: Gap | undefined
   onOpenEvent: (id: string) => void
+  onOpenTraining: (id: string) => void
 }
 
 /** One day of 2027 as a column: a drop target with its event cards and trainings. */
-function WeekDay({ iso, headingId, weekend, events, trainings, gap, onOpenEvent }: WeekDayProps) {
+function WeekDay({ iso, headingId, weekend, events, trainings, clashes, gap, onOpenEvent, onOpenTraining }: WeekDayProps) {
   const data: DropData = { iso }
   const { setNodeRef, isOver } = useDroppable({ id: dayDropId(iso), data })
   const impact = dayImpact(events, iso)
@@ -125,9 +134,13 @@ function WeekDay({ iso, headingId, weekend, events, trainings, gap, onOpenEvent 
       ))}
 
       {dayTrainings.map((training) => (
-        <p key={training.id} className="bg-training px-2 py-1 text-xs text-ink">
-          {`${training.start_time} to ${training.end_time} · ${training.title} · ${training.department}`}
-        </p>
+        <TrainingChip
+          key={training.id}
+          training={training}
+          clash={clashes.get(training.id)}
+          label={`${training.start_time} to ${training.end_time} · ${training.title} · ${training.department}`}
+          onOpen={onOpenTraining}
+        />
       ))}
     </section>
   )

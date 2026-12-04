@@ -10,6 +10,7 @@ import {
   layoutMonth,
   monthOffset,
 } from '../../domain/poster'
+import type { ClashLevel } from '../../domain/training'
 import type { CalendarEvent, Impact, Training } from '../../domain/types'
 import { dayDropId, type DropData } from '../dragDrop'
 import { EventBar } from './EventBar'
@@ -20,6 +21,7 @@ interface MonthRowProps {
   month: number
   events: CalendarEvent[]
   trainings: Training[]
+  clashes: ReadonlyMap<string, ClashLevel>
   onOpenEvent: (id: string) => void
 }
 
@@ -27,7 +29,7 @@ interface MonthRowProps {
  * One month as a grid: day cells underneath, event bars and the training band on top.
  * Rows: day numbers, three event lanes, training band.
  */
-export function MonthRow({ month, events, trainings, onOpenEvent }: MonthRowProps) {
+export function MonthRow({ month, events, trainings, clashes, onOpenEvent }: MonthRowProps) {
   const monthStart = new Date(POSTER_YEAR, month, 1)
   const monthName = format(monthStart, 'MMMM')
   const shortName = format(monthStart, 'MMM').toUpperCase()
@@ -73,7 +75,7 @@ export function MonthRow({ month, events, trainings, onOpenEvent }: MonthRowProp
           </li>
         ))}
       </ul>
-      <TrainingBand month={month} trainings={trainings} />
+      <TrainingBand month={month} trainings={trainings} clashes={clashes} />
     </section>
   )
 }

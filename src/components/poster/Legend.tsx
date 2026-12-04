@@ -64,6 +64,10 @@ export function Legend({ isSample }: LegendProps) {
             label="Session"
             swatch={<span className="block h-poster-lane w-poster-band rounded-sm bg-training" />}
           />
+          <LegendItem
+            label="Clash"
+            swatch={<span className="block h-poster-lane w-poster-band rounded-sm bg-alert" />}
+          />
         </LegendGroup>
         <LegendGroup heading="Weekend">
           <LegendItem

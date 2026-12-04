@@ -22,8 +22,10 @@ function renderWeek(overrides: Partial<Parameters<typeof WeekView>[0]> = {}) {
     events: [] as CalendarEvent[],
     trainings: [] as Training[],
     gaps: [],
+    clashes: new Map<string, 'high' | 'peak'>(),
     onWeekChange: vi.fn(),
     onOpenEvent: vi.fn(),
+    onOpenTraining: vi.fn(),
     ...overrides,
   }
   render(<WeekView {...props} />)
@@ -88,5 +90,26 @@ describe('WeekView', () => {
       ],
     })
     expect(screen.getByText('10:00 to 11:30 · Allergen refresher · FOH')).toBeInTheDocument()
+  })
+
+  it('marks a training on a busy day as a clash and opens it', () => {
+    const training: Training = {
+      id: 'c',
+      title: 'Sample: Allergen refresher',
+      department: 'FOH',
+      trainer: 'Sample Trainer',
+      date: '2027-03-16',
+      start_time: '10:00',
+      end_time: '11:30',
+      attendees: [],
+      mandatory: false,
+      status: 'planned',
+    }
+    const props = renderWeek({ trainings: [training], clashes: new Map([['c', 'high']]) })
+    expect(screen.getByText('! 10:00 to 11:30 · Sample: Allergen refresher · FOH')).toBeInTheDocument()
+    fireEvent.click(
+      screen.getByRole('button', { name: /Sample: Allergen refresher, FOH, 10:00 to 11:30, 16 March, clash: High day/ }),
+    )
+    expect(props.onOpenTraining).toHaveBeenCalledWith('c')
   })
 })

@@ -4,7 +4,8 @@ import { dashboardStats } from '../domain/dashboard'
 import { GAP_MIN_DAY_OPTIONS, type Gap } from '../domain/gaps'
 import { CATEGORY_LABEL, IMPACT_LABEL, MONTH_NAMES } from '../domain/labels'
 import { formatDateRange } from '../domain/poster'
-import type { CalendarEvent } from '../domain/types'
+import { clashingTrainings, departmentHours, type ClashLevel } from '../domain/training'
+import type { CalendarEvent, Training } from '../domain/types'
 import { IMPACT_FILL } from '../components/poster/impactStyles'
 
 /** Titles listed per busiest day before "+n more". */
@@ -20,10 +21,15 @@ interface DashboardProps {
   gaps: Gap[]
   gapMinDays: number
   quietWeekends: string[]
+  /** Live trainings: the hours and the busy-day list use them. Not filtered. */
+  trainings: Training[]
+  /** Sessions on a High or Peak day, by id. */
+  clashes: ReadonlyMap<string, ClashLevel>
   onGapMinDaysChange: (days: number) => void
   onOpenWeek: (iso: string) => void
   /** Opens a placeholder form on the day. */
   onAddFuture: (iso: string) => void
+  onOpenTraining: (id: string) => void
 }
 
 const SECTION_HEADING = 'font-display text-lg uppercase tracking-widest text-gold'
@@ -41,12 +47,17 @@ export function Dashboard({
   gaps,
   gapMinDays,
   quietWeekends,
+  trainings,
+  clashes,
   onGapMinDaysChange,
   onOpenWeek,
   onAddFuture,
+  onOpenTraining,
 }: DashboardProps) {
   const stats = useMemo(() => dashboardStats(events), [events])
   const quietDays = gaps.reduce((sum, gap) => sum + gap.days, 0)
+  const hours = useMemo(() => departmentHours(trainings), [trainings])
+  const busyTraining = useMemo(() => clashingTrainings(trainings, clashes), [trainings, clashes])
 
   return (
     <section className="flex flex-col gap-8">
@@ -159,6 +170,57 @@ export function Dashboard({
             </li>
           ))}
         </ul>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <h2 className={SECTION_HEADING}>Training hours by department</h2>
+        <table className="w-full max-w-md text-sm">
+          <thead>
+            <tr className="text-left text-bone/70">
+              <th scope="col" className="py-1 font-normal">Department</th>
+              <th scope="col" className="py-1 font-normal">Sessions</th>
+              <th scope="col" className="py-1 font-normal">Hours</th>
+            </tr>
+          </thead>
+          <tbody>
+            {hours.map((row) => (
+              <tr key={row.department} className="border-t border-line">
+                <th scope="row" className="py-1 text-left font-normal">{row.department}</th>
+                <td className="py-1 tabular-nums">{row.sessions}</td>
+                <td className="py-1 tabular-nums">{Math.round(row.hours * 10) / 10}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <h2 className={SECTION_HEADING}>Training on busy days</h2>
+        {busyTraining.length > 0 ? (
+          <ol className="flex flex-col gap-2">
+            {busyTraining.map((training) => {
+              const clash = clashes.get(training.id)
+              return (
+                <li key={training.id} className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className="tabular-nums">
+                    {`${formatDayShort(training.date)} · ${training.start_time} to ${training.end_time} · ${training.title} · ${training.department} · `}
+                  </span>
+                  {clash && <span className="text-alert">{`${IMPACT_LABEL[clash]} day`}</span>}
+                  <button
+                    type="button"
+                    aria-label={`Edit ${training.title}, ${formatDayLong(training.date)}`}
+                    onClick={() => onOpenTraining(training.id)}
+                    className={OPEN_WEEK_BUTTON}
+                  >
+                    Edit
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+        ) : (
+          <p>No training on High or Peak days.</p>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">
