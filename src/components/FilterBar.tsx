@@ -20,7 +20,7 @@ function Switch({ label, on, onToggle }: { label: string; on: boolean; onToggle:
       aria-checked={on}
       onClick={onToggle}
       className={`border px-2 py-1 text-sm focus-visible:outline-2 focus-visible:outline-gold ${
-        on ? 'border-gold bg-gold/15 text-gold' : 'border-line text-bone/50 line-through hover:text-bone'
+        on ? 'border-gold bg-gold/15 text-gold' : 'border-line text-bone/70 line-through hover:text-bone'
       }`}
     >
       {label}
@@ -91,7 +91,7 @@ export function FilterBar({ filters, onChange, shownCount, totalCount }: FilterB
           placeholder="Search title or venue"
           value={filters.query}
           onChange={(event) => onChange({ ...filters, query: event.target.value })}
-          className="w-64 border border-line bg-panel px-2 py-1 text-sm text-bone placeholder:text-bone/50 focus-visible:outline-2 focus-visible:outline-gold"
+          className="w-64 border border-line bg-panel px-2 py-1 text-sm text-bone placeholder:text-bone/70 focus-visible:outline-2 focus-visible:outline-gold"
         />
         <button
           type="button"

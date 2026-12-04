@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { View } from '../views/viewState'
+import { ThemeToggle } from './ThemeToggle'
 
 interface AppBarProps {
   view: View
@@ -21,7 +22,8 @@ const VIEW_BUTTONS: { view: View; label: string }[] = [
 ]
 
 /**
- * Top bar: the brand, the view switcher and the sample tag. The poster header
+ * Top bar: the brand, the view switcher, the sample tag, then at the right the
+ * white mode toggle (Phase 8), the print controls and the account. The poster header
  * owns the page's only h1 and logo, so the brand here is a paragraph.
  */
 export function AppBar({ view, onViewChange, isSample, children, account }: AppBarProps) {
@@ -39,7 +41,7 @@ export function AppBar({ view, onViewChange, isSample, children, account }: AppB
                   aria-current={current ? 'page' : undefined}
                   onClick={() => onViewChange(item.view)}
                   className={`px-3 py-1.5 font-display text-sm uppercase tracking-widest focus-visible:outline-2 focus-visible:outline-gold ${
-                    current ? 'bg-gold text-ink' : 'border border-line text-bone/80 hover:text-gold'
+                    current ? 'bg-gold text-on-accent' : 'border border-line text-bone/80 hover:text-gold'
                   }`}
                 >
                   {item.label}
@@ -52,6 +54,7 @@ export function AppBar({ view, onViewChange, isSample, children, account }: AppB
       {isSample && (
         <span className="border border-gold px-2 py-0.5 text-xs uppercase tracking-widest text-gold">Sample data</span>
       )}
+      <ThemeToggle />
       {children}
       {account}
     </header>

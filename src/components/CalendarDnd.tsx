@@ -93,7 +93,7 @@ export function CalendarDnd({ events, trainings, onMoveEvent, onMoveTraining, on
           </div>
         )}
         {active?.kind === 'future' && (
-          <div className="w-max rounded-sm border border-dotted border-gold bg-ink px-1 text-xs italic text-gold-soft">
+          <div className="w-max rounded-sm border border-dotted border-gold bg-page px-1 text-xs italic text-gold-soft">
             Future event
           </div>
         )}

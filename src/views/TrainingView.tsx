@@ -114,7 +114,7 @@ export function TrainingView({
                     className={`min-w-12 px-1 font-normal print:min-w-0 print:px-0 ${weekday >= 6 ? 'bg-weekend' : ''}`}
                   >
                     <span className="block tabular-nums">{parseISO(iso).getDate()}</span>
-                    <span aria-hidden="true" className="block text-xs text-bone/60">
+                    <span aria-hidden="true" className="block text-xs text-bone/70">
                       {WEEKDAY_LETTERS[weekday - 1]}
                     </span>
                   </th>

@@ -39,13 +39,13 @@ export function TrainingBand({ month, trainings, clashes }: TrainingBandProps) {
         return (
           <li
             key={day}
-            className={`pointer-events-auto rounded-sm ${clashing ? 'bg-alert' : 'bg-training'}`}
+            className={`pointer-events-auto rounded-sm ${clashing ? 'bg-alert text-on-accent' : 'bg-training text-ink'}`}
             style={{ gridColumn: offset + day + 1, gridRow: BAND_ROW }}
           >
             <span
               aria-hidden="true"
               title={description}
-              className="flex h-full w-full items-center justify-center text-poster-tick leading-none font-semibold text-ink tabular-nums"
+              className="flex h-full w-full items-center justify-center text-poster-tick leading-none font-semibold tabular-nums"
             >
               {dayTrainings.length > 1 ? dayTrainings.length : null}
             </span>

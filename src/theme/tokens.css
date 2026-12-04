@@ -15,6 +15,8 @@
   --color-gold-deep: #a97a36;
 
   --color-bone: #f5f1e8;
+  /* Text on gold and alert fills (Phase 8): ink here, white in the light palette, where gold and alert are dark. */
+  --color-on-accent: #0a0a0a;
 
   --color-impact-low: #352e21;
   --color-impact-medium: #6c5b3f;
@@ -55,22 +57,47 @@
 }
 
 /*
- * Light, ink-saving palette for A4 and A3 prints (user, R5): white paper, dark
- * text, gold shades for impact. Ink stays dark, because it is the text colour on
- * gold, training and alert fills. Contrast on white: bone 17:1, gold 5.4:1,
- * gold-soft 7.4:1, alert 4.4:1 (ink on alert 4.5:1).
- * The A1 poster keeps black and gold (Phase 7): App.tsx marks <main> with
- * data-paper="A1", and this palette then stays off.
+ * light: the light palette is on (Phase 8). Two places:
+ * - on screen in white mode: data-theme="light" on <html> (src/theme/theme.ts);
+ * - in print on every paper but the A1 poster, whatever the screen shows: App.tsx
+ *   puts the paper on <html> as data-paper. A1 keeps black and gold (Phase 7).
+ * Plain attribute selectors, so a browser without :has() still prints A4 light.
+ * Use it as a variant too (light:bg-ink), for what only the light palette needs.
  */
-@media print {
-  :root:not(:has(main[data-paper='A1'])) {
+@custom-variant light {
+  @media screen {
+    &:where([data-theme='light'], [data-theme='light'] *) {
+      @slot;
+    }
+  }
+  @media print {
+    &:where(:root:not([data-paper='A1']), :root:not([data-paper='A1']) *) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * The light palette, defined once: white mode on screen and the ink-saving A4
+ * and A3 prints (user, R5) share it. White paper, dark text, gold shades for
+ * impact. Ink stays dark, because it is the text colour on the impact and
+ * training fills; text on gold and alert fills is on-accent (white here).
+ * Every text reaches WCAG AA on screen (e2e/contrast.spec.ts). On white: bone
+ * 17:1, gold 6.0:1 (4.9:1 on its 15 % tint and on weekend grey), gold-soft
+ * 7.4:1, alert 5.6:1 (4.6:1 on weekend grey), white on alert 5.6:1. Gold and
+ * alert were #8a6420 and #cf4f2b until Phase 8: under 4.5:1 on tints and white.
+ * Muted text is bone at 70 % at least: lower fails on white.
+ */
+:root {
+  @variant light {
     --color-page: #ffffff;
     --color-panel: #ffffff;
     --color-line: #d4d4d4;
     /* Stronger than the first #f0f0f0 (Phase 7 print proof). */
     --color-weekend: #e8e8e8;
     --color-bone: #1a1a1a;
-    --color-gold: #8a6420;
+    --color-on-accent: #ffffff;
+    --color-gold: #805d1d;
     --color-gold-soft: #6f5019;
     --color-gold-deep: #6f5019;
     --color-impact-low: #f2e8d2;
@@ -78,6 +105,6 @@
     --color-impact-high: #d6b675;
     --color-impact-peak: #c79a46;
     --color-gap: #8a8a8a;
-    --color-alert: #cf4f2b;
+    --color-alert: #b5401c;
   }
 }

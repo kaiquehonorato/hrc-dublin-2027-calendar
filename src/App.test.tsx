@@ -257,3 +257,16 @@ describe('App switches, Day view and printing', () => {
   })
 })
 
+
+describe('App paper', () => {
+  beforeEach(() => window.history.replaceState(null, '', '/?sample'))
+
+  it('puts the paper on <html>, where tokens.css keeps the A1 poster black and gold in print (Phase 8)', () => {
+    const { unmount } = render(<App data={loadSampleData()} />)
+    expect(document.documentElement.dataset.paper).toBe('A4')
+    fireEvent.change(screen.getByRole('combobox', { name: 'Paper' }), { target: { value: 'A1' } })
+    expect(document.documentElement.dataset.paper).toBe('A1')
+    unmount()
+    expect(document.documentElement).not.toHaveAttribute('data-paper')
+  })
+})

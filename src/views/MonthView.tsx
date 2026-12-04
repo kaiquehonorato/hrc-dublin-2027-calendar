@@ -50,7 +50,7 @@ export function MonthView({
     <section className="flex flex-col gap-3">
       <MonthNav title={title} month={month} onMonthChange={onMonthChange} />
 
-      <ul className="grid grid-cols-7 gap-1 text-xs uppercase tracking-widest text-bone/60">
+      <ul className="grid grid-cols-7 gap-1 text-xs uppercase tracking-widest text-bone/70">
         {WEEKDAY_SHORT.map((name) => (
           <li key={name} className="px-1">
             {name}

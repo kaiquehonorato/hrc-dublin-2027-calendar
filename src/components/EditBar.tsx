@@ -54,7 +54,7 @@ export function EditBar({
           {notice}
         </p>
       </div>
-      <p className="text-xs text-bone/60">
+      <p className="text-xs text-bone/70">
         {isLive
           ? 'Drag events to move them. Every change is saved for the whole team as you make it.'
           : isSample

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { AccountBar } from './components/AccountBar'
 import { AppBar } from './components/AppBar'
@@ -331,10 +331,19 @@ function App({ data, live }: AppProps) {
   const showDay = (iso: string) => setState((current) => openDay(current, iso))
   const page = pageSetup(state.view, yearPaper)
   const isSample = data.source === 'sample'
+  // The paper on <html>: every paper but the A1 poster prints in the light palette (the `light` variant in
+  // tokens.css). On <html> rather than read with :has(), so a browser without :has() still prints A4 light (Phase 8).
+  // A layout effect, so it is in place before a print that follows the Paper menu at once (npm run poster).
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.dataset.paper = page.paper
+    return () => {
+      delete root.dataset.paper
+    }
+  }, [page.paper])
 
   return (
-    // data-paper: the A1 poster keeps black and gold in print (src/theme/tokens.css).
-    <main data-paper={page.paper} className="min-h-dvh bg-page p-4 print:min-h-0 print:p-0">
+    <main className="min-h-dvh bg-page p-4 print:min-h-0 print:p-0">
       {/* The paper for the current view. A print is what the screen shows. */}
       <style>{pageCss(page)}</style>
       <AppBar

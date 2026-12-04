@@ -18,7 +18,7 @@ function WeekdayRow() {
           <span
             key={column}
             style={{ gridColumn: column + 1 }}
-            className={`text-center text-poster-small font-medium ${isWeekendColumn(column) ? 'text-gold' : 'text-bone/60'}`}
+            className={`text-center text-poster-small font-medium ${isWeekendColumn(column) ? 'text-gold' : 'text-bone/70'}`}
           >
             {WEEKDAY_LETTERS[index % 7]}
           </span>

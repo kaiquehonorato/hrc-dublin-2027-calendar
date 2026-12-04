@@ -26,6 +26,10 @@ Node 22 (see `.nvmrc`; `package.json` `engines` lists the supported range). The 
 - `/?backup` opens a backup file from the Dashboard, or a research file, in that browser tab. Nothing is saved to the shared calendar. It is for printing the poster without logging in.
 - `data/events-2027.json` and `data/trainings-2027.json` are the researched data. They are imported into Supabase once (see below), not bundled into the page.
 
+## White mode
+
+The **White mode** button in the top bar switches the screen between black and gold and a white style, the same light colours as the A4 and A3 prints. Each device remembers the choice. Prints never change with it: A4 and A3 are always light, and the A1 poster is always black and gold.
+
 ## The A1 poster
 
 The Year view prints on A4, A3 or **A1 poster (print shop)**. A4 and A3 use the light, ink-saving style. A1 keeps the black and gold, with a 10 mm white border.

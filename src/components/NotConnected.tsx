@@ -21,7 +21,7 @@ export function NotConnected({ problem }: { problem?: string }) {
       </p>
       <a
         href="?sample"
-        className="self-start bg-gold px-3 py-1 font-display text-sm uppercase tracking-widest text-ink focus-visible:outline-2 focus-visible:outline-gold"
+        className="self-start bg-gold px-3 py-1 font-display text-sm uppercase tracking-widest text-on-accent focus-visible:outline-2 focus-visible:outline-gold"
       >
         Open the sample data
       </a>

@@ -30,7 +30,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     }
 
     return (
-      <main className="flex min-h-screen items-center justify-center bg-ink p-6">
+      <main className="flex min-h-screen items-center justify-center bg-page p-6">
         <div
           role="alert"
           className="max-w-md rounded-lg border border-gold bg-panel p-8 text-center"
@@ -40,7 +40,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           <button
             type="button"
             onClick={this.handleReload}
-            className="mt-6 rounded border border-gold px-5 py-2 text-gold hover:bg-gold hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-soft"
+            className="mt-6 rounded border border-gold px-5 py-2 text-gold hover:bg-gold hover:text-on-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-soft"
           >
             Reload
           </button>

@@ -72,7 +72,7 @@ function DayPicker({ day, onDayChange }: DayPickerProps) {
         if (isIsoDate(value) && isInYear(value)) onDayChange(value)
       }}
       onBlur={() => setDraft(day)}
-      className="border border-line bg-panel px-2 py-1 text-sm text-bone scheme-dark focus-visible:outline-2 focus-visible:outline-gold print:hidden"
+      className="border border-line bg-panel px-2 py-1 text-sm text-bone focus-visible:outline-2 focus-visible:outline-gold print:hidden"
     />
   )
 }

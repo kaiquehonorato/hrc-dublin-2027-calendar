@@ -68,7 +68,7 @@ export function RecentChanges({ backend }: RecentChangesProps) {
             </ol>
           )}
           {loaded.skipped > 0 && (
-            <p className="text-xs text-bone/60">{`${loaded.skipped} entries couldn't be read and are left out.`}</p>
+            <p className="text-xs text-bone/70">{`${loaded.skipped} entries couldn't be read and are left out.`}</p>
           )}
         </>
       )}

@@ -113,10 +113,10 @@ function OutsideDay({ iso, headingId }: { iso: string; headingId: string }) {
       aria-labelledby={headingId}
       className="flex flex-col gap-2 border border-line bg-panel p-2"
     >
-      <h2 id={headingId} className="font-display text-sm uppercase tracking-widest text-bone/50">
+      <h2 id={headingId} className="font-display text-sm uppercase tracking-widest text-bone/70">
         {formatDayShort(iso)}
       </h2>
-      <p className="text-sm text-bone/50">Outside 2027</p>
+      <p className="text-sm text-bone/70">Outside 2027</p>
     </section>
   )
 }

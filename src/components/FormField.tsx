@@ -18,7 +18,7 @@ export function FormField({ id, label, hint, error, children }: FormFieldProps) 
       </label>
       {children}
       {hint && (
-        <p id={`${id}-hint`} className="text-xs text-bone/60">
+        <p id={`${id}-hint`} className="text-xs text-bone/70">
           {hint}
         </p>
       )}
