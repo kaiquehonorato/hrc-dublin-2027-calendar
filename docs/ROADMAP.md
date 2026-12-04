@@ -15,7 +15,7 @@
 - [x] R5: Review Phases 5 and 5T + write the phase-5V handoff (Opus/xhigh)
 - [x] Phase 5V: Show/hide switches, Day view, print any view (Haiku/high)
 - [x] R5V: Review Phase 5V + write the phase-6 handoff (Opus/xhigh)
-- [ ] Phase 6: Supabase, shared password, "Who's here?", audit log (Sonnet recommended)
+- [x] Phase 6: Supabase, shared password, "Who's here?", audit log (Sonnet recommended)
 - [ ] R6: Code + security review (Opus/xhigh)
 - [ ] Phase 7: A1 poster PDF, print proof, QR (Haiku/high)
 - [ ] Phase 8: Final hardening (Opus/xhigh)
