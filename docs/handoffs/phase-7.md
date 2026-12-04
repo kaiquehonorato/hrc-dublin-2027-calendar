@@ -55,6 +55,7 @@ How to apply them:
 - **Committing the PDF or the proof pictures.** `poster/` and `screenshots/` are gitignored.
 - **Other design changes**, such as colours, sizes, wording, bleed or crop marks. If the user asks for one at the proof, write it under **Questions for Opus**. The only exception is the weekend tone (step 5).
 - Code splitting, accessibility passes, or changes to the Supabase code: that is Phase 8.
+- **White mode** (a light screen theme with a toggle): Phase 8 builds it. Don't add a toggle or change the screen palette for it, even if the user mentions it at the proof.
 
 If something seems needed but is listed here, stop and write it under **Questions for Opus**.
 
@@ -270,4 +271,4 @@ Start `npm run preview` (port 4173) in the background. Write a short Playwright 
    - every other change the user asked for at the proof.
 5. Tick the box in `docs/ROADMAP.md`, commit and push.
 6. Final line. Put **your own branch name** where it says `<your branch>`:
-   **"Next: switch to Opus 5.5 / xhigh, open a new chat, paste: `Do Phase 8 per docs/ROADMAP.md: review Phase 7 with /code-review, then the final hardening. If scripts/poster.ts is missing, first run: git fetch origin <your branch> && git merge --ff-only FETCH_HEAD`"**
+   **"Next: switch to Opus 5.5 / xhigh, open a new chat, paste: `Do Phase 8 per docs/ROADMAP.md: review Phase 7 with /code-review, build the white mode toggle, then the final hardening. If scripts/poster.ts is missing, first run: git fetch origin <your branch> && git merge --ff-only FETCH_HEAD`"**
