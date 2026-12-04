@@ -9,13 +9,15 @@
 - [x] Phase 3: Event research → data/events-2027.json (Sonnet recommended)
 - [x] R3: Data spot-check + phase-4 handoff (Opus/xhigh)
 - [x] Phase 4: Month / Week / Dashboard views, gap finder, filters, poster labels (Haiku/high)
-- [ ] R4: Review Phase 4 + write the phase-5 and phase-5T handoffs (Opus/xhigh)
+- [x] R4: Review Phase 4 + write the phase-5 and phase-5T handoffs (Opus/xhigh)
 - [ ] Phase 5: Drag & drop, edit drawer, placeholders, undo (Haiku/high)
 - [ ] Phase 5T: Training module: Training view, planner, clash warnings (Haiku/high)
-- [ ] R5: Review (Opus/xhigh)
+- [ ] R5: Review Phases 5 and 5T + write the phase-5V handoff (Opus/xhigh)
+- [ ] Phase 5V: Show/hide switches, Day view, print any view (Haiku/high)
+- [ ] R5V: Review Phase 5V + write the phase-6 handoff (Opus/xhigh)
 - [ ] Phase 6: Supabase, shared password, "Who's here?", audit log (Sonnet recommended)
 - [ ] R6: Code + security review (Opus/xhigh)
-- [ ] Phase 7: A1 print / PDF poster, legend, QR (Haiku/high)
+- [ ] Phase 7: A1 poster PDF, print proof, QR (Haiku/high)
 - [ ] Phase 8: Final hardening (Opus/xhigh)
 - [ ] Phase 9: Netlify publish (ONLY when user says "publish")
 
@@ -33,6 +35,11 @@
 | **Training** | **A core feature with its own module**: a dedicated `trainings` table, a Training view/planner, a training band on the poster, and warnings when training clashes with High/Peak days. |
 | Accounts | Supabase and Netlify are hooked up later. Everything is built and tested locally first. |
 | **Opportunity gap** (R3) | A run of at least N days (default 5; 3, 5 or 7 selectable) with no High or Peak event. Placeholders and our own events never count as demand; they are listed as "planned" inside the gap. Gaps are always found from **all** events, whatever the filters. Shown in the Month and Week views and on the Dashboard, not on the poster (over half of 2027 is a 5+ day quiet run while later events are unannounced). A **quiet weekend** is a Friday and Saturday with no High or Peak event. |
+| **Training clash** (R4) | A clash is a **planned or confirmed** session on a day whose busy level is **High or Peak**.<ul><li>The level comes from every live event, whatever the filters. Placeholders don't count; our own events do, because a private party keeps staff busy.</li><li>It shows in orange (the `alert` token) with "!" wherever sessions appear.</li><li>It is a warning, never a block.</li><li>The drawer suggests up to 3 quieter days within a week either side: quieter first, then Monday to Thursday, then fewer sessions already booked, then closer.</li></ul> |
+| **Show / hide** (user, 4 Dec 2026) | One switch per category (Concert, Sport, Festival, Holiday, Conference, Cruise, Tourism peak, HRC promo, Private event) and one for **Training**, so screens don't get cluttered.<ul><li>All switches are on by default. Turning one off hides that kind in every calendar view **and in prints**.</li><li>They replace Phase 4's "show only" category chips. The impact and status chips become switches too, and search stays.</li><li>The switches live in the URL.</li><li>Gaps and training clashes still use every event, and the Training view always shows training.</li></ul> |
+| **Printing** (user, 4 Dec 2026) | Print any view: **Day, Week, Month, Year**, and the Training schedule. The print is what the screen shows, so it follows the switches and the search.<ul><li>Paper: Day on A4 portrait. Week, Month and Training on A4 landscape. Year on A4 or A3 landscape from an office printer, or **A1** from a print shop (Phase 7).</li><li>A print header names the view, the dates and what is hidden.</li><li>Proposed, to confirm at R5: A4 and A3 prints use a light, ink-saving style, and the A1 poster keeps black and gold.</li></ul> |
+| **Event times** (R4) | No `start_time` field for events yet: times stay in `notes`, because the researched times vary too much in form. The column can be added later without breaking anything. |
+| **Private bookings** (R4) | A `private_event` may be confirmed without a source URL, like `hrc_promo`: the team takes these bookings itself (CLAUDE.md rule 3, from Phase 5). |
 | **Poster design** (after R2) | Bar labels use the condensed display font (Oswald). A label may **run on into the free days to its right** in the same lane, while the gold fill still marks only the event's own days. Lanes grow to use each month row's spare height. Weekend stripes get a stronger tone at the Phase 7 print proof. |
 
 ## Stack (chosen so Haiku can execute it reliably)
@@ -90,11 +97,13 @@ Deleting an event is a soft delete, so an Undo / restore is always possible.
 | 4 | Haiku | Month, week and dashboard views, plus the view switcher, gap finder ("opportunity" slots) and filters; the view and filters live in the URL. Also the R2 poster design: Oswald labels, run-on labels, taller lanes |
 | R4 | Opus | `/code-review`; write the phase-5 and phase-5T handoffs |
 | 5 | Haiku | Drag and drop, an add/edit drawer, placeholder "future event" chips and undo — all on local state |
-| 5T | Haiku | **Training module**: a Training view (list + calendar by department), add/edit/duplicate training, drag to reschedule, a training band on the year poster (its own row per month), **clash warnings** when training lands on High/Peak days, a "suggest quiet days" helper, per-department hours totals on the Dashboard, and A4 print of the training schedule |
-| R5 | Opus | Review |
+| 5T | Haiku | **Training module**: a Training view (list + calendar by department), add/edit/duplicate training, drag to reschedule, a training band on the year poster (its own row per month), **clash warnings** when training lands on High/Peak days, a "suggest quiet days" helper, and per-department hours totals on the Dashboard. (Its A4 print moved to 5V.) |
+| R5 | Opus | Review Phases 5 and 5T; write the phase-5V handoff |
+| 5V | Haiku | **Show/hide switches and printing** (user request, 4 Dec 2026): switches for every category and for Training; a **Day view**; and a Print button on the Day, Week, Month, Year and Training views (A4 or A3, following the switches) |
+| R5V | Opus | Review Phase 5V; write the phase-6 handoff |
 | 6 | Sonnet (recommended) | Supabase: migrations, RLS, shared-password login, "Who's here?", audit log, realtime, JSON export/import |
 | R6 | Opus | `/code-review` + `/security-review` |
-| 7 | Haiku | **A1 print**: `@page` A1 landscape (841×594 mm) vector PDF via "Print poster", plus `npm run poster` (Playwright PDF). Also a legend and a QR code to the live site. Set a stronger weekend tone from the print proof ("Poster design" decision). |
+| 7 | Haiku | **A1 poster**: an A1 landscape paper choice (841×594 mm) for the Year print, `npm run poster` (a vector PDF via Playwright), the print proof with a stronger weekend tone ("Poster design" decision), and a QR code to the live site. Printing from the app arrives in Phase 5V. |
 | 8 | Opus | Final hardening: accessibility, performance, e2e pass |
 | 9 | Only when the user says "publish" | Netlify site created; `netlify deploy --prod --dir=dist` with a locally built bundle (no Netlify build minutes); `noindex` headers |
 
@@ -153,9 +162,37 @@ Deleting an event is a soft delete, so an Undo / restore is always possible.
   - New bookings: venues add shows weekly, so re-run the listing checks each quarter.
 - **Workflow:** added **R4** (Opus) after Phase 4. Without it, nothing between Phase 4 and R5 writes the phase-5 and phase-5T handoffs.
 
+### R4 (Phase 4 review)
+- **Phase 4 met its "done when" list.** CI was green on `a8fc044`. It kept to its files and added no dependencies.
+- **Fixed in R4** (`/code-review`, commit `9024935`):
+  - **Views open where you left them.** Switching views used to reset the month or week.
+    - `switchView` now only changes the view.
+    - `changeMonth` and `changeWeek` keep the month and the week in step.
+    - A URL is normalised the same way.
+  - **The gap finder counted our own promos, private bookings and placeholders as demand**, which hid real opportunities. It now follows the "Opportunity gap" decision.
+  - **Dashboard "Open week" buttons** had names that didn't start with their visible text, and some repeated. They are now `Open week of …`, unique per list.
+  - **Smaller fixes:**
+    - Poster placeholder labels have their ellipsis back.
+    - A search of accents only no longer counts as filtering.
+    - The URL sync keeps the `#hash`.
+  - **New e2e tests:** filters survive a reload, and each view opens where you left it.
+- **Phase 5 was built once by R4** and verified end to end, so `phase-5.md` holds tested code to copy. The prototype taught three lessons, now written into the handoff:
+  - dnd-kit scrolls the page when a drag nears the window edge, so the e2e tests use a 1600×1200 viewport.
+  - For 50 ms after a drop, dnd-kit swallows clicks and clears text selection. Playwright is faster than that (a person never is), so the e2e drag helper waits 100 ms after each drop. Without it, 2 in 12 runs failed.
+  - jsdom has no `<dialog>.showModal()`, so the test setup adds one.
+- **Phase 5T:** its domain code (clashes, quiet days, hours, the training form) is built and tested in the handoff; its UI is specified.
+- **Decisions** (see the table above):
+  - no event `start_time` yet;
+  - `private_event` needs no source;
+  - the `alert` colour token (`#ef6c4a`, 6.1:1 on panel) for form errors and clashes;
+  - no keyboard drag: the drawer's date fields are the keyboard path;
+  - the A4 training print moves to Phase 5V, so printing is built once.
+- **User requests (4 Dec 2026):** show/hide switches per category and for Training, and printing of any view that follows them. Planned as **Phase 5V**, after 5T.
+- **Noted for Phase 8:** the JavaScript bundle is over 500 kB (574 kB with dnd-kit), because the live and the sample JSON are both bundled. Phase 6 loads live data from Supabase, which removes most of it. Split the rest in Phase 8 if needed.
+
 ## Ideas for you to accept or reject later
 - An **.ics feed** so the calendar shows up in Google or Outlook.
-- An **A4 weekly print** for the staff room.
+- ~~An **A4 weekly print** for the staff room.~~ Accepted: part of Phase 5V.
 - **Rock Shop merch prompts** on concert days, e.g. "band tee in window".
 - A **staffing hint** per impact level, e.g. Peak = +2 FOH, +1 bar.
 - **Gap finder suggestions**: "Mar 8–14 has no High or Peak event; consider a tribute night."
