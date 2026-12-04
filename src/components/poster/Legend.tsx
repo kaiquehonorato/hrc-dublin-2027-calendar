@@ -25,7 +25,7 @@ function LegendGroup({ heading, children }: { heading: string; children: ReactNo
 
 function LegendItem({ swatch, label }: { swatch: ReactNode; label: string }) {
   return (
-    <span className="flex items-center gap-poster-gap pr-poster-pad text-bone/70">
+    <span className="flex items-center gap-poster-gap pr-poster-lane text-bone/70">
       {swatch}
       {label}
     </span>
