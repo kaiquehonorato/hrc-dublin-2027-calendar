@@ -14,7 +14,7 @@
 - [x] Phase 5T: Training module: Training view, planner, clash warnings (Haiku/high)
 - [x] R5: Review Phases 5 and 5T + write the phase-5V handoff (Opus/xhigh)
 - [x] Phase 5V: Show/hide switches, Day view, print any view (Haiku/high)
-- [ ] R5V: Review Phase 5V + write the phase-6 handoff (Opus/xhigh)
+- [x] R5V: Review Phase 5V + write the phase-6 handoff (Opus/xhigh)
 - [ ] Phase 6: Supabase, shared password, "Who's here?", audit log (Sonnet recommended)
 - [ ] R6: Code + security review (Opus/xhigh)
 - [ ] Phase 7: A1 poster PDF, print proof, QR (Haiku/high)
@@ -38,6 +38,7 @@
 | **Training clash** (R4) | A clash is a **planned or confirmed** session on a day whose busy level is **High or Peak**.<ul><li>The level comes from every live event, whatever the filters. Placeholders don't count; our own events do, because a private party keeps staff busy.</li><li>It shows in orange (the `alert` token) with "!" wherever sessions appear.</li><li>It is a warning, never a block.</li><li>The drawer suggests up to 3 quieter days within a week either side: quieter first, then Monday to Thursday, then fewer sessions already booked, then closer.</li></ul> |
 | **Show / hide** (user, 4 Dec 2026) | One switch per category (Concert, Sport, Festival, Holiday, Conference, Cruise, Tourism peak, HRC promo, Private event) and one for **Training**, so screens don't get cluttered.<ul><li>All switches are on by default. Turning one off hides that kind in every calendar view **and in prints**.</li><li>They replace Phase 4's "show only" category chips. The impact and status chips become switches too, and search stays.</li><li>The switches live in the URL as one `hide=` list. Phase 4's `cat=`, `impact=` and `status=` parameters are ignored (R5).</li><li>Gaps and training clashes still use every event, and the Training view always shows training.</li></ul> |
 | **Printing** (user, 4 Dec 2026) | Print any view: **Day, Week, Month, Year**, and the Training schedule. The print is what the screen shows, so it follows the switches and the search.<ul><li>Paper: Day on A4 portrait. Week, Month and Training on A4 landscape. Year on A4 or A3 landscape from an office printer, or **A1** from a print shop (Phase 7).</li><li>A print header names the view, the dates and what is hidden.</li><li>**Style (user, R5):** A4 and A3 prints use a light, ink-saving style: white paper, dark text, gold shades for impact. The A1 poster keeps black and gold.</li><li>**Training print (user, R5):** the planner plus the session list, with the attendees' names (on paper only).</li><li>The Dashboard has no Print button.</li></ul> |
+| **Supabase** (R5V) | How Phase 6 shares the calendar. Setup: `docs/supabase-setup.md` (the user does it; Claude never creates the project or sees keys).<ul><li>**Login:** one shared Supabase Auth user. The page asks only for the password; the email is a setting. Every RLS policy asks whether the user is on `private.team_users`, so any other account gets nothing.</li><li>**No deletes:** the API roles have no `delete` privilege; deletes set `deleted_at`.</li><li>**Stamps and audit by the database:** triggers set `updated_at` and `version`, keep `created_by`, and write `audit_log` (who, when, before, after). The team can read the log, never write it.</li><li>**Conflicts:** each save updates only the version this screen last saw. If someone else saved first, nothing is merged: the screen reloads and says so.</li><li>**Live updates:** Realtime names the changed row; the app reads it back through the API (RLS and zod apply).</li><li>**Data:** `/` is the shared calendar (or "Not connected yet" without settings); `/?sample` is unchanged. The researched JSON is no longer bundled; the user imports it once with **Import backup**.</li><li>**Backup:** Export and Import (JSON) on the Dashboard. Import adds and replaces rows, never deletes.</li></ul> |
 | **Event times** (R4) | No `start_time` field for events yet: times stay in `notes`, because the researched times vary too much in form. The column can be added later without breaking anything. |
 | **Private bookings** (R4) | A `private_event` may be confirmed without a source URL, like `hrc_promo`: the team takes these bookings itself (CLAUDE.md rule 3, from Phase 5). |
 | **Poster design** (after R2) | Bar labels use the condensed display font (Oswald). A label may **run on into the free days to its right** in the same lane, while the gold fill still marks only the event's own days. Lanes grow to use each month row's spare height. Weekend stripes get a stronger tone at the Phase 7 print proof. |
@@ -53,14 +54,15 @@ Vite + React 18 + TypeScript (strict), plus:
 - Netlify static hosting; no Netlify builds (see Deploy).
 
 ## Data model (`src/domain/types.ts` + Supabase `events` table)
-`id, title, short_title? (max 12 chars, shown on short bars), start_date, end_date, category, venue, impact(low|medium|high|peak), status(confirmed|tbc|placeholder), expected_attendance?, source_url?, notes?, created_by, updated_by, updated_at, deleted_at`
+`id, title, short_title? (max 12 chars, shown on short bars), start_date, end_date, category, venue, impact(low|medium|high|peak), status(confirmed|tbc|placeholder), expected_attendance?, source_url?, notes?, created_by, updated_by, updated_at, deleted_at`, plus `version` in the database (R5V)
 
 Categories: Concert, Sport, Festival, Bank/School Holiday, Conference, Cruise Call, Tourism Peak, HRC Promo, Private Event. (Training lives in its own `trainings` table.)
 
 Other tables:
-- `trainings(id, title, department FOH|BOH|Bar|Rock Shop|Management|All, trainer, date, start_time, end_time, location, capacity, attendees[], mandatory, status planned|confirmed|done|cancelled, notes, created_by, updated_by, deleted_at)` — **training is its own entity, not just an event category**
-- `audit_log(who, action, before, after, at)`
-- `staff_names(name)` for the picker
+- `trainings(id, title, department FOH|BOH|Bar|Rock Shop|Management|All, trainer, date, start_time, end_time, location, capacity, attendees[], mandatory, status planned|confirmed|done|cancelled, notes, created_by, updated_by, updated_at, deleted_at, version)` — **training is its own entity, not just an event category**
+- `audit_log(id, at, who, entity event|training, row_id, action insert|update|delete|restore, before, after)`, written only by a database trigger
+- `staff_names(name)` for the picker, unique ignoring case
+- `private.team_users(user_id)`: the logins allowed in (setup step 5)
 
 Deleting an event is a soft delete, so an Undo / restore is always possible.
 
@@ -220,6 +222,30 @@ Deleting an event is a soft delete, so an Undo / restore is always possible.
   - the Training print is the planner plus the session list with names;
   - the Training view has no switch bar, because the switches never change it;
   - the old filter URL parameters are ignored.
+
+### R5V (Phase 5V review)
+- **Phase 5V met its "done when" list.** CI was green on `02e50da`, and the code matched the handoff's blocks byte for byte. It kept to its files and added no dependencies.
+- **Fixed in R5V** (`/code-review`, commit `9b638eb`, each with a test that fails on the old code):
+  - **Typing a date in the Day view.** Chrome reports a year typed digit by digit as 0002, 0020, 0202, which jumped the view to 1 January. Now only a real day of 2027 moves it, and leaving the field restores the shown day. (e2e test.)
+  - **The print date** is read again when printing starts, so a tab left open overnight prints today's date.
+  - **A long print header** (many switches off, a long search) wrapped and pushed the Year onto a second page. Each header line now stays on one line. (e2e test.)
+  - **Changing month** now keeps the day inside the week it keeps, so the Week view and the Day button agree.
+  - **The `@page` rule is print-only**, so Phase 7's screen-media A1 PDF keeps its own paper and margins.
+  - **Searches:** an accents-only search isn't named on prints, and **Show all** can always clear the search box.
+  - **Wording:** the Day view says "part of a run of 83 days" (was "a 83-day run").
+- **Left as it is:** the Day view's busy level counts only the events the switches show, so it matches the list below it. Training clashes and gaps still use every event, as decided.
+- **Phase 6 was built once by R5V** and verified end to end, so `phase-6.md` holds tested code to copy.
+  - It comes in five steps, each green on its own: 371, 390, 414, 429 and 429 unit tests, then 29 e2e tests. The poster snapshot never changes.
+  - The handoff's blocks were applied by script to `9b638eb`, step by step, and the result matched the verified code byte for byte.
+  - The security rules were tested as anon, a logged-in stranger and the team, then mutation-tested. The migration also applied cleanly to PostgreSQL 16.
+  - Lessons, now in the handoff:
+    - **PGlite** (Postgres in WebAssembly) runs the real migration inside Vitest. With stand-ins for Supabase's roles, `auth.uid()` and the realtime publication, the RLS tests need no server.
+    - **Times are stored as text** `HH:mm`. A Postgres `time` comes back as `HH:mm:ss` and fails the schema.
+    - **Bundling the researched JSON would publish the calendar** past the login, so `/` no longer loads it. The files stay in `data/` as the research record and are imported once.
+    - **`maybeSingle()` returns no data for an update that matched no row.** With `where version = …`, that is the conflict signal.
+    - **Playwright builds with blank Supabase settings** (`webServer.env`), so a filled `.env.local` can't point the e2e tests at the shared database.
+- **Decisions** (see "Supabase" in the table above): one shared login plus a team list in the database, no deletes, stamps and audit by triggers, versions for conflicts, a reload instead of merging, and import/export on the Dashboard.
+- **Noted for Phase 8:** the bundle is 631 kB (603 kB at R5V). supabase-js comes in and the researched JSON goes out. Split it in Phase 8 if needed.
 
 ## Ideas for you to accept or reject later
 - An **.ics feed** so the calendar shows up in Google or Outlook.
