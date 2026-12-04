@@ -1,0 +1,68 @@
+import { useDraggable } from '@dnd-kit/core'
+import type { DragData } from './dragDrop'
+import { BUTTON } from './formStyles'
+
+interface EditBarProps {
+  canUndo: boolean
+  canRedo: boolean
+  onUndo: () => void
+  onRedo: () => void
+  /** Opens a blank form for an outside event. */
+  onAddEvent: () => void
+  /** Opens a blank placeholder form (a click on the Future event chip). */
+  onAddFuture: () => void
+  /** The last thing that happened, read out politely. */
+  notice: string
+}
+
+/** Add, the Future event chip, Undo and Redo, and the status line. */
+export function EditBar({ canUndo, canRedo, onUndo, onRedo, onAddEvent, onAddFuture, notice }: EditBarProps) {
+  return (
+    <div className="mb-4 flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={onAddEvent} className={BUTTON}>
+          Add event
+        </button>
+        <FutureChip onAdd={onAddFuture} />
+        <button type="button" aria-keyshortcuts="Control+Z" disabled={!canUndo} onClick={onUndo} className={BUTTON}>
+          Undo
+        </button>
+        <button
+          type="button"
+          aria-keyshortcuts="Control+Shift+Z"
+          disabled={!canRedo}
+          onClick={onRedo}
+          className={BUTTON}
+        >
+          Redo
+        </button>
+        <p aria-live="polite" className="text-sm text-gold">
+          {notice}
+        </p>
+      </div>
+      <p className="text-xs text-bone/60">
+        Drag events to move them. Edits stay in this browser tab until the shared database arrives; reloading the
+        page discards them.
+      </p>
+    </div>
+  )
+}
+
+/** Drag it onto a day to plan a placeholder there, or click it to plan one from a form. */
+function FutureChip({ onAdd }: { onAdd: () => void }) {
+  const data: DragData = { kind: 'future' }
+  const { setNodeRef, listeners } = useDraggable({ id: 'future', data })
+  return (
+    <button
+      ref={setNodeRef}
+      {...listeners}
+      type="button"
+      aria-label="Add future event"
+      title="Drag onto a day, or click"
+      onClick={onAdd}
+      className="cursor-grab border border-dotted border-gold px-3 py-1 text-sm italic text-gold-soft focus-visible:outline-2 focus-visible:outline-gold"
+    >
+      Future event
+    </button>
+  )
+}
