@@ -13,7 +13,7 @@
 - [x] Phase 5: Drag & drop, edit drawer, placeholders, undo (Haiku/high)
 - [x] Phase 5T: Training module: Training view, planner, clash warnings (Haiku/high)
 - [x] R5: Review Phases 5 and 5T + write the phase-5V handoff (Opus/xhigh)
-- [ ] Phase 5V: Show/hide switches, Day view, print any view (Haiku/high)
+- [x] Phase 5V: Show/hide switches, Day view, print any view (Haiku/high)
 - [ ] R5V: Review Phase 5V + write the phase-6 handoff (Opus/xhigh)
 - [ ] Phase 6: Supabase, shared password, "Who's here?", audit log (Sonnet recommended)
 - [ ] R6: Code + security review (Opus/xhigh)
