@@ -23,7 +23,8 @@
 
   --color-training: #8fb3c9;
   --color-gap: #5a5a5a;
-  --color-weekend: #1c1c1c;
+  /* Stronger than the first #1c1c1c, which vanished on paper (Phase 7 print proof). */
+  --color-weekend: #262626;
   /* Form errors (Phase 5) and training clashes (Phase 5T). 6.1:1 on panel, 6.5:1 under ink text. */
   --color-alert: #ef6c4a;
   /* Behind the QR code's ink modules, on screen and on every paper: phones read dark on light. */
@@ -66,7 +67,8 @@
     --color-page: #ffffff;
     --color-panel: #ffffff;
     --color-line: #d4d4d4;
-    --color-weekend: #f0f0f0;
+    /* Stronger than the first #f0f0f0 (Phase 7 print proof). */
+    --color-weekend: #e8e8e8;
     --color-bone: #1a1a1a;
     --color-gold: #8a6420;
     --color-gold-soft: #6f5019;
