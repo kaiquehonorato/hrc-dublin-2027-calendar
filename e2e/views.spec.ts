@@ -49,31 +49,33 @@ test('switches to the week view and the dashboard', async ({ page }) => {
   expect(problems).toEqual([])
 })
 
-test('a category filter narrows the count and keeps the poster visible', async ({ page }) => {
+test('a category switch hides that category and keeps the poster visible', async ({ page }) => {
   const problems = watchProblems(page)
   await page.goto('/?sample')
   await expect(page.getByText('Showing 25 of 25 events')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Cruise', exact: true }).click()
-  await expect(page.getByText('Showing 1 of 25 events')).toBeVisible()
+  await page.getByRole('switch', { name: 'Cruise' }).click()
+  await expect(page.getByRole('switch', { name: 'Cruise' })).toHaveAttribute('aria-checked', 'false')
+  await expect(page.getByText('Showing 24 of 25 events')).toBeVisible()
   await expect(page.getByTestId('year-poster')).toBeVisible()
 
   expect(problems).toEqual([])
 })
 
-test('filters in the URL survive a reload, and the app writes them back (R4)', async ({ page }) => {
+test('switches in the URL survive a reload, and the app writes them back', async ({ page }) => {
   const problems = watchProblems(page)
-  await page.goto('/?sample&cat=cruise&q=sample')
-  await expect(page.getByText('Showing 1 of 25 events')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Cruise', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.goto('/?sample&hide=cruise&q=sample')
+  await expect(page.getByText('Showing 24 of 25 events')).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Cruise' })).toHaveAttribute('aria-checked', 'false')
   await expect(page.getByRole('searchbox', { name: 'Search events' })).toHaveValue('sample')
 
-  await page.getByRole('button', { name: 'High', exact: true }).click()
-  await expect(page).toHaveURL(/cat=cruise&impact=high&q=sample/)
+  await page.getByRole('switch', { name: 'Training' }).click()
+  await page.getByRole('switch', { name: 'Low' }).click()
+  await expect(page).toHaveURL(/hide=cruise,training,low&q=sample/)
 
   await page.reload()
-  await expect(page.getByRole('button', { name: 'High', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByText('Showing 0 of 25 events')).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Low' })).toHaveAttribute('aria-checked', 'false')
+  await expect(page.getByText('Showing 19 of 25 events · Training hidden')).toBeVisible()
 
   expect(problems).toEqual([])
 })

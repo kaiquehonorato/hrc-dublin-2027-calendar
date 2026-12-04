@@ -4,6 +4,7 @@ import {
   NO_FILTERS,
   filterEvents,
   isFiltering,
+  isShowingAll,
   toggleValue,
   type EventFilters,
 } from './filters'
@@ -34,22 +35,26 @@ function withFilters(overrides: Partial<EventFilters>): EventFilters {
 }
 
 describe('filterEvents', () => {
-  it('keeps everything with no filters', () => {
+  it('keeps everything with every switch on', () => {
     expect(filterEvents(events, NO_FILTERS).map((event) => event.id)).toEqual(['a', 'b', 'c', 'd'])
   })
 
-  it('filters by one category', () => {
-    expect(filterEvents(events, withFilters({ categories: ['sport'] })).map((e) => e.id)).toEqual(['b'])
+  it('hides a category that is switched off', () => {
+    expect(filterEvents(events, withFilters({ hiddenCategories: ['cruise'] })).map((e) => e.id)).toEqual(['a', 'b', 'd'])
   })
 
-  it('combines two impacts with OR', () => {
-    expect(filterEvents(events, withFilters({ impacts: ['high', 'peak'] })).map((e) => e.id)).toEqual(['a', 'b'])
+  it('hides every impact level that is switched off', () => {
+    expect(filterEvents(events, withFilters({ hiddenImpacts: ['low', 'medium'] })).map((e) => e.id)).toEqual(['a', 'b'])
   })
 
-  it('combines a category and a status with AND', () => {
+  it('hides an event when any of its switches is off', () => {
     expect(
-      filterEvents(events, withFilters({ categories: ['cruise', 'sport'], statuses: ['tbc'] })).map((e) => e.id),
-    ).toEqual(['c'])
+      filterEvents(events, withFilters({ hiddenCategories: ['sport'], hiddenStatuses: ['placeholder'] })).map((e) => e.id),
+    ).toEqual(['a', 'c'])
+  })
+
+  it('hides no events when only Training is switched off', () => {
+    expect(filterEvents(events, withFilters({ hideTraining: true }))).toHaveLength(4)
   })
 
   it('matches the venue without accents or case', () => {
@@ -65,7 +70,7 @@ describe('filterEvents', () => {
   })
 
   it('keeps the input order', () => {
-    expect(filterEvents([...events].reverse(), withFilters({ impacts: ['high', 'peak'] })).map((e) => e.id)).toEqual([
+    expect(filterEvents([...events].reverse(), withFilters({ hiddenImpacts: ['low', 'medium'] })).map((e) => e.id)).toEqual([
       'b',
       'a',
     ])
@@ -83,6 +88,20 @@ describe('isFiltering', () => {
     const accentsOnly = { ...NO_FILTERS, query: ' ^ · ' }
     expect(isFiltering(accentsOnly)).toBe(false)
     expect(filterEvents(events, accentsOnly)).toHaveLength(events.length)
+  })
+
+  it('is true for a switch that is off, but not for the Training switch', () => {
+    expect(isFiltering(withFilters({ hiddenStatuses: ['tbc'] }))).toBe(true)
+    expect(isFiltering(withFilters({ hideTraining: true }))).toBe(false)
+  })
+})
+
+describe('isShowingAll', () => {
+  it('is true only with every switch on and no search', () => {
+    expect(isShowingAll(NO_FILTERS)).toBe(true)
+    expect(isShowingAll(withFilters({ hideTraining: true }))).toBe(false)
+    expect(isShowingAll(withFilters({ hiddenCategories: ['cruise'] }))).toBe(false)
+    expect(isShowingAll(withFilters({ query: 'arena' }))).toBe(false)
   })
 })
 

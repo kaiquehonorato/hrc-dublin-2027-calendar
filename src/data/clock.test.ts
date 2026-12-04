@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { newId, nowIso } from './clock'
+import { newId, nowIso, todayIso } from './clock'
 
 const realCrypto = globalThis.crypto
 
@@ -9,6 +9,10 @@ describe('clock', () => {
 
   it('gives an ISO timestamp', () => {
     expect(z.iso.datetime({ offset: true }).safeParse(nowIso()).success).toBe(true)
+  })
+
+  it("gives today's date as YYYY-MM-DD", () => {
+    expect(todayIso()).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 
   it('makes v4 UUIDs', () => {

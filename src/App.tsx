@@ -72,6 +72,9 @@ function App() {
   // Clashes use every live event, so a filter never hides one.
   const clashes = useMemo(() => trainingClashes(events, trainings), [events, trainings])
   const shown = useMemo(() => filterEvents(events, state.filters), [events, state.filters])
+  // The Training switch empties the calendar views of sessions. The Training view, the Dashboard and the clashes
+  // always use every session.
+  const shownTrainings = state.filters.hideTraining ? [] : trainings
   // Gaps and quiet weekends always use every event, so filters never invent quiet days.
   const gaps = useMemo(() => findGaps(events, state.gapMinDays), [events, state.gapMinDays])
   const weekends = useMemo(() => quietWeekends(events), [events])
@@ -188,7 +191,10 @@ function App() {
     <main className="min-h-dvh bg-ink p-4">
       <AppBar view={state.view} onViewChange={setView} isSample={data.isSample} />
       <DataWarnings errors={data.errors} />
-      <FilterBar filters={state.filters} onChange={setFilters} shownCount={shown.length} totalCount={events.length} />
+      {/* The Training view always shows every session and is busy from every event, so it has no switches. */}
+      {state.view !== 'training' && (
+        <FilterBar filters={state.filters} onChange={setFilters} shownCount={shown.length} totalCount={events.length} />
+      )}
 
       <CalendarDnd
         events={events}
@@ -210,7 +216,7 @@ function App() {
         {state.view === 'year' && (
           <YearPoster
             events={shown}
-            trainings={trainings}
+            trainings={shownTrainings}
             clashes={clashes}
             isSample={data.isSample}
             onOpenEvent={openEvent}
@@ -220,7 +226,7 @@ function App() {
           <MonthView
             month={state.month}
             events={shown}
-            trainings={trainings}
+            trainings={shownTrainings}
             gaps={gaps}
             gapMinDays={state.gapMinDays}
             clashes={clashes}
@@ -234,7 +240,7 @@ function App() {
           <WeekView
             weekStart={state.week}
             events={shown}
-            trainings={trainings}
+            trainings={shownTrainings}
             gaps={gaps}
             clashes={clashes}
             onWeekChange={(week) => setState((current) => changeWeek(current, week))}

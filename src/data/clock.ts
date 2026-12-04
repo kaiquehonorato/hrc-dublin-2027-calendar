@@ -1,3 +1,5 @@
+import { format } from 'date-fns'
+
 /*
  * The only place that reads the clock or makes ids. Domain code takes these
  * values as arguments, so it stays pure and testable.
@@ -6,6 +8,11 @@
 /** Now, as an ISO timestamp with offset (for deleted_at). */
 export function nowIso(): string {
   return new Date().toISOString()
+}
+
+/** Today in local time, YYYY-MM-DD (the "Printed" date on prints). */
+export function todayIso(): string {
+  return format(new Date(), 'yyyy-MM-dd')
 }
 
 /**

@@ -157,3 +157,26 @@ describe('App training', () => {
   })
 })
 
+describe('App switches, Day view and printing', () => {
+  beforeEach(() => window.history.replaceState(null, '', '/?sample&view=month&month=6'))
+
+  it('hides a category with its switch and writes it to the URL', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('switch', { name: 'Concert' }))
+    expect(screen.queryByRole('button', { name: /^Sample: Arena concert/ })).not.toBeInTheDocument()
+    expect(window.location.search).toContain('hide=concert')
+  })
+
+  it('hides training in the calendar views, but never in the Training view', () => {
+    render(<App />)
+    const briefing = /^Sample: Management briefing, Management/
+    expect(screen.getByRole('button', { name: briefing })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('switch', { name: 'Training' }))
+    expect(screen.queryByRole('button', { name: briefing })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Training$/ }))
+    expect(screen.getByRole('button', { name: briefing })).toBeInTheDocument()
+    // The Training view has no switches: they don't change it.
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument()
+  })
+})
+

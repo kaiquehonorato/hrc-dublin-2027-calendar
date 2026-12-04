@@ -4,9 +4,11 @@ import { DEFAULT_GAP_MIN_DAYS } from '../domain/gaps'
 import { NO_FILTERS } from '../domain/filters'
 import {
   DEFAULT_VIEW_STATE,
+  changeDay,
   changeMonth,
   changeWeek,
   contextDate,
+  openDay,
   openWeek,
   parseViewState,
   serializeViewState,
@@ -35,10 +37,19 @@ describe('parseViewState', () => {
     expect(parseViewState('?view=week&week=2027-02-30').week).toBe(FIRST_WEEK)
   })
 
-  it('keeps only known filter values, in enum order, without duplicates', () => {
-    const state = parseViewState('?cat=sport,bogus,concert,sport&impact=peak,high')
-    expect(state.filters.categories).toEqual(['concert', 'sport'])
-    expect(state.filters.impacts).toEqual(['high', 'peak'])
+  it('reads the switches that are off from one hide list, in enum order, dropping unknown values', () => {
+    const state = parseViewState('?hide=sport,bogus,peak,training,concert,sport,tbc,low')
+    expect(state.filters).toEqual({
+      hiddenCategories: ['concert', 'sport'],
+      hiddenImpacts: ['low', 'peak'],
+      hiddenStatuses: ['tbc'],
+      hideTraining: true,
+      query: '',
+    })
+  })
+
+  it("ignores Phase 4's show-only parameters", () => {
+    expect(parseViewState('?cat=cruise&impact=high&status=tbc').filters).toEqual(NO_FILTERS)
   })
 
   it('falls back to the defaults for unknown or out-of-range values', () => {
@@ -55,6 +66,21 @@ describe('parseViewState', () => {
     expect(parseViewState('?view=week&week=2027-06-23')).toMatchObject({ week: '2027-06-21', month: 5 })
     expect(parseViewState('?view=month&month=6')).toMatchObject({ month: 5, week: '2027-05-31' })
     expect(parseViewState('?month=3&week=2027-03-29')).toMatchObject({ month: 2, week: '2027-03-29' })
+  })
+
+  it('puts the day in step too: the day wins in the Day view', () => {
+    expect(parseViewState('?view=day&day=2027-06-12&month=2')).toMatchObject({
+      day: '2027-06-12',
+      week: '2027-06-07',
+      month: 5,
+    })
+    expect(parseViewState('?view=month&month=6&day=2027-03-03')).toMatchObject({ month: 5, day: '2027-06-01' })
+    expect(parseViewState('?view=week&week=2027-06-07&day=2027-06-10')).toMatchObject({ day: '2027-06-10' })
+  })
+
+  it('reads only real days of 2027', () => {
+    expect(parseViewState('?view=day&day=2027-02-30').day).toBe('2027-01-01')
+    expect(parseViewState('?view=day&day=2028-01-01').day).toBe('2027-01-01')
   })
 
   it('decodes the search text', () => {
@@ -91,11 +117,25 @@ describe('serializeViewState', () => {
   it('encodes the search text and keeps commas unencoded', () => {
     const state: ViewState = {
       ...DEFAULT_VIEW_STATE,
-      filters: { ...NO_FILTERS, query: 'Bord Gáis', categories: ['concert', 'sport'] },
+      filters: { ...NO_FILTERS, query: 'Bord Gáis', hiddenCategories: ['concert', 'sport'] },
     }
     const text = serializeViewState(state, false)
     expect(text).toContain('q=Bord%20G%C3%A1is')
-    expect(text).toContain('cat=concert,sport')
+    expect(text).toContain('hide=concert,sport')
+  })
+
+  it('writes the switches that are off as one hide list: categories, training, impacts, statuses', () => {
+    const state: ViewState = {
+      ...DEFAULT_VIEW_STATE,
+      filters: { ...NO_FILTERS, hiddenCategories: ['cruise'], hideTraining: true, hiddenImpacts: ['low'], hiddenStatuses: ['placeholder'] },
+    }
+    expect(serializeViewState(state, true)).toBe('sample&hide=cruise,training,low,placeholder')
+  })
+
+  it('writes the Day view and its day', () => {
+    expect(serializeViewState(openDay(DEFAULT_VIEW_STATE, '2027-06-12'), false)).toBe(
+      'view=day&month=6&week=2027-06-07&day=2027-06-12',
+    )
   })
 
   it('survives a round trip with every field set', () => {
@@ -103,7 +143,14 @@ describe('serializeViewState', () => {
       view: 'week',
       month: 5,
       week: '2027-06-21',
-      filters: { categories: ['concert', 'tourism_peak'], impacts: ['high', 'peak'], statuses: ['tbc'], query: 'a&b c+d' },
+      day: '2027-06-23',
+      filters: {
+        hiddenCategories: ['concert', 'tourism_peak'],
+        hiddenImpacts: ['high', 'peak'],
+        hiddenStatuses: ['tbc'],
+        hideTraining: true,
+        query: 'a&b c+d',
+      },
       gapMinDays: 7,
       department: 'Rock Shop',
     }
@@ -118,6 +165,12 @@ describe('changeMonth', () => {
 
   it('keeps the week when it already touches the month', () => {
     expect(changeMonth({ ...DEFAULT_VIEW_STATE, week: '2027-03-29' }, 2).week).toBe('2027-03-29')
+  })
+
+  it('keeps the day when it is in the month, and otherwise moves it to the 1st', () => {
+    const june12 = changeDay(DEFAULT_VIEW_STATE, '2027-06-12')
+    expect(changeMonth(june12, 5).day).toBe('2027-06-12')
+    expect(changeMonth(june12, 6).day).toBe('2027-07-01')
   })
 })
 
@@ -134,12 +187,40 @@ describe('changeWeek', () => {
     expect(changeWeek(DEFAULT_VIEW_STATE, '2026-12-01').week).toBe(FIRST_WEEK)
     expect(changeWeek(DEFAULT_VIEW_STATE, '2028-01-05')).toMatchObject({ week: LAST_WEEK, month: 11 })
   })
+
+  it('keeps the day when it is in the week, and otherwise takes its first day in the month', () => {
+    const june12 = changeDay(DEFAULT_VIEW_STATE, '2027-06-12')
+    expect(changeWeek(june12, '2027-06-09').day).toBe('2027-06-12')
+    expect(changeWeek(june12, '2027-06-16').day).toBe('2027-06-14')
+    // The week of 31 May keeps June (it touches it), so its day is 1 June, not Monday 31 May.
+    expect(changeWeek(june12, '2027-05-31')).toMatchObject({ month: 5, day: '2027-06-01' })
+    expect(changeWeek(DEFAULT_VIEW_STATE, FIRST_WEEK).day).toBe('2027-01-01')
+  })
+})
+
+describe('changeDay and openDay', () => {
+  it('moves the week and the month with the day', () => {
+    expect(changeDay(DEFAULT_VIEW_STATE, '2027-03-31')).toMatchObject({ day: '2027-03-31', week: '2027-03-29', month: 2 })
+    expect(changeDay(DEFAULT_VIEW_STATE, '2027-01-01')).toMatchObject({ week: FIRST_WEEK, month: 0 })
+  })
+
+  it('keeps the day inside 2027', () => {
+    expect(changeDay(DEFAULT_VIEW_STATE, '2026-12-31').day).toBe('2027-01-01')
+    expect(changeDay(DEFAULT_VIEW_STATE, '2028-01-01').day).toBe('2027-12-31')
+  })
+
+  it('opens the Day view, and the other views follow it', () => {
+    const day = openDay({ ...DEFAULT_VIEW_STATE, view: 'week' }, '2027-09-25')
+    expect(day).toMatchObject({ view: 'day', day: '2027-09-25' })
+    expect(switchView(day, 'week').week).toBe('2027-09-20')
+    expect(switchView(day, 'month').month).toBe(8)
+  })
 })
 
 describe('switchView', () => {
   it('changes only the view', () => {
     const state: ViewState = { ...DEFAULT_VIEW_STATE, month: 5, week: '2027-05-31' }
-    for (const view of ['year', 'month', 'week', 'dashboard'] as const) {
+    for (const view of ['year', 'month', 'week', 'day', 'training', 'dashboard'] as const) {
       expect(switchView(state, view)).toEqual({ ...state, view })
     }
   })
@@ -173,6 +254,10 @@ describe('contextDate', () => {
   it('is the 1st of the month outside the Week view', () => {
     expect(contextDate(DEFAULT_VIEW_STATE)).toBe('2027-01-01')
     expect(contextDate({ ...DEFAULT_VIEW_STATE, month: 5 })).toBe('2027-06-01')
+  })
+
+  it('is the day in the Day view', () => {
+    expect(contextDate(openDay(DEFAULT_VIEW_STATE, '2027-06-12'))).toBe('2027-06-12')
   })
 
   it('is the Monday in the Week view, and 1 January for the first week', () => {

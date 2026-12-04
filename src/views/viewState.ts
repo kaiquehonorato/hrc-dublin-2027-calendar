@@ -6,8 +6,10 @@ import {
   addDaysIso,
   clampWeek,
   firstOfMonth,
+  isInYear,
   isIsoDate,
   mondayOf,
+  weekDays,
   weekTouchesMonth,
 } from '../domain/calendar'
 import { DEFAULT_GAP_MIN_DAYS, GAP_MIN_DAY_OPTIONS } from '../domain/gaps'
@@ -16,12 +18,12 @@ import { DEPARTMENTS, EVENT_CATEGORIES, EVENT_STATUSES, IMPACTS } from '../domai
 import type { Department } from '../domain/types'
 
 /*
- * The screen in the URL: which view, which month or week, the filters and the
- * gap length. A reload or a shared link opens the same screen. Pure functions;
- * App.tsx reads and writes the URL with them.
+ * The screen in the URL: which view, which month, week or day, the show/hide
+ * switches and the gap length. A reload or a shared link opens the same screen.
+ * Pure functions; App.tsx reads and writes the URL with them.
  */
 
-export const VIEWS = ['year', 'month', 'week', 'training', 'dashboard'] as const
+export const VIEWS = ['year', 'month', 'week', 'day', 'training', 'dashboard'] as const
 export type View = (typeof VIEWS)[number]
 
 export interface ViewState {
@@ -30,6 +32,8 @@ export interface ViewState {
   month: number
   /** A Monday, FIRST_WEEK..LAST_WEEK. */
   week: string
+  /** The Day view's day, YYYY-MM-DD inside 2027. */
+  day: string
   filters: EventFilters
   gapMinDays: number
   /** The Training view's department filter; null means every department. */
@@ -40,6 +44,7 @@ export const DEFAULT_VIEW_STATE: ViewState = {
   view: 'year',
   month: 0,
   week: FIRST_WEEK,
+  day: YEAR_START,
   filters: NO_FILTERS,
   gapMinDays: DEFAULT_GAP_MIN_DAYS,
   department: null,
@@ -66,6 +71,21 @@ function parseWeek(raw: string | null): string {
   return clampWeek(mondayOf(raw))
 }
 
+function parseDay(raw: string | null): string {
+  return raw !== null && isIsoDate(raw) && isInYear(raw) ? raw : YEAR_START
+}
+
+/** The `hide` list: categories, `training`, impacts and statuses that are switched off. Unknown values are dropped. */
+function parseHidden(raw: string | null, query: string): EventFilters {
+  return {
+    hiddenCategories: knownValues(raw, EVENT_CATEGORIES),
+    hiddenImpacts: knownValues(raw, IMPACTS),
+    hiddenStatuses: knownValues(raw, EVENT_STATUSES),
+    hideTraining: knownValues(raw, ['training']).length > 0,
+    query,
+  }
+}
+
 function parseGap(raw: string | null): number {
   const number = Number(raw)
   return (GAP_MIN_DAY_OPTIONS as readonly number[]).includes(number) ? number : DEFAULT_GAP_MIN_DAYS
@@ -81,17 +101,25 @@ export function parseViewState(search: string): ViewState {
     view: parseView(params.get('view')),
     month: parseMonth(params.get('month')),
     week: parseWeek(params.get('week')),
-    filters: {
-      categories: knownValues(params.get('cat'), EVENT_CATEGORIES),
-      impacts: knownValues(params.get('impact'), IMPACTS),
-      statuses: knownValues(params.get('status'), EVENT_STATUSES),
-      query: params.get('q') ?? '',
-    },
+    day: parseDay(params.get('day')),
+    filters: parseHidden(params.get('hide'), params.get('q') ?? ''),
     gapMinDays: parseGap(params.get('gap')),
     department: parseDepartment(params.get('dept')),
   }
-  // Month and week are always in step. The Week view's week wins; in every other view the month wins.
+  // Month, week and day are always in step. The Day view's day wins, the Week view's week wins, and in every
+  // other view the month wins.
+  if (state.view === 'day') return changeDay(state, state.day)
   return state.view === 'week' ? changeWeek(state, state.week) : changeMonth(state, state.month)
+}
+
+/** Everything that is switched off, as the `hide` list: categories, then training, impacts and statuses. */
+function hiddenList(filters: EventFilters): string[] {
+  return [
+    ...filters.hiddenCategories,
+    ...(filters.hideTraining ? ['training'] : []),
+    ...filters.hiddenImpacts,
+    ...filters.hiddenStatuses,
+  ]
 }
 
 /** The query string without the leading '?'. Parameters at their default are left out. */
@@ -101,10 +129,10 @@ export function serializeViewState(state: ViewState, isSample: boolean): string 
   if (state.view !== DEFAULT_VIEW_STATE.view) parts.push(`view=${state.view}`)
   if (state.month !== DEFAULT_VIEW_STATE.month) parts.push(`month=${state.month + 1}`)
   if (state.week !== DEFAULT_VIEW_STATE.week) parts.push(`week=${state.week}`)
+  if (state.day !== DEFAULT_VIEW_STATE.day) parts.push(`day=${state.day}`)
   if (state.department !== null) parts.push(`dept=${encodeURIComponent(state.department)}`)
-  if (state.filters.categories.length > 0) parts.push(`cat=${state.filters.categories.join(',')}`)
-  if (state.filters.impacts.length > 0) parts.push(`impact=${state.filters.impacts.join(',')}`)
-  if (state.filters.statuses.length > 0) parts.push(`status=${state.filters.statuses.join(',')}`)
+  const hidden = hiddenList(state.filters)
+  if (hidden.length > 0) parts.push(`hide=${hidden.join(',')}`)
   if (state.filters.query !== '') parts.push(`q=${encodeURIComponent(state.filters.query)}`)
   if (state.gapMinDays !== DEFAULT_GAP_MIN_DAYS) parts.push(`gap=${state.gapMinDays}`)
   return parts.join('&')
@@ -118,30 +146,46 @@ function monthOfWeek(monday: string): number {
   return parseISO(thursday).getMonth()
 }
 
+/** 0-based month of a YYYY-MM-DD date. */
+function monthOf(iso: string): number {
+  return parseISO(iso).getMonth()
+}
+
 /**
  * Shows `month` (0-based). The week moves to the week holding the 1st when it
- * doesn't touch the month, so the Week view follows the Month view.
+ * doesn't touch the month, so the Week view follows the Month view. The day
+ * stays when it is in the month, and otherwise becomes the 1st.
  */
 export function changeMonth(state: ViewState, month: number): ViewState {
-  if (weekTouchesMonth(state.week, month)) return { ...state, month }
-  return { ...state, month, week: mondayOf(firstOfMonth(month)) }
+  const day = monthOf(state.day) === month ? state.day : firstOfMonth(month)
+  if (weekTouchesMonth(state.week, month)) return { ...state, month, day }
+  return { ...state, month, day, week: mondayOf(firstOfMonth(month)) }
 }
 
 /**
  * Shows the week holding `iso`. The month stays when the week still touches it
  * (a week across two months keeps the month you came from); otherwise it
- * becomes the month of the week's Thursday.
+ * becomes the month of the week's Thursday. The day stays when it is in the
+ * week, and otherwise becomes the week's first day in that month.
  */
 export function changeWeek(state: ViewState, iso: string): ViewState {
   const week = clampWeek(mondayOf(iso))
   const month = weekTouchesMonth(week, state.month) ? state.month : monthOfWeek(week)
-  return { ...state, week, month }
+  const days = weekDays(week).filter(isInYear)
+  const day = days.includes(state.day) ? state.day : (days.find((date) => monthOf(date) === month) ?? YEAR_START)
+  return { ...state, week, month, day }
+}
+
+/** Shows the day `iso` (kept inside 2027), with its week and month. */
+export function changeDay(state: ViewState, iso: string): ViewState {
+  const day = iso < YEAR_START ? YEAR_START : iso > YEAR_END ? YEAR_END : iso
+  return { ...state, day, week: mondayOf(day), month: monthOf(day) }
 }
 
 /**
- * Changes only the view. Month and week are already in step (changeMonth,
- * changeWeek and parseViewState keep them so), so every view opens where the
- * user last was.
+ * Changes only the view. Month, week and day are already in step (changeMonth,
+ * changeWeek, changeDay and parseViewState keep them so), so every view opens
+ * where the user last was.
  */
 export function switchView(state: ViewState, view: View): ViewState {
   return { ...state, view }
@@ -152,12 +196,18 @@ export function openWeek(state: ViewState, iso: string): ViewState {
   return { ...changeWeek(state, iso), view: 'week' }
 }
 
+/** Day view on `iso`. */
+export function openDay(state: ViewState, iso: string): ViewState {
+  return { ...changeDay(state, iso), view: 'day' }
+}
+
 /**
- * The day a new event starts on when it is added from the edit bar: the week's
- * Monday in the Week view (1 January for the first week), otherwise the 1st of
- * the current month.
+ * The day a new event starts on when it is added from the edit bar: the day in
+ * the Day view, the week's Monday in the Week view (1 January for the first
+ * week), otherwise the 1st of the current month.
  */
 export function contextDate(state: ViewState): string {
+  if (state.view === 'day') return state.day
   if (state.view === 'week') return state.week < YEAR_START ? YEAR_START : state.week
   return firstOfMonth(state.month)
 }
