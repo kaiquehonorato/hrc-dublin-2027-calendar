@@ -1,3 +1,4 @@
+import { wholeNumber } from './eventForm'
 import { TrainingSchema } from './schemas'
 import type { Department, Training, TrainingStatus } from './types'
 
@@ -66,6 +67,13 @@ export function duplicateDraft(training: Training): TrainingDraft {
   return { ...draftFromTraining(training), status: 'planned' }
 }
 
+/** True when the form shows the same values for both, so saving one over the other changes nothing. */
+export function sameTrainingFields(a: Training, b: Training): boolean {
+  const left = draftFromTraining(a)
+  const right = draftFromTraining(b)
+  return (Object.keys(left) as TrainingDraftField[]).every((field) => left[field] === right[field])
+}
+
 function optionalText(value: string): string | undefined {
   const trimmed = value.trim()
   return trimmed === '' ? undefined : trimmed
@@ -85,7 +93,6 @@ export function trainingFromDraft(
   draft: TrainingDraft,
   base: { id: string } & Partial<Training>,
 ): TrainingDraftResult {
-  const capacity = draft.capacity.trim()
   const candidate = {
     ...base,
     title: draft.title,
@@ -95,7 +102,7 @@ export function trainingFromDraft(
     start_time: draft.start_time,
     end_time: draft.end_time,
     location: optionalText(draft.location),
-    capacity: capacity === '' ? undefined : Number(capacity),
+    capacity: wholeNumber(draft.capacity),
     attendees: parseAttendees(draft.attendees),
     mandatory: draft.mandatory,
     status: draft.status,

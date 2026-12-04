@@ -20,8 +20,15 @@ export function historyShortcut(press: KeyPress, inTextField: boolean): 'undo' |
   return undefined
 }
 
-/** True for inputs, text areas, selects and editable content. */
+/** Input types with no text to undo: Ctrl/Cmd+Z there undoes the calendar edit. */
+const NON_TEXT_INPUTS = ['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit']
+
+/**
+ * True where the browser's own text undo applies: text-like inputs, text areas
+ * and editable content. Selects, checkboxes and buttons are not text fields (R5).
+ */
 export function isTextField(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
-  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+  if (target.isContentEditable || target instanceof HTMLTextAreaElement) return true
+  return target instanceof HTMLInputElement && !NON_TEXT_INPUTS.includes(target.type)
 }

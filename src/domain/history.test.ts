@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HISTORY_LIMIT, editorReducer, initEditor, liveRows, type Change } from './history'
+import { HISTORY_LIMIT, editorReducer, hasEdits, initEditor, liveRows, type Change } from './history'
 import type { CalendarEvent } from './types'
 
 function makeEvent(overrides: Partial<CalendarEvent> & { id: string }): CalendarEvent {
@@ -72,6 +72,25 @@ describe('editorReducer', () => {
     }
     expect(state.past).toHaveLength(50)
     expect(state.past[0]?.label).toBe('10')
+  })
+
+  it('knows when there are edits a reload would lose', () => {
+    let state = initEditor([A], [])
+    expect(hasEdits(state)).toBe(false)
+    state = editorReducer(state, { type: 'commit', change: change('Moved', A, MOVED_A) })
+    expect(hasEdits(state)).toBe(true)
+    state = editorReducer(state, { type: 'undo' })
+    expect(hasEdits(state)).toBe(false)
+  })
+
+  it('still has edits after undoing every step it kept (R5)', () => {
+    let state = initEditor([A], [])
+    for (let step = 0; step <= HISTORY_LIMIT; step++) {
+      state = editorReducer(state, { type: 'commit', change: change(String(step), A, MOVED_A) })
+    }
+    for (let step = 0; step < HISTORY_LIMIT; step++) state = editorReducer(state, { type: 'undo' })
+    expect(state.past).toEqual([])
+    expect(hasEdits(state)).toBe(true)
   })
 
   it('edits trainings through the same steps', () => {

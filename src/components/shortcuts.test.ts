@@ -24,12 +24,25 @@ describe('historyShortcut', () => {
   })
 })
 
+function input(type: string): HTMLInputElement {
+  const element = document.createElement('input')
+  element.type = type
+  return element
+}
+
 describe('isTextField', () => {
-  it('knows inputs, text areas and selects', () => {
+  it('knows text inputs and text areas', () => {
     expect(isTextField(document.createElement('input'))).toBe(true)
+    expect(isTextField(input('search'))).toBe(true)
+    expect(isTextField(input('date'))).toBe(true)
     expect(isTextField(document.createElement('textarea'))).toBe(true)
-    expect(isTextField(document.createElement('select'))).toBe(true)
     expect(isTextField(document.createElement('button'))).toBe(false)
     expect(isTextField(null)).toBe(false)
+  })
+
+  it('leaves selects, checkboxes and buttons to the calendar undo (R5)', () => {
+    expect(isTextField(document.createElement('select'))).toBe(false)
+    expect(isTextField(input('checkbox'))).toBe(false)
+    expect(isTextField(input('button'))).toBe(false)
   })
 })

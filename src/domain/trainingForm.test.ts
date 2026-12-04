@@ -4,6 +4,7 @@ import {
   duplicateDraft,
   newTrainingDraft,
   parseAttendees,
+  sameTrainingFields,
   trainingFromDraft,
   type TrainingDraftResult,
 } from './trainingForm'
@@ -64,7 +65,7 @@ describe('trainingFromDraft errors', () => {
   })
 
   it('wants a whole capacity of 1 or more', () => {
-    for (const capacity of ['0', '2.5', 'abc']) {
+    for (const capacity of ['0', '2.5', 'abc', '1e', '12-']) {
       expect(errorsOf(trainingFromDraft({ ...DRAFT, capacity }, SESSION))).toEqual({
         capacity: 'Enter a whole number, 1 or more',
       })
@@ -75,6 +76,15 @@ describe('trainingFromDraft errors', () => {
     expect(errorsOf(trainingFromDraft({ ...DRAFT, start_time: '' }, SESSION))).toEqual({
       start_time: 'Must be a time in HH:mm format',
     })
+  })
+})
+
+describe('sameTrainingFields', () => {
+  it('is true when the form would show the same values, so Save changes nothing (R5)', () => {
+    const saved = trainingFromDraft(DRAFT, SESSION)
+    expect(saved.ok && sameTrainingFields(SESSION, saved.training)).toBe(true)
+    expect(sameTrainingFields(SESSION, { ...SESSION, attendees: ['Sample Person A'] })).toBe(false)
+    expect(sameTrainingFields(SESSION, { ...SESSION, department: 'Bar' })).toBe(false)
   })
 })
 

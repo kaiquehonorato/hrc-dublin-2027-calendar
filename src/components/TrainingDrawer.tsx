@@ -175,9 +175,6 @@ export function TrainingDrawer({ heading, initial, base, events, trainings, onSa
         <FormField id="training-capacity" label={LABELS.capacity} error={errors.capacity}>
           <input
             {...control('capacity')}
-            type="number"
-            min={1}
-            step={1}
             inputMode="numeric"
             value={draft.capacity}
             onChange={(e) => set('capacity', e.target.value)}

@@ -163,9 +163,6 @@ export function EventDrawer({ heading, initial, base, onSave, onDelete, onClose 
         <FormField id="event-expected_attendance" label={LABELS.expected_attendance} error={errors.expected_attendance}>
           <input
             {...control('expected_attendance')}
-            type="number"
-            min={0}
-            step={1}
             inputMode="numeric"
             value={draft.expected_attendance}
             onChange={(e) => set('expected_attendance', e.target.value)}

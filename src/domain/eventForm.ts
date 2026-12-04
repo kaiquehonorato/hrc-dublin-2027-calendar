@@ -73,6 +73,13 @@ export function setDraftStart(draft: EventDraft, start: string): EventDraft {
   return { ...draft, start_date: start, end_date: addDaysIso(start, length) }
 }
 
+/** True when the form shows the same values for both, so saving one over the other changes nothing. */
+export function sameEventFields(a: CalendarEvent, b: CalendarEvent): boolean {
+  const left = draftFromEvent(a)
+  const right = draftFromEvent(b)
+  return (Object.keys(left) as DraftField[]).every((field) => left[field] === right[field])
+}
+
 /** Blank text becomes "not set". */
 function optionalText(value: string): string | undefined {
   const trimmed = value.trim()
@@ -80,11 +87,20 @@ function optionalText(value: string): string | undefined {
 }
 
 /**
+ * Digits only, else NaN so the schema reports it. Blank is "not set". The field is a
+ * text input: a number input reports bad text such as "1e" as blank, which saved silently.
+ */
+export function wholeNumber(text: string): number | undefined {
+  const trimmed = text.trim()
+  if (trimmed === '') return undefined
+  return /^\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN
+}
+
+/**
  * Builds the event from the form and validates it. `base` holds what the form
  * doesn't show: the id, and for an existing event its other fields (created_by …).
  */
 export function eventFromDraft(draft: EventDraft, base: { id: string } & Partial<CalendarEvent>): DraftResult {
-  const attendance = draft.expected_attendance.trim()
   const candidate = {
     ...base,
     title: draft.title,
@@ -95,7 +111,7 @@ export function eventFromDraft(draft: EventDraft, base: { id: string } & Partial
     venue: optionalText(draft.venue),
     impact: draft.impact,
     status: draft.status,
-    expected_attendance: attendance === '' ? undefined : Number(attendance),
+    expected_attendance: wholeNumber(draft.expected_attendance),
     source_url: optionalText(draft.source_url),
     notes: optionalText(draft.notes),
   }

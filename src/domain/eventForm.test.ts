@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { draftFromEvent, eventFromDraft, newEventDraft, setDraftStart, type DraftResult } from './eventForm'
+import {
+  draftFromEvent,
+  eventFromDraft,
+  newEventDraft,
+  sameEventFields,
+  setDraftStart,
+  wholeNumber,
+  type DraftResult,
+} from './eventForm'
 import type { CalendarEvent } from './types'
 
 const SHOW: CalendarEvent = {
@@ -74,6 +82,32 @@ describe('eventFromDraft errors', () => {
     expect(errorsOf(eventFromDraft({ ...DRAFT, source_url: 'nope' }, SHOW))).toEqual({
       source_url: 'Enter a full link that starts with https://',
     })
+  })
+
+  it('refuses half-typed numbers instead of dropping them (R5)', () => {
+    for (const expected_attendance of ['1e', '12-', '1e3', '-5', '0x10']) {
+      expect(errorsOf(eventFromDraft({ ...DRAFT, expected_attendance }, SHOW))).toEqual({
+        expected_attendance: 'Enter a whole number, 0 or more',
+      })
+    }
+  })
+})
+
+describe('wholeNumber', () => {
+  it('reads digits, leaves blank unset and makes anything else NaN', () => {
+    expect(wholeNumber(' 1200 ')).toBe(1200)
+    expect(wholeNumber('0')).toBe(0)
+    expect(wholeNumber('  ')).toBeUndefined()
+    expect(wholeNumber('1e3')).toBeNaN()
+  })
+})
+
+describe('sameEventFields', () => {
+  it('is true when the form would show the same values, so Save changes nothing (R5)', () => {
+    const saved = eventFromDraft(DRAFT, SHOW)
+    expect(saved.ok && sameEventFields(SHOW, saved.event)).toBe(true)
+    expect(sameEventFields(SHOW, { ...SHOW, notes: 'New note' })).toBe(false)
+    expect(sameEventFields(SHOW, { ...SHOW, end_date: '2027-03-13' })).toBe(false)
   })
 })
 

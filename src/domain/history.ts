@@ -21,12 +21,14 @@ export interface EditorState {
   past: Change[]
   /** The first entry is the next redo. */
   future: Change[]
+  /** True once a step fell off the start of `past` (HISTORY_LIMIT): its edit can't be undone, so the rows stay edited. */
+  trimmed: boolean
 }
 
 export type EditorAction = { type: 'commit'; change: Change } | { type: 'undo' } | { type: 'redo' }
 
 export function initEditor(events: CalendarEvent[], trainings: Training[]): EditorState {
-  return { events, trainings, past: [], future: [] }
+  return { events, trainings, past: [], future: [], trimmed: false }
 }
 
 /** Replaces the row with the same id (keeping its place), appends a new one, or removes it when `row` is null. */
@@ -49,7 +51,13 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
   switch (action.type) {
     case 'commit': {
       const next = apply(state, action.change, 'after')
-      return { ...next, past: [...state.past, action.change].slice(-HISTORY_LIMIT), future: [] }
+      const past = [...state.past, action.change]
+      return {
+        ...next,
+        past: past.slice(-HISTORY_LIMIT),
+        future: [],
+        trimmed: state.trimmed || past.length > HISTORY_LIMIT,
+      }
     }
     case 'undo': {
       const change = state.past.at(-1)
@@ -64,6 +72,14 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return { ...next, past: [...state.past, change], future: rest }
     }
   }
+}
+
+/**
+ * True while the rows hold edits a reload would throw away. Undoing every step
+ * clears it, unless old steps were dropped (R5: `past` alone missed those).
+ */
+export function hasEdits(state: EditorState): boolean {
+  return state.past.length > 0 || state.trimmed
 }
 
 /** The rows that are not soft-deleted, in order. */

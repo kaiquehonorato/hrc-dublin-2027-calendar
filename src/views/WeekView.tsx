@@ -63,16 +63,7 @@ export function WeekView({ weekStart, events, trainings, gaps, clashes, onWeekCh
         {weekDays(weekStart).map((iso) => {
           const headingId = `week-day-${iso}`
           const weekend = [0, 6].includes(parseISO(iso).getDay())
-          if (!isInYear(iso)) {
-            return (
-              <section key={iso} aria-labelledby={headingId} className="flex flex-col gap-2 border border-line bg-panel p-2">
-                <h2 id={headingId} className="font-display text-sm uppercase tracking-widest text-bone/50">
-                  {formatDayShort(iso)}
-                </h2>
-                <p className="text-sm text-bone/50">Outside 2027</p>
-              </section>
-            )
-          }
+          if (!isInYear(iso)) return <OutsideDay key={iso} iso={iso} headingId={headingId} />
 
           return (
             <WeekDay
@@ -90,6 +81,28 @@ export function WeekView({ weekStart, events, trainings, gaps, clashes, onWeekCh
           )
         })}
       </div>
+    </section>
+  )
+}
+
+/**
+ * A day of the first or last week that is outside 2027. It is a drop target too, so
+ * a drop there gets the "can't move outside 2027" notice instead of nothing (R5).
+ */
+function OutsideDay({ iso, headingId }: { iso: string; headingId: string }) {
+  const data: DropData = { iso }
+  const { setNodeRef } = useDroppable({ id: dayDropId(iso), data })
+  return (
+    <section
+      ref={setNodeRef}
+      data-day={iso}
+      aria-labelledby={headingId}
+      className="flex flex-col gap-2 border border-line bg-panel p-2"
+    >
+      <h2 id={headingId} className="font-display text-sm uppercase tracking-widest text-bone/50">
+        {formatDayShort(iso)}
+      </h2>
+      <p className="text-sm text-bone/50">Outside 2027</p>
     </section>
   )
 }

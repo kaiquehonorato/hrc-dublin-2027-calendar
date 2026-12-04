@@ -9,15 +9,22 @@ import { TrainingDrawer } from './components/TrainingDrawer'
 import { historyShortcut, isTextField } from './components/shortcuts'
 import { newId, nowIso } from './data/clock'
 import { dataSourceFromSearch, loadData } from './data/loadData'
+import { isInYear } from './domain/calendar'
 import { addEventChange, deleteEventChange, editEventChange, grabbedDay, moveEvent } from './domain/eventEdits'
-import { draftFromEvent, newEventDraft, type EventDraft, type NewEventKind } from './domain/eventForm'
+import { draftFromEvent, newEventDraft, sameEventFields, type EventDraft, type NewEventKind } from './domain/eventForm'
 import { isFiltering, filterEvents, type EventFilters } from './domain/filters'
 import { findGaps, quietWeekends } from './domain/gaps'
-import { editorReducer, initEditor, liveRows, type Change } from './domain/history'
+import { editorReducer, hasEdits, initEditor, liveRows, type Change } from './domain/history'
 import { IMPACT_LABEL } from './domain/labels'
 import { trainingClash, trainingClashes } from './domain/training'
 import { addTrainingChange, deleteTrainingChange, editTrainingChange, moveTraining } from './domain/trainingEdits'
-import { duplicateDraft, draftFromTraining, newTrainingDraft, type TrainingDraft } from './domain/trainingForm'
+import {
+  duplicateDraft,
+  draftFromTraining,
+  newTrainingDraft,
+  sameTrainingFields,
+  type TrainingDraft,
+} from './domain/trainingForm'
 import type { CalendarEvent, Department, Training } from './domain/types'
 import { Dashboard } from './views/Dashboard'
 import { MonthView } from './views/MonthView'
@@ -101,13 +108,13 @@ function App() {
   })
 
   // Edits live only in this tab until Phase 6, so ask before the page is left with edits in it.
-  const hasEdits = editor.past.length > 0
+  const unsaved = hasEdits(editor)
   useEffect(() => {
-    if (!hasEdits) return
+    if (!unsaved) return
     const warn = (event: BeforeUnloadEvent) => event.preventDefault()
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [hasEdits])
+  }, [unsaved])
 
   const openEvent = (id: string) => {
     const event = events.find((candidate) => candidate.id === id)
@@ -142,9 +149,14 @@ function App() {
     if (training) setTrainingDrawer({ mode: 'new', id: newId(), draft: duplicateDraft(training) })
   }
   const handleSaveTraining = (saved: Training) => {
-    const change =
-      trainingDrawer?.mode === 'edit' ? editTrainingChange(trainingDrawer.training, saved) : addTrainingChange(saved)
-    commit(change, withClash(change.label, saved))
+    // Save with nothing changed adds no undo step (and, from Phase 6, no audit row).
+    if (trainingDrawer?.mode === 'edit' && sameTrainingFields(trainingDrawer.training, saved)) {
+      setNotice(`No changes to ${saved.title}`)
+    } else {
+      const change =
+        trainingDrawer?.mode === 'edit' ? editTrainingChange(trainingDrawer.training, saved) : addTrainingChange(saved)
+      commit(change, withClash(change.label, saved))
+    }
     setTrainingDrawer(null)
   }
   const handleDeleteTraining = () => {
@@ -153,8 +165,14 @@ function App() {
     setTrainingDrawer(null)
   }
   const handleSave = (saved: CalendarEvent) => {
-    commit(drawer?.mode === 'edit' ? editEventChange(drawer.event, saved) : addEventChange(saved))
+    if (drawer?.mode === 'edit' && sameEventFields(drawer.event, saved)) setNotice(`No changes to ${saved.title}`)
+    else commit(drawer?.mode === 'edit' ? editEventChange(drawer.event, saved) : addEventChange(saved))
     setDrawer(null)
+  }
+  // The Week view's days outside 2027 are drop targets too, so a drop there gets a notice.
+  const handleDropFuture = (iso: string) => {
+    if (isInYear(iso)) openNew(iso, 'future')
+    else setNotice("A future event can't go outside 2027")
   }
   const handleDelete = () => {
     if (drawer?.mode !== 'edit') return
@@ -177,7 +195,7 @@ function App() {
         trainings={trainings}
         onMoveEvent={handleMove}
         onMoveTraining={handleMoveTraining}
-        onDropFuture={(iso) => openNew(iso, 'future')}
+        onDropFuture={handleDropFuture}
       >
         <EditBar
           canUndo={editor.past.length > 0}

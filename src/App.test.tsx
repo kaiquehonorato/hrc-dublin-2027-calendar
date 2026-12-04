@@ -57,6 +57,15 @@ describe('App editing', () => {
     expect(screen.getAllByRole('button', { name: /^Sample: Arena gig/ })).toHaveLength(3)
   })
 
+  it('adds no undo step when Save changes nothing (R5)', () => {
+    render(<App />)
+    fireEvent.click(screen.getAllByRole('button', { name: /^Sample: Arena concert/ })[0]!)
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Edit event' })).getByRole('button', { name: 'Save' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByText('No changes to Sample: Arena concert')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled()
+  })
+
   it('deletes an event and brings it back with Ctrl+Z', () => {
     render(<App />)
     fireEvent.click(screen.getAllByRole('button', { name: /^Sample: Arena concert/ })[0]!)
@@ -118,6 +127,14 @@ describe('App training', () => {
     ).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'z', ctrlKey: true })
     expect(screen.getByText('Undone: Edited Sample: Management briefing')).toBeInTheDocument()
+  })
+
+  it('adds no undo step when a session is saved unchanged (R5)', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Sample: Management briefing, Saturday 12 June' }))
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Edit training' })).getByRole('button', { name: 'Save' }))
+    expect(screen.getByText('No changes to Sample: Management briefing')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled()
   })
 
   it('adds a session on the first of the month', () => {

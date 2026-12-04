@@ -101,3 +101,17 @@ test('a click on a poster bar opens the drawer, and Esc gives focus back', async
   await expect(bar).toBeFocused()
   expect(problems).toEqual([])
 })
+
+test('a drop on a day outside 2027 is refused with a notice (R5)', async ({ page }) => {
+  const problems = watchProblems(page)
+  await page.goto('/?sample&view=week')
+  const card = page.locator('[data-day="2027-01-01"] article').filter({ hasText: "Sample: New Year's Day" })
+  await drag(page, await centre(card.getByText('Medium')), page.locator('[data-day="2026-12-31"]'))
+  await expect(page.getByText("Sample: New Year's Day can't move outside 2027")).toBeVisible()
+  await expect(page.locator('[data-day="2027-01-01"]').getByRole('button', { name: "Edit Sample: New Year's Day" })).toBeVisible()
+
+  await drag(page, await centre(page.getByRole('button', { name: 'Add future event' })), page.locator('[data-day="2026-12-30"]'))
+  await expect(page.getByText("A future event can't go outside 2027")).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(problems).toEqual([])
+})
