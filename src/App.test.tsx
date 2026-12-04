@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { loadSampleData } from './data/loadData'
 
 describe('App', () => {
   beforeEach(() => {
@@ -9,25 +10,25 @@ describe('App', () => {
   })
 
   it('shows the poster by default', () => {
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     expect(screen.getByTestId('year-poster')).toBeInTheDocument()
   })
 
   it('switches to the month view and writes it to the URL', () => {
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     fireEvent.click(screen.getByRole('button', { name: /^Month$/  }))
     expect(screen.getByRole('heading', { level: 1, name: 'January 2027' })).toBeInTheDocument()
     expect(window.location.search).toBe('?sample&view=month')
   })
 
   it('switches to the dashboard', () => {
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     fireEvent.click(screen.getByRole('button', { name: /^Dashboard$/ }))
     expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
   })
 
   it('narrows the count when a search is typed', () => {
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     expect(screen.getByText('Showing 25 of 25 events')).toBeInTheDocument()
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search events' }), { target: { value: 'cruise' } })
     expect(screen.getByText('Showing 1 of 25 events')).toBeInTheDocument()
@@ -38,7 +39,7 @@ describe('App editing', () => {
   beforeEach(() => window.history.replaceState(null, '', '/?sample&view=month&month=6'))
 
   it('edits, undoes and redoes an event from the Month view', () => {
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     const chips = screen.getAllByRole('button', { name: 'Sample: Arena concert, 12 to 14 June, peak impact, TBC' })
     expect(chips).toHaveLength(3)
     fireEvent.click(chips[0]!)
@@ -58,7 +59,7 @@ describe('App editing', () => {
   })
 
   it('adds no undo step when Save changes nothing (R5)', () => {
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     fireEvent.click(screen.getAllByRole('button', { name: /^Sample: Arena concert/ })[0]!)
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Edit event' })).getByRole('button', { name: 'Save' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -67,7 +68,7 @@ describe('App editing', () => {
   })
 
   it('deletes an event and brings it back with Ctrl+Z', () => {
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     fireEvent.click(screen.getAllByRole('button', { name: /^Sample: Arena concert/ })[0]!)
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
     expect(screen.queryByRole('button', { name: /^Sample: Arena concert/ })).not.toBeInTheDocument()
@@ -77,7 +78,7 @@ describe('App editing', () => {
   })
 
   it('adds a future event and shows errors until the form is valid', () => {
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Add future event' }))
     const dialog = screen.getByRole('dialog', { name: 'New event' })
     expect(within(dialog).getByLabelText('Start date')).toHaveValue('2027-06-01')
@@ -92,7 +93,7 @@ describe('App editing', () => {
   })
 
   it('asks for a source when an outside event is confirmed', () => {
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Add event' }))
     const dialog = screen.getByRole('dialog', { name: 'New event' })
     fireEvent.change(within(dialog).getByRole('textbox', { name: 'Title' }), { target: { value: 'Sample: New gig' } })
@@ -111,7 +112,7 @@ describe('App training', () => {
   })
 
   it('moves a session to a quieter day from its drawer, and undoes it', () => {
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     fireEvent.click(
       screen.getByRole('button', { name: 'Sample: Management briefing, Management, 09:00 to 10:00, 12 June, clash: Peak day' }),
     )
@@ -130,7 +131,7 @@ describe('App training', () => {
   })
 
   it('adds no undo step when a session is saved unchanged (R5)', () => {
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Edit Sample: Management briefing, Saturday 12 June' }))
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Edit training' })).getByRole('button', { name: 'Save' }))
     expect(screen.getByText('No changes to Sample: Management briefing')).toBeInTheDocument()
@@ -138,7 +139,7 @@ describe('App training', () => {
   })
 
   it('adds a session on the first of the month', () => {
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Add training' }))
     const dialog = screen.getByRole('dialog', { name: 'New training' })
     fireEvent.change(within(dialog).getByRole('textbox', { name: 'Title' }), { target: { value: 'Sample: Refresher' } })
@@ -149,7 +150,7 @@ describe('App training', () => {
   })
 
   it('duplicates a session as a planned copy', () => {
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Duplicate Sample: Management briefing, Saturday 12 June' }))
     const dialog = screen.getByRole('dialog', { name: 'New training' })
     expect(within(dialog).getByRole('textbox', { name: 'Title' })).toHaveValue('Sample: Management briefing')
@@ -161,14 +162,14 @@ describe('App switches, Day view and printing', () => {
   beforeEach(() => window.history.replaceState(null, '', '/?sample&view=month&month=6'))
 
   it('hides a category with its switch and writes it to the URL', () => {
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     fireEvent.click(screen.getByRole('switch', { name: 'Concert' }))
     expect(screen.queryByRole('button', { name: /^Sample: Arena concert/ })).not.toBeInTheDocument()
     expect(window.location.search).toContain('hide=concert')
   })
 
   it('hides training in the calendar views, but never in the Training view', () => {
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     const briefing = /^Sample: Management briefing, Management/
     expect(screen.getByRole('button', { name: briefing })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('switch', { name: 'Training' }))
@@ -181,7 +182,7 @@ describe('App switches, Day view and printing', () => {
 
   it('opens the Day view from a day heading in the Week view', () => {
     window.history.replaceState(null, '', '/?sample&view=week&week=2027-06-07')
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Sat 12 Jun' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Saturday 12 June 2027' })).toBeInTheDocument()
     expect(window.location.search).toContain('view=day')
@@ -190,14 +191,14 @@ describe('App switches, Day view and printing', () => {
 
   it('adds an event on the day the Day view shows, from the edit bar', () => {
     window.history.replaceState(null, '', '/?sample&view=day&day=2027-06-12')
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Add event' }))
     expect(screen.getByLabelText('Start date')).toHaveValue('2027-06-12')
   })
 
   it('prints with the browser, on the paper the view needs', () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined)
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     expect(screen.getByText('A4 landscape')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Print' }))
     expect(print).toHaveBeenCalledOnce()
@@ -206,20 +207,20 @@ describe('App switches, Day view and printing', () => {
 
   it('lets the Year view print on A3', () => {
     window.history.replaceState(null, '', '/?sample')
-    const { container } = render(<App />)
+    const { container } = render(<App data={loadSampleData()} />)
     fireEvent.change(screen.getByRole('combobox', { name: 'Paper' }), { target: { value: 'A3' } })
     expect(container.querySelector('style')?.textContent).toContain('size: A3 landscape')
   })
 
   it('has no Print button on the Dashboard', () => {
     window.history.replaceState(null, '', '/?sample&view=dashboard')
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     expect(screen.queryByRole('button', { name: 'Print' })).not.toBeInTheDocument()
   })
 
   it('writes a print header that names the view and what is hidden', () => {
     window.history.replaceState(null, '', '/?sample&view=month&month=6&hide=cruise,training')
-    render(<App />)
+    render(<App data={loadSampleData()} />)
     expect(screen.getByText('HRC Dublin 2027 · June 2027')).toBeInTheDocument()
     expect(screen.getByText(/^Hidden: Cruise, Training · Printed /)).toBeInTheDocument()
   })
@@ -228,7 +229,7 @@ describe('App switches, Day view and printing', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     try {
       vi.setSystemTime(new Date(2026, 11, 4, 18, 0))
-      render(<App />)
+      render(<App data={loadSampleData()} />)
       expect(screen.getByText(/Printed 4 December 2026$/)).toBeInTheDocument()
       // The tab stays open overnight; the next morning someone prints.
       vi.setSystemTime(new Date(2026, 11, 5, 9, 0))

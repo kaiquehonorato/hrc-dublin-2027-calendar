@@ -13,10 +13,12 @@ interface EditBarProps {
   onAddFuture: () => void
   /** The last thing that happened, read out politely. */
   notice: string
+  /** True on the shared calendar, where every change is saved as it is made (Phase 6). */
+  isLive?: boolean
 }
 
 /** Add, the Future event chip, Undo and Redo, and the status line. */
-export function EditBar({ canUndo, canRedo, onUndo, onRedo, onAddEvent, onAddFuture, notice }: EditBarProps) {
+export function EditBar({ canUndo, canRedo, onUndo, onRedo, onAddEvent, onAddFuture, notice, isLive = false }: EditBarProps) {
   return (
     <div className="mb-4 flex flex-col gap-2 print:hidden">
       <div className="flex flex-wrap items-center gap-2">
@@ -41,8 +43,9 @@ export function EditBar({ canUndo, canRedo, onUndo, onRedo, onAddEvent, onAddFut
         </p>
       </div>
       <p className="text-xs text-bone/60">
-        Drag events to move them. Edits stay in this browser tab until the shared database arrives; reloading the
-        page discards them.
+        {isLive
+          ? 'Drag events to move them. Every change is saved for the whole team as you make it.'
+          : 'Drag events to move them. This is sample data: edits stay in this browser tab, and reloading the page discards them.'}
       </p>
     </div>
   )

@@ -1,11 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { loadData } from '../data/loadData'
+import { loadSampleData } from '../data/loadData'
 import { findGaps } from '../domain/gaps'
 import { trainingClashes } from '../domain/training'
 import { DayView } from './DayView'
 
-const data = loadData('sample')
+const data = loadSampleData()
 const CLASHES = trainingClashes(data.events, data.trainings)
 const GAPS = findGaps(data.events, 5)
 

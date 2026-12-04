@@ -1,23 +1,31 @@
-import { useEffect, useMemo, useReducer, useState } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { AccountBar } from './components/AccountBar'
 import { AppBar } from './components/AppBar'
+import { BackupPanel } from './components/BackupPanel'
 import { CalendarDnd } from './components/CalendarDnd'
 import { DataWarnings } from './components/DataWarnings'
 import { EditBar } from './components/EditBar'
 import { EventDrawer } from './components/EventDrawer'
 import { FilterBar } from './components/FilterBar'
+import { OfflineDialog } from './components/OfflineDialog'
 import { PrintControls } from './components/PrintControls'
 import { PrintHeader } from './components/PrintHeader'
+import { RecentChanges } from './components/RecentChanges'
 import { TrainingDrawer } from './components/TrainingDrawer'
 import { historyShortcut, isTextField } from './components/shortcuts'
 import { newId, nowIso, todayIso } from './data/clock'
-import { dataSourceFromSearch, loadData } from './data/loadData'
+import type { EntityRow } from './data/dbRows'
+import type { LoadedData } from './data/loadData'
+import type { LiveBackend } from './data/remote'
+import { RemoteSync, remoteNotice, savedRow, type SyncStatus } from './data/remoteSync'
+import { mergeRows, type ImportPlan } from './domain/backup'
 import { isInYear } from './domain/calendar'
 import { addEventChange, deleteEventChange, editEventChange, grabbedDay, moveEvent } from './domain/eventEdits'
 import { draftFromEvent, newEventDraft, sameEventFields, type EventDraft, type NewEventKind } from './domain/eventForm'
 import { isFiltering, filterEvents, type EventFilters } from './domain/filters'
 import { findGaps, quietWeekends } from './domain/gaps'
-import { editorReducer, hasEdits, initEditor, liveRows, type Change } from './domain/history'
+import { editorReducer, hasEdits, initEditor, liveRows, sameContent, type Change, type EditorState } from './domain/history'
 import { IMPACT_LABEL } from './domain/labels'
 import { trainingClash, trainingClashes } from './domain/training'
 import { addTrainingChange, deleteTrainingChange, editTrainingChange, moveTraining } from './domain/trainingEdits'
@@ -56,12 +64,29 @@ type DrawerState = { mode: 'edit'; event: CalendarEvent } | { mode: 'new'; id: s
 /** The training drawer: an existing session, or a blank (or duplicated) form with the id the new session will get. */
 type TrainingDrawerState = { mode: 'edit'; training: Training } | { mode: 'new'; id: string; draft: TrainingDraft }
 
-function App() {
-  // Loaded inside the component, so the ErrorBoundary also covers the loader.
-  const data = useMemo(() => loadData(dataSourceFromSearch(window.location.search)), [])
+/** The shared calendar's side of the app (Phase 6). Without it, edits stay in this tab (the sample data). */
+export interface LiveSession {
+  backend: LiveBackend
+  /** The name every save is stamped with ("Who's here?"). */
+  who: string
+  /** The server's version of each loaded row, by id. */
+  versions: ReadonlyMap<string, number>
+  onChangeName: () => void
+  onLogOut: () => void
+}
+
+interface AppProps {
+  /** The rows to start from: the sample files, or the shared database's rows. */
+  data: LoadedData
+  live?: LiveSession
+}
+
+function App({ data, live }: AppProps) {
   const [state, setState] = useState<ViewState>(() => parseViewState(window.location.search))
-  // Every edit goes through the history, so it can be undone. Local only until Phase 6.
+  // Every edit goes through the history, so it can be undone. On the shared calendar each step is also saved.
   const [editor, dispatch] = useReducer(editorReducer, data, (loaded) => initEditor(loaded.events, loaded.trainings))
+  // Rows the schemas refused: from the first load, and again after each reload or catch-up.
+  const [errors, setErrors] = useState(data.errors)
   const [drawer, setDrawer] = useState<DrawerState | null>(null)
   const [trainingDrawer, setTrainingDrawer] = useState<TrainingDrawerState | null>(null)
   const [notice, setNotice] = useState('')
@@ -84,6 +109,52 @@ function App() {
     window.history.replaceState(null, '', pathname + (search ? `?${search}` : '') + hash)
   }, [state, data.isSample])
 
+  // The shared calendar: saves go through one RemoteSync per session, and other people's saves come in through it.
+  const syncRef = useRef<RemoteSync | null>(null)
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('saved')
+  const [liveUpdates, setLiveUpdates] = useState<boolean | null>(null)
+  // Read by RemoteSync's callbacks, which outlive a render.
+  const editorRef = useRef<EditorState>(editor)
+  const whoRef = useRef(live?.who ?? '')
+  useEffect(() => {
+    editorRef.current = editor
+    whoRef.current = live?.who ?? ''
+  })
+  const backend = live?.backend
+  const versions = live?.versions
+  useEffect(() => {
+    if (!backend || !versions) return
+    const sync = new RemoteSync(
+      backend,
+      {
+        onReset: (rows) => {
+          dispatch({ type: 'reset', events: rows.events, trainings: rows.trainings })
+          setErrors(rows.errors)
+        },
+        onRemote: (target, quiet) => {
+          const current = editorRef.current
+          const rows: readonly (CalendarEvent | Training)[] = target.entity === 'event' ? current.events : current.trainings
+          const local = rows.find((row) => row.id === target.row.id)
+          if (!quiet && !(local && sameContent(local, target.row))) setNotice(remoteNotice(target, local))
+          dispatch({ type: 'remote', ...target })
+        },
+        onStatus: setSyncStatus,
+        onLive: setLiveUpdates,
+        onFailure: setNotice,
+        onErrors: setErrors,
+      },
+      versions,
+      () => whoRef.current,
+    )
+    syncRef.current = sync
+    sync.start()
+    return () => {
+      sync.stop()
+      syncRef.current = null
+    }
+  }, [backend, versions])
+  const save = (target: EntityRow) => syncRef.current?.save(target)
+
   const events = useMemo(() => liveRows(editor.events), [editor.events])
   const trainings = useMemo(() => liveRows(editor.trainings), [editor.trainings])
   // Clashes use every live event, so a filter never hides one.
@@ -99,18 +170,21 @@ function App() {
   const commit = (change: Change, notice = change.label) => {
     dispatch({ type: 'commit', change })
     setNotice(notice)
+    save(savedRow(change, 'after', nowIso()))
   }
   const undo = () => {
     const change = editor.past.at(-1)
     if (!change) return
     dispatch({ type: 'undo' })
     setNotice(`Undone: ${change.label}`)
+    save(savedRow(change, 'before', nowIso()))
   }
   const redo = () => {
     const change = editor.future[0]
     if (!change) return
     dispatch({ type: 'redo' })
     setNotice(`Redone: ${change.label}`)
+    save(savedRow(change, 'after', nowIso()))
   }
 
   // Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z, except in text fields and while the drawer is open.
@@ -127,8 +201,9 @@ function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   })
 
-  // Edits live only in this tab until Phase 6, so ask before the page is left with edits in it.
-  const unsaved = hasEdits(editor)
+  // Ask before the page is left with edits that would be lost: sample edits live only in this tab, and on the
+  // shared calendar a save may still be under way.
+  const unsaved = live ? syncStatus !== 'saved' : hasEdits(editor)
   useEffect(() => {
     if (!unsaved) return
     const warn = (event: BeforeUnloadEvent) => event.preventDefault()
@@ -199,6 +274,21 @@ function App() {
     commit(deleteEventChange(drawer.event, nowIso()))
     setDrawer(null)
   }
+  // Import (Dashboard): on the shared calendar the rows are written, then every row is read again; the sample data
+  // takes them in this tab. Either way the undo history starts over.
+  const handleImport = async (plan: ImportPlan) => {
+    if (syncRef.current) {
+      await syncRef.current.importRows(plan.events, plan.trainings)
+    } else {
+      dispatch({
+        type: 'reset',
+        events: mergeRows(editor.events, plan.events),
+        trainings: mergeRows(editor.trainings, plan.trainings),
+      })
+    }
+    const count = plan.events.length + plan.trainings.length
+    setNotice(`Imported ${count} ${count === 1 ? 'row' : 'rows'}. Undo starts again from here.`)
+  }
 
   const setView = (view: View) => setState((current) => switchView(current, view))
   const setFilters = (filters: EventFilters) => setState((current) => ({ ...current, filters }))
@@ -210,7 +300,24 @@ function App() {
     <main className="min-h-dvh bg-page p-4 print:min-h-0 print:p-0">
       {/* The paper for the current view. A print is what the screen shows. */}
       <style>{pageCss(page)}</style>
-      <AppBar view={state.view} onViewChange={setView} isSample={data.isSample}>
+      <AppBar
+        view={state.view}
+        onViewChange={setView}
+        isSample={data.isSample}
+        account={
+          live && (
+            <AccountBar
+              who={live.who}
+              status={syncStatus}
+              liveUpdates={liveUpdates}
+              onChangeName={live.onChangeName}
+              onLogOut={() =>
+                syncStatus === 'saved' ? live.onLogOut() : setNotice('Still saving. Log out once every change is saved.')
+              }
+            />
+          )
+        }
+      >
         {isPrintable(state.view) && (
           <PrintControls
             setup={page}
@@ -221,7 +328,7 @@ function App() {
         )}
       </AppBar>
       <PrintHeader title={printTitle(state)} scope={printScope(state, printDate)} />
-      <DataWarnings errors={data.errors} />
+      <DataWarnings errors={errors} />
       {/* The Training view always shows every session and is busy from every event, so it has no switches. */}
       {state.view !== 'training' && (
         <FilterBar filters={state.filters} onChange={setFilters} shownCount={shown.length} totalCount={events.length} />
@@ -242,6 +349,7 @@ function App() {
           onAddEvent={() => openNew(contextDate(state), 'event')}
           onAddFuture={() => openNew(contextDate(state), 'future')}
           notice={notice}
+          isLive={live !== undefined}
         />
 
         {state.view === 'year' && (
@@ -323,6 +431,15 @@ function App() {
             onOpenTraining={openTraining}
           />
         )}
+        {state.view === 'dashboard' && (
+          <BackupPanel
+            events={editor.events}
+            trainings={editor.trainings}
+            canImport={syncStatus === 'saved'}
+            onImport={handleImport}
+          />
+        )}
+        {state.view === 'dashboard' && live && <RecentChanges backend={live.backend} />}
       </CalendarDnd>
 
       {drawer && (
@@ -350,6 +467,7 @@ function App() {
           onClose={() => setTrainingDrawer(null)}
         />
       )}
+      {live && syncStatus === 'offline' && <OfflineDialog onRetry={() => syncRef.current?.reload() ?? Promise.resolve()} />}
     </main>
   )
 }

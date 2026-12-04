@@ -7,6 +7,8 @@ interface AppBarProps {
   isSample: boolean
   /** Shown at the right end of the bar (the print controls). */
   children?: ReactNode
+  /** The shared calendar's account bar (Phase 6), after the print controls. */
+  account?: ReactNode
 }
 
 const VIEW_BUTTONS: { view: View; label: string }[] = [
@@ -22,7 +24,7 @@ const VIEW_BUTTONS: { view: View; label: string }[] = [
  * Top bar: the brand, the view switcher and the sample tag. The poster header
  * owns the page's only h1 and logo, so the brand here is a paragraph.
  */
-export function AppBar({ view, onViewChange, isSample, children }: AppBarProps) {
+export function AppBar({ view, onViewChange, isSample, children, account }: AppBarProps) {
   return (
     <header className="mb-4 flex flex-wrap items-center gap-4 print:hidden">
       <p className="font-display text-xl uppercase tracking-widest text-gold">HRC Dublin 2027</p>
@@ -51,6 +53,7 @@ export function AppBar({ view, onViewChange, isSample, children }: AppBarProps) 
         <span className="border border-gold px-2 py-0.5 text-xs uppercase tracking-widest text-gold">Sample data</span>
       )}
       {children}
+      {account}
     </header>
   )
 }

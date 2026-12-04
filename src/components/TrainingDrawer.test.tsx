@@ -1,11 +1,11 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { loadData } from '../data/loadData'
+import { loadSampleData } from '../data/loadData'
 import { draftFromTraining, newTrainingDraft } from '../domain/trainingForm'
 import type { Training } from '../domain/types'
 import { TrainingDrawer } from './TrainingDrawer'
 
-const { events, trainings } = loadData('sample')
+const { events, trainings } = loadSampleData()
 const BRIEFING = trainings.find((training) => training.title === 'Sample: Management briefing') as Training
 
 function renderDrawer(overrides: Partial<Parameters<typeof TrainingDrawer>[0]> = {}) {

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { loadData } from '../data/loadData'
+import { loadSampleData } from '../data/loadData'
 import type { Gap } from '../domain/gaps'
 import type { CalendarEvent, Training } from '../domain/types'
 import { Dashboard } from './Dashboard'
@@ -123,7 +123,7 @@ describe('Dashboard', () => {
 })
 
 describe('Dashboard training', () => {
-  const { events, trainings } = loadData('sample')
+  const { events, trainings } = loadSampleData()
 
   it('totals training hours per department', () => {
     renderDashboard({ trainings })
@@ -132,7 +132,7 @@ describe('Dashboard training', () => {
   })
 
   it('lists the sessions on busy days', () => {
-    const { trainings: sample } = loadData('sample')
+    const { trainings: sample } = loadSampleData()
     const busy = sample.find((training) => training.title === 'Sample: Management briefing')
     renderDashboard({ events, trainings: sample, clashes: new Map(busy ? [[busy.id, 'peak' as const]] : []) })
     expect(

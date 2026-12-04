@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { loadData } from '../data/loadData'
+import { loadSampleData } from '../data/loadData'
 import { trainingClashes } from '../domain/training'
 import { YearPoster } from './YearPoster'
 
@@ -19,7 +19,7 @@ const MONTH_NAMES = [
   'December',
 ]
 
-const data = loadData('sample')
+const data = loadSampleData()
 
 describe('YearPoster', () => {
   it('renders 12 month regions named "January 2027" to "December 2027"', () => {

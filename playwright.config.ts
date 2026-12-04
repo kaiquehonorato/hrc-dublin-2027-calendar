@@ -13,6 +13,8 @@ export default defineConfig({
     command: 'npm run build && npm run preview -- --port 4173',
     port: 4173,
     reuseExistingServer: !process.env.CI,
+    // Blank Supabase settings, whatever .env.local holds: the tests use the sample data and never the shared database.
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '', VITE_TEAM_EMAIL: '' },
   },
   projects: [
     {

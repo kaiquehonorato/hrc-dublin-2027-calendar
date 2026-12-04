@@ -45,8 +45,11 @@ test('year poster matches the visual snapshot', async ({ page }) => {
   })
 })
 
-test('the default page shows the live data, without the sample badge', async ({ page }) => {
+test('without Supabase settings, the default page says so and opens the sample data', async ({ page }) => {
+  // playwright.config.ts builds with the settings blank, whatever .env.local holds.
   await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Not connected yet' })).toBeVisible()
+  await page.getByRole('link', { name: 'Open the sample data' }).click()
   await expect(page.getByTestId('year-poster')).toBeVisible()
-  await expect(page.getByText('SAMPLE DATA · not real events')).toHaveCount(0)
+  await expect(page.getByText('SAMPLE DATA · not real events')).toBeVisible()
 })

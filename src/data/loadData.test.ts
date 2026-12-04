@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { buildLoadedData, dataSourceFromSearch, loadData } from './loadData'
+import liveEventRows from '../../data/events-2027.json'
+import liveTrainingRows from '../../data/trainings-2027.json'
+import { buildLoadedData, dataSourceFromSearch, loadSampleData } from './loadData'
 
 const EVENT = {
   id: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
@@ -24,7 +26,7 @@ const TRAINING = {
 }
 
 describe('loadData: sample', () => {
-  const data = loadData('sample')
+  const data = loadSampleData()
 
   it('loads the sample files with zero errors', () => {
     expect(data.errors).toEqual([])
@@ -40,10 +42,10 @@ describe('loadData: sample', () => {
   })
 })
 
-describe('loadData: live', () => {
-  const data = loadData('live')
+describe('the research files (imported into Supabase, Phase 6)', () => {
+  const data = buildLoadedData(liveEventRows, liveTrainingRows, false)
 
-  it('loads the live files with zero errors and marks them as not sample', () => {
+  it('load with zero errors and are marked as not sample', () => {
     expect(data.errors).toEqual([])
     expect(data.isSample).toBe(false)
   })

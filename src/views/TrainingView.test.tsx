@@ -1,11 +1,11 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { loadData } from '../data/loadData'
+import { loadSampleData } from '../data/loadData'
 import { trainingClashes } from '../domain/training'
 import type { Department } from '../domain/types'
 import { TrainingView } from './TrainingView'
 
-const data = loadData('sample')
+const data = loadSampleData()
 const BRIEFING = data.trainings.find((training) => training.title === 'Sample: Management briefing')
 if (!BRIEFING) throw new Error('sample data has no Management briefing')
 const CLASHES = trainingClashes(data.events, data.trainings)

@@ -1,16 +1,16 @@
-import liveEventRows from '../../data/events-2027.json'
-import liveTrainingRows from '../../data/trainings-2027.json'
 import sampleEventRows from '../../data/sample-events-2027.json'
 import sampleTrainingRows from '../../data/sample-trainings-2027.json'
 import { parseEvents, parseTrainings } from '../domain/schemas'
 import type { CalendarEvent, Training } from '../domain/types'
 
 /**
- * Where the poster's data comes from.
- * - live: the researched files data/events-2027.json and data/trainings-2027.json
- *   (Supabase replaces them in Phase 6).
- * - sample: the obviously fake files in data/sample-*.json. Used by the visual
- *   snapshot and for design previews; open the app with ?sample to see it.
+ * Where the calendar's data comes from.
+ * - live: the shared Supabase database, behind the team login (Phase 6;
+ *   src/data/remote.ts). The researched files in data/ are not bundled: they
+ *   would put the whole calendar in a public page. They are imported into the
+ *   database once, with the Dashboard's Import button.
+ * - sample: the obviously fake files in data/sample-*.json, edited in this tab
+ *   only. Used by the tests and the visual snapshot; open the app with ?sample.
  */
 export type DataSource = 'live' | 'sample'
 
@@ -44,9 +44,7 @@ export function dataSourceFromSearch(search: string): DataSource {
   return new URLSearchParams(search).has('sample') ? 'sample' : 'live'
 }
 
-/** Loads one data source through the zod parsers. */
-export function loadData(source: DataSource): LoadedData {
-  return source === 'sample'
-    ? buildLoadedData(sampleEventRows, sampleTrainingRows, true)
-    : buildLoadedData(liveEventRows, liveTrainingRows, false)
+/** The sample data, through the zod parsers. */
+export function loadSampleData(): LoadedData {
+  return buildLoadedData(sampleEventRows, sampleTrainingRows, true)
 }

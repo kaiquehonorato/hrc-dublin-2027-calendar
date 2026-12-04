@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { loadData } from '../data/loadData'
+import { loadSampleData } from '../data/loadData'
 import {
   clashOnDay,
   clashingTrainings,
@@ -117,7 +117,7 @@ describe('suggestQuietDays', () => {
   })
 
   it('suggests 10, 9 and 15 June for the sample briefing on the Arena concert day', () => {
-    const { events, trainings } = loadData('sample')
+    const { events, trainings } = loadSampleData()
     expect(suggestQuietDays(events, trainings, '2027-06-12').map((day) => day.date)).toEqual([
       '2027-06-10',
       '2027-06-09',
@@ -140,7 +140,7 @@ describe('hours', () => {
   })
 
   it('totals the sample sessions per department, without cancelled ones', () => {
-    const { trainings } = loadData('sample')
+    const { trainings } = loadSampleData()
     expect(departmentHours(trainings)).toEqual([
       { department: 'FOH', sessions: 2, hours: 3 },
       { department: 'BOH', sessions: 1, hours: 1.5 },
@@ -154,7 +154,7 @@ describe('hours', () => {
 
 describe('clashingTrainings', () => {
   it('finds the one sample clash: the briefing on the Arena concert day', () => {
-    const { events, trainings } = loadData('sample')
+    const { events, trainings } = loadSampleData()
     const clashes = trainingClashes(events, trainings)
     expect(clashingTrainings(trainings, clashes).map((training) => `${training.date} ${training.title}`)).toEqual([
       '2027-06-12 Sample: Management briefing',
