@@ -24,6 +24,7 @@ function renderWeek(overrides: Partial<Parameters<typeof WeekView>[0]> = {}) {
     gaps: [],
     clashes: new Map<string, 'high' | 'peak'>(),
     onWeekChange: vi.fn(),
+    onOpenDay: vi.fn(),
     onOpenEvent: vi.fn(),
     onOpenTraining: vi.fn(),
     ...overrides,
@@ -36,6 +37,12 @@ describe('WeekView', () => {
   it('shows the week heading', () => {
     renderWeek()
     expect(screen.getByRole('heading', { level: 1, name: 'Week of 15 March 2027' })).toBeInTheDocument()
+  })
+
+  it('opens the Day view from a day heading', () => {
+    const props = renderWeek()
+    fireEvent.click(screen.getByRole('button', { name: 'Wed 17 Mar' }))
+    expect(props.onOpenDay).toHaveBeenCalledWith('2027-03-17')
   })
 
   it('shows an event card with its venue, TBC badge and source link', () => {

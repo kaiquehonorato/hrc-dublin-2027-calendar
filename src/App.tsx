@@ -5,9 +5,11 @@ import { DataWarnings } from './components/DataWarnings'
 import { EditBar } from './components/EditBar'
 import { EventDrawer } from './components/EventDrawer'
 import { FilterBar } from './components/FilterBar'
+import { PrintControls } from './components/PrintControls'
+import { PrintHeader } from './components/PrintHeader'
 import { TrainingDrawer } from './components/TrainingDrawer'
 import { historyShortcut, isTextField } from './components/shortcuts'
-import { newId, nowIso } from './data/clock'
+import { newId, nowIso, todayIso } from './data/clock'
 import { dataSourceFromSearch, loadData } from './data/loadData'
 import { isInYear } from './domain/calendar'
 import { addEventChange, deleteEventChange, editEventChange, grabbedDay, moveEvent } from './domain/eventEdits'
@@ -27,14 +29,18 @@ import {
 } from './domain/trainingForm'
 import type { CalendarEvent, Department, Training } from './domain/types'
 import { Dashboard } from './views/Dashboard'
+import { DayView } from './views/DayView'
 import { MonthView } from './views/MonthView'
 import { TrainingView } from './views/TrainingView'
 import { WeekView } from './views/WeekView'
 import { YearPoster } from './views/YearPoster'
+import { isPrintable, pageCss, pageSetup, printScope, printTitle, type Paper } from './views/print'
 import {
+  changeDay,
   changeMonth,
   changeWeek,
   contextDate,
+  openDay,
   openWeek,
   parseViewState,
   serializeViewState,
@@ -58,6 +64,8 @@ function App() {
   const [drawer, setDrawer] = useState<DrawerState | null>(null)
   const [trainingDrawer, setTrainingDrawer] = useState<TrainingDrawerState | null>(null)
   const [notice, setNotice] = useState('')
+  // The Year prints on A4 or A3; every other view has one paper (src/views/print.ts).
+  const [yearPaper, setYearPaper] = useState<Paper>('A4')
 
   // The URL holds the screen, so a reload or a shared link opens the same view. replaceState keeps typing out of the
   // history. The hash is kept for links that use one.
@@ -186,10 +194,24 @@ function App() {
   const setView = (view: View) => setState((current) => switchView(current, view))
   const setFilters = (filters: EventFilters) => setState((current) => ({ ...current, filters }))
   const showWeek = (iso: string) => setState((current) => openWeek(current, iso))
+  const showDay = (iso: string) => setState((current) => openDay(current, iso))
+  const page = pageSetup(state.view, yearPaper)
 
   return (
-    <main className="min-h-dvh bg-ink p-4">
-      <AppBar view={state.view} onViewChange={setView} isSample={data.isSample} />
+    <main className="min-h-dvh bg-page p-4 print:min-h-0 print:p-0">
+      {/* The paper for the current view. A print is what the screen shows. */}
+      <style>{pageCss(page)}</style>
+      <AppBar view={state.view} onViewChange={setView} isSample={data.isSample}>
+        {isPrintable(state.view) && (
+          <PrintControls
+            setup={page}
+            canChoosePaper={state.view === 'year'}
+            onPaperChange={setYearPaper}
+            onPrint={() => window.print()}
+          />
+        )}
+      </AppBar>
+      <PrintHeader title={printTitle(state)} scope={printScope(state, todayIso())} />
       <DataWarnings errors={data.errors} />
       {/* The Training view always shows every session and is busy from every event, so it has no switches. */}
       {state.view !== 'training' && (
@@ -244,6 +266,21 @@ function App() {
             gaps={gaps}
             clashes={clashes}
             onWeekChange={(week) => setState((current) => changeWeek(current, week))}
+            onOpenDay={showDay}
+            onOpenEvent={openEvent}
+            onOpenTraining={openTraining}
+          />
+        )}
+        {state.view === 'day' && (
+          <DayView
+            day={state.day}
+            events={shown}
+            trainings={shownTrainings}
+            trainingHidden={state.filters.hideTraining}
+            gaps={gaps}
+            gapMinDays={state.gapMinDays}
+            clashes={clashes}
+            onDayChange={(day) => setState((current) => changeDay(current, day))}
             onOpenEvent={openEvent}
             onOpenTraining={openTraining}
           />

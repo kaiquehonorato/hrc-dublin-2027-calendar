@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 
 describe('App', () => {
@@ -177,6 +177,51 @@ describe('App switches, Day view and printing', () => {
     expect(screen.getByRole('button', { name: briefing })).toBeInTheDocument()
     // The Training view has no switches: they don't change it.
     expect(screen.queryByRole('switch')).not.toBeInTheDocument()
+  })
+
+  it('opens the Day view from a day heading in the Week view', () => {
+    window.history.replaceState(null, '', '/?sample&view=week&week=2027-06-07')
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Sat 12 Jun' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Saturday 12 June 2027' })).toBeInTheDocument()
+    expect(window.location.search).toContain('view=day')
+    expect(window.location.search).toContain('day=2027-06-12')
+  })
+
+  it('adds an event on the day the Day view shows, from the edit bar', () => {
+    window.history.replaceState(null, '', '/?sample&view=day&day=2027-06-12')
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Add event' }))
+    expect(screen.getByLabelText('Start date')).toHaveValue('2027-06-12')
+  })
+
+  it('prints with the browser, on the paper the view needs', () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined)
+    render(<App />)
+    expect(screen.getByText('A4 landscape')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }))
+    expect(print).toHaveBeenCalledOnce()
+    print.mockRestore()
+  })
+
+  it('lets the Year view print on A3', () => {
+    window.history.replaceState(null, '', '/?sample')
+    const { container } = render(<App />)
+    fireEvent.change(screen.getByRole('combobox', { name: 'Paper' }), { target: { value: 'A3' } })
+    expect(container.querySelector('style')?.textContent).toContain('size: A3 landscape')
+  })
+
+  it('has no Print button on the Dashboard', () => {
+    window.history.replaceState(null, '', '/?sample&view=dashboard')
+    render(<App />)
+    expect(screen.queryByRole('button', { name: 'Print' })).not.toBeInTheDocument()
+  })
+
+  it('writes a print header that names the view and what is hidden', () => {
+    window.history.replaceState(null, '', '/?sample&view=month&month=6&hide=cruise,training')
+    render(<App />)
+    expect(screen.getByText('HRC Dublin 2027 · June 2027')).toBeInTheDocument()
+    expect(screen.getByText(/^Hidden: Cruise, Training · Printed /)).toBeInTheDocument()
   })
 })
 

@@ -1,15 +1,19 @@
+import type { ReactNode } from 'react'
 import type { View } from '../views/viewState'
 
 interface AppBarProps {
   view: View
   onViewChange: (view: View) => void
   isSample: boolean
+  /** Shown at the right end of the bar (the print controls). */
+  children?: ReactNode
 }
 
 const VIEW_BUTTONS: { view: View; label: string }[] = [
   { view: 'year', label: 'Year' },
   { view: 'month', label: 'Month' },
   { view: 'week', label: 'Week' },
+  { view: 'day', label: 'Day' },
   { view: 'training', label: 'Training' },
   { view: 'dashboard', label: 'Dashboard' },
 ]
@@ -18,9 +22,9 @@ const VIEW_BUTTONS: { view: View; label: string }[] = [
  * Top bar: the brand, the view switcher and the sample tag. The poster header
  * owns the page's only h1 and logo, so the brand here is a paragraph.
  */
-export function AppBar({ view, onViewChange, isSample }: AppBarProps) {
+export function AppBar({ view, onViewChange, isSample, children }: AppBarProps) {
   return (
-    <header className="mb-4 flex flex-wrap items-center gap-4">
+    <header className="mb-4 flex flex-wrap items-center gap-4 print:hidden">
       <p className="font-display text-xl uppercase tracking-widest text-gold">HRC Dublin 2027</p>
       <nav aria-label="Views">
         <ul className="flex flex-wrap gap-2">
@@ -46,6 +50,7 @@ export function AppBar({ view, onViewChange, isSample }: AppBarProps) {
       {isSample && (
         <span className="border border-gold px-2 py-0.5 text-xs uppercase tracking-widest text-gold">Sample data</span>
       )}
+      {children}
     </header>
   )
 }

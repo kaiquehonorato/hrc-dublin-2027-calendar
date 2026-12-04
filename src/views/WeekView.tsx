@@ -7,6 +7,7 @@ import {
   FIRST_WEEK,
   LAST_WEEK,
   eventsOnDay,
+  formatDayLong,
   formatDayShort,
   formatWeekTitle,
   isInYear,
@@ -29,12 +30,24 @@ interface WeekViewProps {
   /** Sessions on a High or Peak day, by id. */
   clashes: ReadonlyMap<string, ClashLevel>
   onWeekChange: (weekStart: string) => void
+  /** Opens the Day view on a day (its heading is a button). */
+  onOpenDay: (iso: string) => void
   onOpenEvent: (id: string) => void
   onOpenTraining: (id: string) => void
 }
 
 /** Seven day columns, each with its event cards and trainings. */
-export function WeekView({ weekStart, events, trainings, gaps, clashes, onWeekChange, onOpenEvent, onOpenTraining }: WeekViewProps) {
+export function WeekView({
+  weekStart,
+  events,
+  trainings,
+  gaps,
+  clashes,
+  onWeekChange,
+  onOpenDay,
+  onOpenEvent,
+  onOpenTraining,
+}: WeekViewProps) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -45,7 +58,7 @@ export function WeekView({ weekStart, events, trainings, gaps, clashes, onWeekCh
           type="button"
           disabled={weekStart <= FIRST_WEEK}
           onClick={() => onWeekChange(shiftWeek(weekStart, -1))}
-          className="border border-line px-3 py-1 text-sm text-bone/80 enabled:hover:text-gold disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-gold"
+          className="border border-line px-3 py-1 text-sm text-bone/80 enabled:hover:text-gold disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-gold print:hidden"
         >
           Previous week
         </button>
@@ -53,7 +66,7 @@ export function WeekView({ weekStart, events, trainings, gaps, clashes, onWeekCh
           type="button"
           disabled={weekStart >= LAST_WEEK}
           onClick={() => onWeekChange(shiftWeek(weekStart, 1))}
-          className="border border-line px-3 py-1 text-sm text-bone/80 enabled:hover:text-gold disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-gold"
+          className="border border-line px-3 py-1 text-sm text-bone/80 enabled:hover:text-gold disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-gold print:hidden"
         >
           Next week
         </button>
@@ -75,6 +88,7 @@ export function WeekView({ weekStart, events, trainings, gaps, clashes, onWeekCh
               trainings={trainings}
               clashes={clashes}
               gap={gapOn(gaps, iso)}
+              onOpenDay={onOpenDay}
               onOpenEvent={onOpenEvent}
               onOpenTraining={onOpenTraining}
             />
@@ -115,12 +129,24 @@ interface WeekDayProps {
   trainings: Training[]
   clashes: ReadonlyMap<string, ClashLevel>
   gap: Gap | undefined
+  onOpenDay: (iso: string) => void
   onOpenEvent: (id: string) => void
   onOpenTraining: (id: string) => void
 }
 
-/** One day of 2027 as a column: a drop target with its event cards and trainings. */
-function WeekDay({ iso, headingId, weekend, events, trainings, clashes, gap, onOpenEvent, onOpenTraining }: WeekDayProps) {
+/** One day of 2027 as a column: a drop target with its event cards and trainings. Its heading opens the Day view. */
+function WeekDay({
+  iso,
+  headingId,
+  weekend,
+  events,
+  trainings,
+  clashes,
+  gap,
+  onOpenDay,
+  onOpenEvent,
+  onOpenTraining,
+}: WeekDayProps) {
   const data: DropData = { iso }
   const { setNodeRef, isOver } = useDroppable({ id: dayDropId(iso), data })
   const impact = dayImpact(events, iso)
@@ -132,12 +158,19 @@ function WeekDay({ iso, headingId, weekend, events, trainings, clashes, gap, onO
       ref={setNodeRef}
       data-day={iso}
       aria-labelledby={headingId}
-      className={`flex min-w-0 flex-col gap-2 border border-line p-2 ${weekend ? 'bg-weekend' : 'bg-ink'} ${isOver ? 'outline-2 -outline-offset-2 outline-gold' : ''}`}
+      className={`flex min-w-0 flex-col gap-2 border border-line p-2 ${weekend ? 'bg-weekend' : 'bg-page'} ${isOver ? 'outline-2 -outline-offset-2 outline-gold' : ''}`}
     >
       {impact && <div aria-hidden="true" className={`h-1 ${IMPACT_HEAT[impact]}`} />}
       <div className="flex items-center justify-between gap-1">
         <h2 id={headingId} className="font-display text-sm uppercase tracking-widest text-gold">
-          {formatDayShort(iso)}
+          <button
+            type="button"
+            title={`Open ${formatDayLong(iso)}`}
+            onClick={() => onOpenDay(iso)}
+            className="uppercase tracking-widest hover:underline focus-visible:outline-2 focus-visible:outline-gold"
+          >
+            {formatDayShort(iso)}
+          </button>
         </h2>
         {gap && <span className="border border-dashed border-gap px-1 text-xs text-bone/70">Opportunity</span>}
       </div>
