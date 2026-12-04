@@ -1,0 +1,181 @@
+diff --git a/e2e/print.spec.ts b/e2e/print.spec.ts
+index 15aa510..26860be 100644
+--- a/e2e/print.spec.ts
++++ b/e2e/print.spec.ts
+@@ -34,6 +34,25 @@ test('the Year prints on one A4 landscape page, or one A3 page', async ({ page }
+   expect(problems).toEqual([])
+ })
+ 
++test('the Year prints on one A1 page in black and gold, while A4 stays light (Phase 7)', async ({ page }) => {
++  const problems = watchProblems(page)
++  const paper = page.getByRole('combobox', { name: 'Paper' })
++  const printedBackground = async () => {
++    await page.emulateMedia({ media: 'print' })
++    const color = await page.locator('main').evaluate((main) => getComputedStyle(main).backgroundColor)
++    // null, not 'screen': with screen media emulated, page.pdf() prints with it and skips the @page rule.
++    await page.emulateMedia({ media: null })
++    return color
++  }
++  await page.goto('/?sample')
++  await expect(paper.getByRole('option', { name: 'A1 poster (print shop)' })).toBeAttached()
++  expect(await printedBackground()).toBe('rgb(255, 255, 255)')
++  await paper.selectOption('A1')
++  expect(await printed(page)).toEqual({ pages: 1, width: 841, height: 594 })
++  expect(await printedBackground()).toBe('rgb(10, 10, 10)')
++  expect(problems).toEqual([])
++})
++
+ test('the Month, Week and Training views print on one A4 landscape page each', async ({ page }) => {
+   const problems = watchProblems(page)
+   for (const url of ['/?sample&view=month&month=6', '/?sample&view=week&week=2027-06-07', '/?sample&view=training&month=7']) {
+diff --git a/src/App.tsx b/src/App.tsx
+index f86a671..654d302 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -104,7 +104,7 @@ function App({ data, live }: AppProps) {
+   const [drawer, setDrawer] = useState<DrawerState | null>(null)
+   const [trainingDrawer, setTrainingDrawer] = useState<TrainingDrawerState | null>(null)
+   const [notice, setNotice] = useState('')
+-  // The Year prints on A4 or A3; every other view has one paper (src/views/print.ts).
++  // The Year prints on A4, A3 or the A1 poster; every other view has one paper (src/views/print.ts).
+   const [yearPaper, setYearPaper] = useState<Paper>('A4')
+   // The print header's date. It is read again as printing starts (the Print button or Ctrl+P), so a tab left open
+   // overnight prints today's date. flushSync renders it before the browser lays out the page (R5V fix).
+@@ -329,7 +329,8 @@ function App({ data, live }: AppProps) {
+   const page = pageSetup(state.view, yearPaper)
+ 
+   return (
+-    <main className="min-h-dvh bg-page p-4 print:min-h-0 print:p-0">
++    // data-paper: the A1 poster keeps black and gold in print (src/theme/tokens.css).
++    <main data-paper={page.paper} className="min-h-dvh bg-page p-4 print:min-h-0 print:p-0">
+       {/* The paper for the current view. A print is what the screen shows. */}
+       <style>{pageCss(page)}</style>
+       <AppBar
+diff --git a/src/components/PrintControls.tsx b/src/components/PrintControls.tsx
+index 89e19c3..081a4ff 100644
+--- a/src/components/PrintControls.tsx
++++ b/src/components/PrintControls.tsx
+@@ -1,10 +1,10 @@
+-import { PAPERS, pageLabel, type PageSetup, type Paper } from '../views/print'
++import { PAPERS, PAPER_OPTION_LABEL, pageLabel, type PageSetup, type Paper } from '../views/print'
+ import { BUTTON } from './formStyles'
+ 
+ interface PrintControlsProps {
+   /** The paper the current view prints on. */
+   setup: PageSetup
+-  /** Only the Year view lets you choose the paper (A4 or A3). */
++  /** Only the Year view lets you choose the paper (A4, A3 or the A1 poster). */
+   canChoosePaper: boolean
+   onPaperChange: (paper: Paper) => void
+   onPrint: () => void
+@@ -23,7 +23,7 @@ export function PrintControls({ setup, canChoosePaper, onPaperChange, onPrint }:
+         >
+           {PAPERS.map((paper) => (
+             <option key={paper} value={paper}>
+-              {`${paper} landscape`}
++              {PAPER_OPTION_LABEL[paper]}
+             </option>
+           ))}
+         </select>
+diff --git a/src/theme/tokens.css b/src/theme/tokens.css
+index 503a923..aacc4a6 100644
+--- a/src/theme/tokens.css
++++ b/src/theme/tokens.css
+@@ -55,11 +55,12 @@
+  * Light, ink-saving palette for A4 and A3 prints (user, R5): white paper, dark
+  * text, gold shades for impact. Ink stays dark, because it is the text colour on
+  * gold, training and alert fills. Contrast on white: bone 17:1, gold 5.4:1,
+- * gold-soft 7.4:1, alert 4.4:1 (ink on alert 4.5:1). The A1 poster (Phase 7)
+- * keeps black and gold: it is made with screen media.
++ * gold-soft 7.4:1, alert 4.4:1 (ink on alert 4.5:1).
++ * The A1 poster keeps black and gold (Phase 7): App.tsx marks <main> with
++ * data-paper="A1", and this palette then stays off.
+  */
+ @media print {
+-  :root {
++  :root:not(:has(main[data-paper='A1'])) {
+     --color-page: #ffffff;
+     --color-panel: #ffffff;
+     --color-line: #d4d4d4;
+diff --git a/src/views/print.test.ts b/src/views/print.test.ts
+index 55bb31f..a9a665f 100644
+--- a/src/views/print.test.ts
++++ b/src/views/print.test.ts
+@@ -14,6 +14,8 @@ describe('pageSetup', () => {
+   it('prints the Year on the chosen paper, landscape', () => {
+     expect(pageLabel(pageSetup('year', 'A4'))).toBe('A4 landscape')
+     expect(pageLabel(pageSetup('year', 'A3'))).toBe('A3 landscape')
++    expect(pageLabel(pageSetup('year', 'A1'))).toBe('A1 landscape')
++    expect(pageSetup('month', 'A1')).toEqual({ paper: 'A4', orientation: 'landscape' })
+   })
+ 
+   it('has no Print button on the Dashboard', () => {
+@@ -31,6 +33,12 @@ describe('pageCss', () => {
+     expect(pageCss({ paper: 'A4', orientation: 'portrait' })).toContain('--print-area-height: 277mm')
+   })
+ 
++  it('gives A1 in millimetres, as CSS has no A1 keyword (Phase 7)', () => {
++    expect(pageCss({ paper: 'A1', orientation: 'landscape' })).toBe(
++      '@media print {\n  @page { size: 841mm 594mm; margin: 10mm; }\n  :root { --print-area-height: 574mm; }\n}',
++    )
++  })
++
+   it('applies only in print, so a screen-media PDF keeps its own paper (R5V)', () => {
+     expect(pageCss({ paper: 'A3', orientation: 'landscape' })).toMatch(/^@media print \{[^]*@page[^]*\}$/)
+   })
+diff --git a/src/views/print.ts b/src/views/print.ts
+index f3a8e83..f7cb962 100644
+--- a/src/views/print.ts
++++ b/src/views/print.ts
+@@ -10,9 +10,17 @@ import type { View, ViewState } from './viewState'
+  * print header; App.tsx renders them, and src/theme/print.css does the rest.
+  */
+ 
+-export const PAPERS = ['A4', 'A3'] as const
++/** A4 and A3 from an office printer; A1 is the black-and-gold poster for a print shop (Phase 7). */
++export const PAPERS = ['A4', 'A3', 'A1'] as const
+ export type Paper = (typeof PAPERS)[number]
+ 
++/** The Paper menu's words for each paper (only the Year chooses). */
++export const PAPER_OPTION_LABEL: Record<Paper, string> = {
++  A4: 'A4 landscape',
++  A3: 'A3 landscape',
++  A1: 'A1 poster (print shop)',
++}
++
+ export interface PageSetup {
+   paper: Paper
+   orientation: 'portrait' | 'landscape'
+@@ -22,6 +30,7 @@ export interface PageSetup {
+ const PAPER_MM: Record<Paper, { short: number; long: number }> = {
+   A4: { short: 210, long: 297 },
+   A3: { short: 297, long: 420 },
++  A1: { short: 594, long: 841 },
+ }
+ 
+ export const PRINT_MARGIN_MM = 10
+@@ -31,7 +40,7 @@ export function isPrintable(view: View): boolean {
+   return view !== 'dashboard'
+ }
+ 
+-/** Day on A4 portrait; Week, Month and Training on A4 landscape; Year on A4 or A3 landscape. */
++/** Day on A4 portrait; Week, Month and Training on A4 landscape; Year on A4, A3 or A1 landscape. */
+ export function pageSetup(view: View, yearPaper: Paper): PageSetup {
+   if (view === 'year') return { paper: yearPaper, orientation: 'landscape' }
+   if (view === 'day' || view === 'dashboard') return { paper: 'A4', orientation: 'portrait' }
+@@ -51,10 +60,13 @@ export function pageLabel(setup: PageSetup): string {
+  */
+ export function pageCss(setup: PageSetup): string {
+   const sides = PAPER_MM[setup.paper]
+-  const height = (setup.orientation === 'portrait' ? sides.long : sides.short) - 2 * PRINT_MARGIN_MM
++  const [width, length] = setup.orientation === 'portrait' ? [sides.short, sides.long] : [sides.long, sides.short]
++  const height = length - 2 * PRINT_MARGIN_MM
++  // CSS names A5 to A3 but not A1: a size keyword it doesn't know drops the rule, and Chrome falls back to Letter.
++  const size = setup.paper === 'A1' ? `${width}mm ${length}mm` : `${setup.paper} ${setup.orientation}`
+   return (
+     `@media print {\n` +
+-    `  @page { size: ${setup.paper} ${setup.orientation}; margin: ${PRINT_MARGIN_MM}mm; }\n` +
++    `  @page { size: ${size}; margin: ${PRINT_MARGIN_MM}mm; }\n` +
+     `  :root { --print-area-height: ${height}mm; }\n` +
+     `}`
+   )

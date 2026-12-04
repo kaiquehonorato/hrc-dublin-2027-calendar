@@ -1,0 +1,370 @@
+diff --git a/.env.example b/.env.example
+index 17f2c89..3cfa364 100644
+--- a/.env.example
++++ b/.env.example
+@@ -8,3 +8,7 @@ VITE_SUPABASE_URL=
+ VITE_SUPABASE_ANON_KEY=
+ # The shared team login's email (step 4). The login screen asks only for the password.
+ VITE_TEAM_EMAIL=
++#
++# The live site's address once it is published (Phase 9), e.g. https://hrc-dublin-2027.netlify.app. Not a secret:
++# the poster prints it as a QR code. Leave it blank and the poster has no QR code.
++VITE_SITE_URL=
+diff --git a/playwright.config.ts b/playwright.config.ts
+index 5ab893a..eaefd1b 100644
+--- a/playwright.config.ts
++++ b/playwright.config.ts
+@@ -14,7 +14,8 @@ export default defineConfig({
+     port: 4173,
+     reuseExistingServer: !process.env.CI,
+     // Blank Supabase settings, whatever .env.local holds: the tests use the sample data and never the shared database.
+-    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '', VITE_TEAM_EMAIL: '' },
++    // A fixed site address, so the poster's QR code is the same in every snapshot (Phase 7).
++    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '', VITE_TEAM_EMAIL: '', VITE_SITE_URL: 'https://hrc-dublin-2027.example.com/' },
+   },
+   projects: [
+     {
+diff --git a/src/App.tsx b/src/App.tsx
+index 654d302..dbb99df 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -18,6 +18,7 @@ import { newId, nowIso, todayIso } from './data/clock'
+ import type { EntityRow } from './data/dbRows'
+ import type { LoadedData } from './data/loadData'
+ import type { LiveBackend } from './data/remote'
++import { siteUrlFrom } from './data/site'
+ import { RemoteSync, remoteNotice, savedRow, type SyncStatus } from './data/remoteSync'
+ import { mergeRows, type ImportPlan } from './domain/backup'
+ import { isInYear } from './domain/calendar'
+@@ -106,6 +107,8 @@ function App({ data, live }: AppProps) {
+   const [notice, setNotice] = useState('')
+   // The Year prints on A4, A3 or the A1 poster; every other view has one paper (src/views/print.ts).
+   const [yearPaper, setYearPaper] = useState<Paper>('A4')
++  // The live site's address, for the poster's QR code (Phase 7). A build setting, read once.
++  const [siteUrl] = useState(() => siteUrlFrom(import.meta.env))
+   // The print header's date. It is read again as printing starts (the Print button or Ctrl+P), so a tab left open
+   // overnight prints today's date. flushSync renders it before the browser lays out the page (R5V fix).
+   const [printDate, setPrintDate] = useState(todayIso)
+@@ -391,6 +394,7 @@ function App({ data, live }: AppProps) {
+             trainings={shownTrainings}
+             clashes={clashes}
+             isSample={data.isSample}
++            siteUrl={siteUrl}
+             onOpenEvent={openEvent}
+           />
+         )}
+diff --git a/src/components/poster/PosterHeader.tsx b/src/components/poster/PosterHeader.tsx
+index 577cab1..43b48a7 100644
+--- a/src/components/poster/PosterHeader.tsx
++++ b/src/components/poster/PosterHeader.tsx
+@@ -1,8 +1,12 @@
++import { SiteQr } from './SiteQr'
++
+ interface PosterHeaderProps {
+   isSample: boolean
++  /** The live site's address: a QR code to it sits at the right (Phase 7). None while it is blank. */
++  siteUrl: string | null
+ }
+ 
+-export function PosterHeader({ isSample }: PosterHeaderProps) {
++export function PosterHeader({ isSample, siteUrl }: PosterHeaderProps) {
+   return (
+     <header className="flex h-poster-header items-center justify-between">
+       <div className="flex items-center gap-poster-pad">
+@@ -21,11 +25,14 @@ export function PosterHeader({ isSample }: PosterHeaderProps) {
+           </p>
+         </div>
+       </div>
+-      {isSample && (
+-        <p className="border border-gold px-poster-pad py-poster-gap font-display text-poster-small tracking-widest text-gold">
+-          SAMPLE DATA · not real events
+-        </p>
+-      )}
++      <div className="flex items-center gap-poster-pad">
++        {isSample && (
++          <p className="border border-gold px-poster-pad py-poster-gap font-display text-poster-small tracking-widest text-gold">
++            SAMPLE DATA · not real events
++          </p>
++        )}
++        {siteUrl && <SiteQr url={siteUrl} />}
++      </div>
+     </header>
+   )
+ }
+diff --git a/src/components/poster/SiteQr.tsx b/src/components/poster/SiteQr.tsx
+new file mode 100644
+index 0000000..6bc9c31
+--- /dev/null
++++ b/src/components/poster/SiteQr.tsx
+@@ -0,0 +1,37 @@
++import { useMemo } from 'react'
++import { encode } from 'uqr'
++import { siteHost } from '../../data/site'
++import { qrPath } from './qrPath'
++
++interface SiteQrProps {
++  /** The live site's address (VITE_SITE_URL). */
++  url: string
++}
++
++/**
++ * The QR code to the live calendar, at the poster header's right (Phase 7).
++ * Ink modules on a white square (the `qr` token) on screen and on every paper,
++ * with a 2-module quiet zone: phones read dark on light. Error correction M
++ * still reads with a smudge. At A1 the code is about 4 cm across.
++ */
++export function SiteQr({ url }: SiteQrProps) {
++  const code = useMemo(() => encode(url, { ecc: 'M', border: 2 }), [url])
++  return (
++    <figure className="flex h-poster-logo items-center gap-poster-gap">
++      <figcaption className="text-right font-display text-poster-small leading-tight tracking-widest text-bone/70 uppercase">
++        Live calendar
++        <br />
++        <span className="font-sans normal-case tracking-normal">{siteHost(url)}</span>
++      </figcaption>
++      <svg
++        role="img"
++        aria-label={`QR code for ${url}`}
++        viewBox={`0 0 ${code.size} ${code.size}`}
++        shapeRendering="crispEdges"
++        className="h-full w-auto bg-qr fill-ink"
++      >
++        <path d={qrPath(code.data)} />
++      </svg>
++    </figure>
++  )
++}
+diff --git a/src/components/poster/qrPath.test.ts b/src/components/poster/qrPath.test.ts
+new file mode 100644
+index 0000000..ea11d49
+--- /dev/null
++++ b/src/components/poster/qrPath.test.ts
+@@ -0,0 +1,22 @@
++import { encode } from 'uqr'
++import { describe, expect, it } from 'vitest'
++import { qrPath } from './qrPath'
++
++describe('qrPath', () => {
++  it('draws one rectangle per run of dark modules', () => {
++    expect(
++      qrPath([
++        [true, true, false, true],
++        [false, false, false, false],
++        [false, true, true, true],
++      ]),
++    ).toBe('M0 0h2v1h-2zM3 0h1v1h-1zM1 2h3v1h-3z')
++  })
++
++  it('covers exactly the dark modules of a real code', () => {
++    const { data } = encode('https://hrc-dublin.netlify.app/', { ecc: 'M', border: 2 })
++    const dark = data.flat().filter(Boolean).length
++    const covered = [...qrPath(data).matchAll(/h(\d+)v1/g)].reduce((sum, match) => sum + Number(match[1]), 0)
++    expect(covered).toBe(dark)
++  })
++})
+diff --git a/src/components/poster/qrPath.ts b/src/components/poster/qrPath.ts
+new file mode 100644
+index 0000000..4de8387
+--- /dev/null
++++ b/src/components/poster/qrPath.ts
+@@ -0,0 +1,21 @@
++/**
++ * An SVG path for a QR code's dark modules: one rectangle per run of dark
++ * modules in a row, in module units (the SVG's viewBox is the code's size).
++ * One path instead of hundreds of <rect>s keeps the PDF small and sharp.
++ */
++export function qrPath(modules: readonly (readonly boolean[])[]): string {
++  const parts: string[] = []
++  modules.forEach((row, y) => {
++    let x = 0
++    while (x < row.length) {
++      if (!row[x]) {
++        x += 1
++        continue
++      }
++      const start = x
++      while (x < row.length && row[x]) x += 1
++      parts.push(`M${start} ${y}h${x - start}v1h-${x - start}z`)
++    }
++  })
++  return parts.join('')
++}
+diff --git a/src/data/site.test.ts b/src/data/site.test.ts
+new file mode 100644
+index 0000000..82f5f3a
+--- /dev/null
++++ b/src/data/site.test.ts
+@@ -0,0 +1,17 @@
++import { describe, expect, it } from 'vitest'
++import { siteHost, siteUrlFrom } from './site'
++
++describe('siteUrlFrom', () => {
++  it('takes an http(s) address and leaves out a blank or unusable one', () => {
++    expect(siteUrlFrom({ VITE_SITE_URL: ' https://hrc-dublin.netlify.app/ ' })).toBe('https://hrc-dublin.netlify.app/')
++    expect(siteUrlFrom({ VITE_SITE_URL: '' })).toBeNull()
++    expect(siteUrlFrom({})).toBeNull()
++    expect(siteUrlFrom({ VITE_SITE_URL: 'hrc-dublin.netlify.app' })).toBeNull()
++    expect(siteUrlFrom({ VITE_SITE_URL: 'javascript:alert(1)' })).toBeNull()
++    expect(siteUrlFrom({ VITE_SITE_URL: 'http:example.com' })).toBeNull()
++  })
++
++  it('names the host for the caption', () => {
++    expect(siteHost('https://hrc-dublin.netlify.app/calendar')).toBe('hrc-dublin.netlify.app')
++  })
++})
+diff --git a/src/data/site.ts b/src/data/site.ts
+new file mode 100644
+index 0000000..0dca30f
+--- /dev/null
++++ b/src/data/site.ts
+@@ -0,0 +1,22 @@
++import { z } from 'zod'
++
++/*
++ * The live site's address (Phase 7), for the QR code on the poster. It comes
++ * from .env.local like the Supabase settings, but it is not a secret: it is
++ * printed on the poster. Blank until the site is published (Phase 9); the
++ * poster then has no QR code.
++ */
++
++const SiteUrlSchema = z.url({ protocol: /^https?$/, abort: true }).refine((value) => /^https?:\/\//i.test(value))
++
++/** The site's address, or null when VITE_SITE_URL is blank or not an http(s) address. */
++export function siteUrlFrom(env: Record<string, unknown>): string | null {
++  const value = typeof env.VITE_SITE_URL === 'string' ? env.VITE_SITE_URL.trim() : ''
++  const parsed = SiteUrlSchema.safeParse(value)
++  return parsed.success ? parsed.data : null
++}
++
++/** "hrc-dublin.netlify.app" from "https://hrc-dublin.netlify.app/": the words under the QR code. */
++export function siteHost(url: string): string {
++  return new URL(url).host
++}
+diff --git a/src/theme/tokens.css b/src/theme/tokens.css
+index aacc4a6..1145331 100644
+--- a/src/theme/tokens.css
++++ b/src/theme/tokens.css
+@@ -26,6 +26,8 @@
+   --color-weekend: #1c1c1c;
+   /* Form errors (Phase 5) and training clashes (Phase 5T). 6.1:1 on panel, 6.5:1 under ink text. */
+   --color-alert: #ef6c4a;
++  /* Behind the QR code's ink modules, on screen and on every paper: phones read dark on light. */
++  --color-qr: #ffffff;
+ 
+   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+   --font-display: 'Oswald Variable', 'Arial Narrow', sans-serif;
+diff --git a/src/views/YearPoster.test.tsx b/src/views/YearPoster.test.tsx
+index 47cec42..77936ca 100644
+--- a/src/views/YearPoster.test.tsx
++++ b/src/views/YearPoster.test.tsx
+@@ -23,14 +23,14 @@ const data = loadSampleData()
+ 
+ describe('YearPoster', () => {
+   it('renders 12 month regions named "January 2027" to "December 2027"', () => {
+-    render(<YearPoster clashes={new Map()} events={data.events} trainings={data.trainings} isSample={data.isSample} onOpenEvent={vi.fn()} />)
++    render(<YearPoster clashes={new Map()} events={data.events} trainings={data.trainings} isSample={data.isSample} siteUrl={null} onOpenEvent={vi.fn()} />)
+     for (const name of MONTH_NAMES) {
+       expect(screen.getByRole('region', { name: `${name} 2027` })).toBeInTheDocument()
+     }
+   })
+ 
+   it('shows a known sample bar by its description', () => {
+-    render(<YearPoster clashes={new Map()} events={data.events} trainings={data.trainings} isSample={data.isSample} onOpenEvent={vi.fn()} />)
++    render(<YearPoster clashes={new Map()} events={data.events} trainings={data.trainings} isSample={data.isSample} siteUrl={null} onOpenEvent={vi.fn()} />)
+     expect(
+       screen.getByText('Sample: Arena concert, 12 to 14 June, peak impact, TBC'),
+     ).toBeInTheDocument()
+@@ -38,18 +38,18 @@ describe('YearPoster', () => {
+ 
+   it('opens an event when its bar is clicked', () => {
+     const onOpenEvent = vi.fn()
+-    render(<YearPoster clashes={new Map()} events={data.events} trainings={data.trainings} isSample={data.isSample} onOpenEvent={onOpenEvent} />)
++    render(<YearPoster clashes={new Map()} events={data.events} trainings={data.trainings} isSample={data.isSample} siteUrl={null} onOpenEvent={onOpenEvent} />)
+     fireEvent.click(screen.getByRole('button', { name: 'Sample: Arena concert, 12 to 14 June, peak impact, TBC' }))
+     expect(onOpenEvent).toHaveBeenCalledWith('1902b5b9-c4f4-4b21-b75f-4fe74299bbd1')
+   })
+ 
+   it('shows the +2 overflow count on the crowded day', () => {
+-    render(<YearPoster clashes={new Map()} events={data.events} trainings={data.trainings} isSample={data.isSample} onOpenEvent={vi.fn()} />)
++    render(<YearPoster clashes={new Map()} events={data.events} trainings={data.trainings} isSample={data.isSample} siteUrl={null} onOpenEvent={vi.fn()} />)
+     expect(screen.getByText('+2')).toBeInTheDocument()
+   })
+ 
+   it('still lists events hidden by overflow for screen readers', () => {
+-    render(<YearPoster clashes={new Map()} events={data.events} trainings={data.trainings} isSample={data.isSample} onOpenEvent={vi.fn()} />)
++    render(<YearPoster clashes={new Map()} events={data.events} trainings={data.trainings} isSample={data.isSample} siteUrl={null} onOpenEvent={vi.fn()} />)
+     const september = screen.getByRole('list', { name: 'Events, September 2027' })
+     expect(september).toHaveTextContent(
+       'Sample: Trade show, 25 September, medium impact, TBC, not shown: day full',
+@@ -57,24 +57,43 @@ describe('YearPoster', () => {
+   })
+ 
+   it('renders all 12 months with no events and no trainings', () => {
+-    render(<YearPoster clashes={new Map()} events={[]} trainings={[]} isSample={false} onOpenEvent={vi.fn()} />)
++    render(<YearPoster clashes={new Map()} events={[]} trainings={[]} isSample={false} siteUrl={null} onOpenEvent={vi.fn()} />)
+     expect(screen.getAllByRole('region')).toHaveLength(12)
+     expect(screen.queryAllByRole('listitem')).toHaveLength(0)
+   })
+ 
+   it('shows the sample badge when the data is sample data', () => {
+-    render(<YearPoster clashes={new Map()} events={data.events} trainings={data.trainings} isSample onOpenEvent={vi.fn()} />)
++    render(<YearPoster clashes={new Map()} events={data.events} trainings={data.trainings} isSample siteUrl={null} onOpenEvent={vi.fn()} />)
+     expect(screen.getByText('SAMPLE DATA · not real events')).toBeInTheDocument()
+   })
+ 
+   it('hides the sample badge when the data is not sample data', () => {
+-    render(<YearPoster clashes={new Map()} events={data.events} trainings={data.trainings} isSample={false} onOpenEvent={vi.fn()} />)
++    render(<YearPoster clashes={new Map()} events={data.events} trainings={data.trainings} isSample={false} siteUrl={null} onOpenEvent={vi.fn()} />)
+     expect(screen.queryByText('SAMPLE DATA · not real events')).not.toBeInTheDocument()
+   })
+ 
++  it('shows a QR code to the live site, captioned with its host, only when the address is set (Phase 7)', () => {
++    const { rerender } = render(
++      <YearPoster clashes={new Map()} events={[]} trainings={[]} isSample={false} siteUrl={null} onOpenEvent={vi.fn()} />,
++    )
++    expect(screen.queryByRole('img', { name: /^QR code/ })).not.toBeInTheDocument()
++    rerender(
++      <YearPoster
++        clashes={new Map()}
++        events={[]}
++        trainings={[]}
++        isSample={false}
++        siteUrl="https://hrc-dublin.netlify.app/"
++        onOpenEvent={vi.fn()}
++      />,
++    )
++    expect(screen.getByRole('img', { name: 'QR code for https://hrc-dublin.netlify.app/' })).toBeInTheDocument()
++    expect(screen.getByText('hrc-dublin.netlify.app')).toBeInTheDocument()
++  })
++
+   it('marks the June session on a Peak day as a clash in the training band', () => {
+     const clashes = trainingClashes(data.events, data.trainings)
+-    render(<YearPoster events={data.events} trainings={data.trainings} clashes={clashes} isSample={data.isSample} onOpenEvent={vi.fn()} />)
++    render(<YearPoster events={data.events} trainings={data.trainings} clashes={clashes} isSample={data.isSample} siteUrl={null} onOpenEvent={vi.fn()} />)
+     expect(screen.getByRole('list', { name: 'Training, June 2027' })).toHaveTextContent('clash: Peak day')
+   })
+ })
+diff --git a/src/views/YearPoster.tsx b/src/views/YearPoster.tsx
+index 96f1a70..ff46def 100644
+--- a/src/views/YearPoster.tsx
++++ b/src/views/YearPoster.tsx
+@@ -34,15 +34,17 @@ interface YearPosterProps {
+   /** Sessions on a High or Peak day, by id: drawn as clash ticks. */
+   clashes: ReadonlyMap<string, ClashLevel>
+   isSample: boolean
++  /** The live site's address, for the QR code in the header (Phase 7). */
++  siteUrl: string | null
+   onOpenEvent: (id: string) => void
+ }
+ 
+ /** The static 2027 year poster: 12 month rows aligned by weekday. */
+-export function YearPoster({ events, trainings, clashes, isSample, onOpenEvent }: YearPosterProps) {
++export function YearPoster({ events, trainings, clashes, isSample, siteUrl, onOpenEvent }: YearPosterProps) {
+   return (
+     <div className="poster-frame">
+       <div data-testid="year-poster" className="poster flex flex-col bg-page p-poster-pad">
+-        <PosterHeader isSample={isSample} />
++        <PosterHeader isSample={isSample} siteUrl={siteUrl} />
+         <WeekdayRow />
+         <div className="grid min-h-0 flex-1 grid-rows-[repeat(12,minmax(0,1fr))] gap-poster-gap">
+           {MONTHS.map((month) => (

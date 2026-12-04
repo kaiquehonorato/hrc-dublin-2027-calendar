@@ -16,7 +16,7 @@
 - [x] Phase 5V: Show/hide switches, Day view, print any view (Haiku/high)
 - [x] R5V: Review Phase 5V + write the phase-6 handoff (Opus/xhigh)
 - [x] Phase 6: Supabase, shared password, "Who's here?", audit log (Sonnet recommended)
-- [ ] R6: Code + security review (Opus/xhigh)
+- [x] R6: Code + security review (Opus/xhigh)
 - [ ] Phase 7: A1 poster PDF, print proof, QR (Haiku/high)
 - [ ] Phase 8: Final hardening (Opus/xhigh)
 - [ ] Phase 9: Netlify publish (ONLY when user says "publish")
@@ -39,6 +39,7 @@
 | **Show / hide** (user, 4 Dec 2026) | One switch per category (Concert, Sport, Festival, Holiday, Conference, Cruise, Tourism peak, HRC promo, Private event) and one for **Training**, so screens don't get cluttered.<ul><li>All switches are on by default. Turning one off hides that kind in every calendar view **and in prints**.</li><li>They replace Phase 4's "show only" category chips. The impact and status chips become switches too, and search stays.</li><li>The switches live in the URL as one `hide=` list. Phase 4's `cat=`, `impact=` and `status=` parameters are ignored (R5).</li><li>Gaps and training clashes still use every event, and the Training view always shows training.</li></ul> |
 | **Printing** (user, 4 Dec 2026) | Print any view: **Day, Week, Month, Year**, and the Training schedule. The print is what the screen shows, so it follows the switches and the search.<ul><li>Paper: Day on A4 portrait. Week, Month and Training on A4 landscape. Year on A4 or A3 landscape from an office printer, or **A1** from a print shop (Phase 7).</li><li>A print header names the view, the dates and what is hidden.</li><li>**Style (user, R5):** A4 and A3 prints use a light, ink-saving style: white paper, dark text, gold shades for impact. The A1 poster keeps black and gold.</li><li>**Training print (user, R5):** the planner plus the session list, with the attendees' names (on paper only).</li><li>The Dashboard has no Print button.</li></ul> |
 | **Supabase** (R5V) | How Phase 6 shares the calendar. Setup: `docs/supabase-setup.md` (the user does it; Claude never creates the project or sees keys).<ul><li>**Login:** one shared Supabase Auth user. The page asks only for the password; the email is a setting. Every RLS policy asks whether the user is on `private.team_users`, so any other account gets nothing.</li><li>**No deletes:** the API roles have no `delete` privilege; deletes set `deleted_at`.</li><li>**Stamps and audit by the database:** triggers set `updated_at` and `version`, keep `created_by`, and write `audit_log` (who, when, before, after). The team can read the log, never write it.</li><li>**Conflicts:** each save updates only the version this screen last saw. If someone else saved first, nothing is merged: the screen reloads and says so.</li><li>**Live updates:** Realtime names the changed row; the app reads it back through the API (RLS and zod apply).</li><li>**Data:** `/` is the shared calendar (or "Not connected yet" without settings); `/?sample` is unchanged. The researched JSON is no longer bundled; the user imports it once with **Import backup**.</li><li>**Backup:** Export and Import (JSON) on the Dashboard. Import adds and replaces rows, never deletes.</li></ul> |
+| **A1 poster** (R6) | How Phase 7 makes the print-shop poster.<ul><li>**One way to make it:** A1 is a third choice in the Year view's Paper menu, printed with print media like A4 and A3. The light palette applies to every paper except A1, so A1 keeps black and gold. Chrome's **Save as PDF** and `npm run poster` make the same file. (This replaces the earlier plan to print with screen media.)</li><li>**Size:** CSS has no `A1` page keyword, so the page is `841mm 594mm`, with a 10 mm white border.</li><li>**No login in a script:** `npm run poster` prints from a backup file, opened at `/?backup` (rows in the tab only, like `?sample`).</li><li>**QR code** to the live site at the top right, from `VITE_SITE_URL` (blank until Phase 9), drawn with `uqr` as dark modules on white.</li><li>**Weekend tone:** `#262626` on the black poster (was `#1c1c1c`) and `#e8e8e8` on A4/A3 (was `#f0f0f0`), for the user to approve at the print proof.</li></ul> |
 | **Event times** (R4) | No `start_time` field for events yet: times stay in `notes`, because the researched times vary too much in form. The column can be added later without breaking anything. |
 | **Private bookings** (R4) | A `private_event` may be confirmed without a source URL, like `hrc_promo`: the team takes these bookings itself (CLAUDE.md rule 3, from Phase 5). |
 | **Poster design** (after R2) | Bar labels use the condensed display font (Oswald). A label may **run on into the free days to its right** in the same lane, while the gold fill still marks only the event's own days. Lanes grow to use each month row's spare height. Weekend stripes get a stronger tone at the Phase 7 print proof. |
@@ -105,8 +106,8 @@ Deleting an event is a soft delete, so an Undo / restore is always possible.
 | R5V | Opus | Review Phase 5V; write the phase-6 handoff |
 | 6 | Sonnet (recommended) | Supabase: migrations, RLS, shared-password login, "Who's here?", audit log, realtime, JSON export/import |
 | R6 | Opus | `/code-review` + `/security-review` |
-| 7 | Haiku | **A1 poster**: an A1 landscape paper choice (841×594 mm) for the Year print, `npm run poster` (a vector PDF via Playwright), the print proof with a stronger weekend tone ("Poster design" decision), and a QR code to the live site. Printing from the app arrives in Phase 5V. Make the PDF with **screen** media (`page.emulateMedia({ media: 'screen' })`) and the A1 size in the `pdf()` options: print media switches to the light A4/A3 palette (R5). |
-| 8 | Opus | Final hardening: accessibility, performance, e2e pass |
+| 7 | Haiku | **A1 poster**: an A1 landscape paper choice (841×594 mm) for the Year print, `/?backup` and `npm run poster` (a vector PDF via Playwright, from a backup file), the print proof with a stronger weekend tone ("Poster design" decision), and a QR code to the live site. R6 built it once; the handoff applies four tested patches. See "A1 poster" in the decisions. |
+| 8 | Opus | Review Phase 7 (`/code-review`), then final hardening: accessibility, performance (bundle split), the e2e pass, and the first test against the real Supabase once the user has set it up. See "Noted for Phase 8" in the R5 to R6 logs. |
 | 9 | Only when the user says "publish" | Netlify site created; `netlify deploy --prod --dir=dist` with a locally built bundle (no Netlify build minutes); `noindex` headers |
 
 ## Review log
@@ -246,6 +247,43 @@ Deleting an event is a soft delete, so an Undo / restore is always possible.
     - **Playwright builds with blank Supabase settings** (`webServer.env`), so a filled `.env.local` can't point the e2e tests at the shared database.
 - **Decisions** (see "Supabase" in the table above): one shared login plus a team list in the database, no deletes, stamps and audit by triggers, versions for conflicts, a reload instead of merging, and import/export on the Dashboard.
 - **Noted for Phase 8:** the bundle is 631 kB (603 kB at R5V). supabase-js comes in and the researched JSON goes out. Split it in Phase 8 if needed.
+
+### R6 (Phase 6 review)
+- **Phase 6 was reviewed as built.** CI was green on `7b77221`.
+- **`/code-review` found 15 issues. All are fixed in R6** (commit `9cb6ef6`), each with a test that fails on the old code. 456 unit tests (429 before).
+  - **Stale drawers.** A drawer that stayed open while someone else saved the same row could save or delete its old copy over theirs. Now the save is refused: "Not saved: someone else changed X while it was open. You now see their version."
+  - **Reloads.** Two reloads at once, or a reload racing a save or a live update, could put an older copy back on screen. Reloads now run one at a time and read again (up to 3 times) when something landed meanwhile.
+  - **Failed saves** name every queued change they dropped ("Also not saved: …").
+  - **Import** plans against the server's rows, not the screen's. It shows "Saving…" while it runs, and reads every row again even when it fails part-way. A sample-data import keeps the leave warning.
+  - **Ctrl+Z** is ignored behind any open dialog ("Can't reach the calendar", "Who's here?").
+  - **Login:**
+    - replies that arrive after a log-out are dropped;
+    - a login taken off the team list goes back to "Not on the team list";
+    - errors other than a wrong password show their real reason, and an unconfirmed login points to the setup guide.
+  - **Schemas match the database's limits:** names (1 to 40 characters), whole numbers (Postgres `integer`), and `http(s)` source URLs only.
+  - **Staff names** are checked row by row. Skipped rows are counted on "Who's here?".
+  - **A bad Supabase URL** in `.env.local` shows on "Not connected yet" and no longer breaks `?sample`.
+  - **Wording:** a restore reads "restored". The setup guide no longer says that removing the login logs everyone out at once.
+- **`/security-review` found no vulnerability.** One hardening change: **Log out ends this device's session only** (`signOut({ scope: 'local' })`). The team shares one login, so a global sign-out logged out every device.
+  - `VITE_TEAM_EMAIL` is public in the page by design. The login rests on the shared password, Supabase's rate limits and the team list.
+  - The anon (public) key is the only Supabase key in the page.
+- **Phase 7 was built once by R6** and verified end to end. `phase-7.md` applies four patch files from `docs/handoffs/phase-7/` with `git apply`.
+  - Each step is green on its own: 457, 462, 465 and 465 unit tests; 30, 30, 31 and 31 e2e tests. The poster snapshot changes once, in step 4.
+  - The patches were applied to a fresh checkout of `9cb6ef6` and matched the verified code byte for byte.
+  - `npm run poster` makes one A1 page (2383.92 × 1684.08 pt) with embedded fonts, and a QR decoder read the code back from a 100 dpi picture.
+  - Lessons, now in the handoff:
+    - **CSS has no `A1` page keyword.** `size: A1 landscape` is ignored, and Chrome prints on Letter. Give A1 in mm.
+    - **`page.emulateMedia({ media: 'screen' })` makes `page.pdf()` use screen media too.** Reset it with `emulateMedia({ media: null })` before printing.
+    - **A bare `poster` line in `.gitignore` also hides `src/components/poster/`.** Git would skip the files, and Tailwind would skip their classes. Anchor it: `/poster/`.
+    - **Changes under the snapshot tolerance need `--update-snapshots=all`.** Plain `--update-snapshots` rewrites only failing snapshots.
+    - **This container's Chromium is older than the pinned Playwright expects.** Set `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium_headless_shell`, and never run `playwright install`.
+    - **Node 22 runs a `.ts` script directly** (type stripping), so `scripts/poster.ts` needs no build step or new tool.
+- **Decision** (see "A1 poster" in the table above): A1 through the app's own Print, the light palette for every paper except A1, a backup file instead of the login, the QR code from `VITE_SITE_URL`, and the weekend tone at the proof.
+- **Noted for Phase 8:**
+  - **Bundle size.** 634 kB at R6 (631 kB at Phase 6), and about 647 kB with Phase 7's `uqr`. Split it in Phase 8.
+  - **The first test against the real Supabase**, once the user has set it up: log in, "Who's here?", two tabs editing the same row, import, export, log out.
+  - **A refused stale-drawer save loses the typed edits.** The drawer closes and shows the other person's version. Keeping the typed text to copy back would be kinder.
+  - **The pinned Playwright and this container's browser differ** (see the lessons). CI installs its own browser and is green.
 
 ## Ideas for you to accept or reject later
 - An **.ics feed** so the calendar shows up in Google or Outlook.

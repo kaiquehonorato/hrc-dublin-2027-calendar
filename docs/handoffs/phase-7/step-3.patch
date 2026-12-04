@@ -1,0 +1,430 @@
+diff --git a/.gitignore b/.gitignore
+index 481136c..7086ea3 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -10,6 +10,8 @@ lerna-debug.log*
+ node_modules
+ dist
+ dist-ssr
++# npm run poster output (Phase 7)
++/poster/
+ *.local
+ 
+ # Editor directories and files
+diff --git a/CLAUDE.md b/CLAUDE.md
+index e85062e..a63eb22 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -39,6 +39,7 @@ src/data/       loadData.ts (sample data); remote.ts + remoteSync.ts (Supabase);
+ data/           events-2027.json (researched, sourced; imported into Supabase, not bundled); sample-*.json (fake, for tests and ?sample)
+ public/brand/   logo files supplied by the user
+ e2e/            Playwright tests + visual snapshots
++scripts/        poster.ts: `npm run poster`, the A1 poster PDF (Phase 7)
+ docs/           ROADMAP.md, handoffs/, research/
+ supabase/       migrations (setup: docs/supabase-setup.md)
+ ```
+@@ -49,8 +50,8 @@ supabase/       migrations (setup: docs/supabase-setup.md)
+ - Impact: `low | medium | high | peak`, shown as increasing gold intensity.
+ - Status: `confirmed | tbc | placeholder`. A placeholder is a future-event slot.
+ - `short_title` (optional, max 12 characters) is the label on the poster bar; the full `title` stays in tooltips and screen-reader text.
+-- `/` shows the shared calendar (Supabase, behind the team login); `/?sample` shows the sample data, edited in the tab only. Tests and visual snapshots always use sample data.
++- `/` shows the shared calendar (Supabase, behind the team login); `/?sample` shows the sample data, edited in the tab only; `/?backup` opens a backup file in the tab (for the A1 poster). Tests and visual snapshots always use sample data.
+ - Supabase rows are read only through `src/data/remote.ts` (zod-validated, bad rows skipped with a warning). Row-level security lives in `supabase/migrations/`; its tests run on PGlite (`src/data/database.test.ts`).
+ - **Training is a core feature with its own entity** (`trainings`: department, trainer, date/time, attendees, mandatory, status) and its own view. Training on High/Peak days must show a clash warning.
+ - Categories: Concert, Sport, Festival, Holiday, Conference, Cruise, Tourism Peak, HRC Promo, Private Event. (Training is separate, see above.)
+-- A1 landscape = 841 × 594 mm.
++- A1 landscape = 841 × 594 mm. CSS has no `A1` page keyword, so `@page` gives it in mm. The A1 print keeps black and gold; A4 and A3 prints are light.
+diff --git a/README.md b/README.md
+index 521ee52..1bbe8ca 100644
+--- a/README.md
++++ b/README.md
+@@ -17,13 +17,24 @@ Node 22 (see `.nvmrc`; `package.json` `engines` lists the supported range). The
+ | `npm run test:e2e` | End-to-end tests (Playwright) |
+ | `npm run build` | Production build into `dist/` |
+ | `npm run preview` | Serve the production build locally |
++| `npm run poster -- <file>` | The A1 poster as a PDF, from a backup file (see below) |
+ 
+ ## Data
+ 
+ - `/` opens the team's shared calendar in Supabase, behind the team login. Without Supabase settings it says "Not connected yet".
+ - `/?sample` opens the obviously fake sample data (`data/sample-*.json`). Edits stay in that browser tab. The tests and the visual snapshot use it.
++- `/?backup` opens a backup file from the Dashboard, or a research file, in that browser tab. Nothing is saved to the shared calendar. It is for printing the poster without logging in.
+ - `data/events-2027.json` and `data/trainings-2027.json` are the researched data. They are imported into Supabase once (see below), not bundled into the page.
+ 
++## The A1 poster
++
++The Year view prints on A4, A3 or **A1 poster (print shop)**. A4 and A3 use the light, ink-saving style. A1 keeps the black and gold, with a 10 mm white border.
++
++- **From the calendar:** open the Year view, choose **A1 poster (print shop)**, then **Print** and **Save as PDF**. Chrome or Edge makes a vector PDF at 841 × 594 mm. The print follows the show/hide switches, so turn them all on first.
++- **From the command line:** export a backup from the Dashboard, then run `npm run poster -- ~/Downloads/hrc-dublin-2027-backup-2027-01-10.json`. It writes `poster/hrc-dublin-2027-A1.pdf`. Without a file it uses `data/events-2027.json`, the researched events without training.
++- **QR code:** set `VITE_SITE_URL` in `.env.local` to the live site's address (after publishing), and the poster shows a QR code to it at the top right. The page must be built again (`npm run build`, or `npm run poster`) to pick it up.
++- Chrome embeds the fonts as Type 3 glyphs: they print as sharp vectors. If a print shop asks for outlined fonts, its software can convert them.
++
+ ## Playwright locally
+ 
+ Playwright uses its own browser by default. If Chromium fails to launch, point it at a
+@@ -33,6 +44,8 @@ preinstalled binary and run the tests again:
+ PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run test:e2e
+ ```
+ 
++`npm run poster` reads `PW_CHROMIUM_PATH` too.
++
+ ## Environment
+ 
+ Copy `.env.example` to `.env.local` and fill in the values. `docs/supabase-setup.md` explains where each one comes from and how to set up the Supabase project. Never commit `.env.local`.
+diff --git a/e2e/backup.spec.ts b/e2e/backup.spec.ts
+index f45a094..01e0159 100644
+--- a/e2e/backup.spec.ts
++++ b/e2e/backup.spec.ts
+@@ -28,3 +28,20 @@ test('the Dashboard exports a backup and imports it back after a change (sample
+   await page.getByRole('button', { name: /^Year$/ }).click()
+   await expect(page.getByText('Sample: Arena gig · TBC')).toBeVisible()
+ })
++
++test('?backup opens a file in this tab, without the sample badge, and prints it as the A1 poster (Phase 7)', async ({ page }) => {
++  // A sample file, as every test uses: what counts is that it comes from a file, not the bundle.
++  await page.goto('/?backup')
++  await page.getByLabel('Backup file').setInputFiles('data/sample-events-2027.json')
++  await expect(page.getByTestId('year-poster')).toBeVisible()
++  await expect(page.getByText('Sample: Arena concert · TBC')).toBeVisible()
++  await expect(page.getByText('SAMPLE DATA · not real events')).toBeHidden()
++  await expect(page.getByText(/This is a backup file: edits stay in this browser tab/)).toBeVisible()
++  // playwright.config.ts builds with a fixed site address, so the QR code is there.
++  await expect(page.getByRole('img', { name: 'QR code for https://hrc-dublin-2027.example.com/' })).toBeVisible()
++  await page.getByRole('combobox', { name: 'Paper' }).selectOption('A1')
++  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1')
++  expect(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/.exec(pdf)?.slice(1).map((points) => Math.round((Number(points) * 25.4) / 72))).toEqual([
++    841, 594,
++  ])
++})
+diff --git a/eslint.config.js b/eslint.config.js
+index 4fb3bda..b2e3a5a 100644
+--- a/eslint.config.js
++++ b/eslint.config.js
+@@ -21,7 +21,7 @@ export default defineConfig([
+     },
+   },
+   {
+-    files: ['**/*.config.{js,ts}', 'e2e/**/*.ts'],
++    files: ['**/*.config.{js,ts}', 'e2e/**/*.ts', 'scripts/**/*.ts'],
+     languageOptions: {
+       globals: globals.node,
+     },
+diff --git a/package.json b/package.json
+index ccf5f93..ed01cd2 100644
+--- a/package.json
++++ b/package.json
+@@ -14,6 +14,7 @@
+     "lint": "eslint . --max-warnings 0",
+     "test": "vitest run",
+     "test:e2e": "playwright test",
++    "poster": "npm run build && node scripts/poster.ts",
+     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
+   },
+   "dependencies": {
+diff --git a/scripts/poster.ts b/scripts/poster.ts
+new file mode 100644
+index 0000000..7a525a3
+--- /dev/null
++++ b/scripts/poster.ts
+@@ -0,0 +1,42 @@
++/*
++ * npm run poster [-- <file>] (Phase 7): the A1 poster as a vector PDF, for a
++ * print shop. It opens the built page at ?backup, picks the file, chooses the
++ * A1 paper and prints, as a person would with "Save as PDF". The file is a
++ * backup from the Dashboard (Export backup) or a research file; without one,
++ * data/events-2027.json. `npm run poster` builds first.
++ *
++ * Writes poster/hrc-dublin-2027-A1.pdf (gitignored). Set PW_CHROMIUM_PATH to
++ * use a browser that is already installed, as for the e2e tests.
++ */
++import { chromium } from '@playwright/test'
++import { mkdir } from 'node:fs/promises'
++import { dirname, resolve } from 'node:path'
++import { preview } from 'vite'
++
++const PORT = 4175
++const source = resolve(process.argv[2] ?? 'data/events-2027.json')
++const output = resolve('poster/hrc-dublin-2027-A1.pdf')
++
++const server = await preview({ preview: { port: PORT, strictPort: true }, logLevel: 'warn' })
++const executablePath = process.env.PW_CHROMIUM_PATH
++const browser = await chromium.launch(executablePath ? { executablePath } : {})
++try {
++  const page = await browser.newPage()
++  const problems: string[] = []
++  page.on('pageerror', (error) => problems.push(error.message))
++  await page.goto(`http://localhost:${PORT}/?backup`)
++  await page.getByLabel('Backup file').setInputFiles(source)
++  await page.getByTestId('year-poster').waitFor()
++  const skipped = page.getByText(/rows? skipped$/)
++  if (await skipped.isVisible()) console.warn(`Warning: ${await skipped.innerText()} (open ?backup in a browser to see which).`)
++  await page.getByRole('combobox', { name: 'Paper' }).selectOption('A1')
++  await page.evaluate(() => document.fonts.ready)
++  await mkdir(dirname(output), { recursive: true })
++  // Print media and the page's own @page size (A1 landscape), as "Save as PDF" makes it.
++  await page.pdf({ path: output, preferCSSPageSize: true, printBackground: true })
++  if (problems.length > 0) throw new Error(`The page reported errors: ${problems.join('; ')}`)
++  console.log(`Poster from ${source}\nWrote ${output}`)
++} finally {
++  await browser.close()
++  await new Promise<void>((done, fail) => server.httpServer.close((error) => (error ? fail(error) : done())))
++}
+diff --git a/src/App.tsx b/src/App.tsx
+index dbb99df..047d10f 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -386,6 +386,7 @@ function App({ data, live }: AppProps) {
+           onAddFuture={() => openNew(contextDate(state), 'future')}
+           notice={notice}
+           isLive={live !== undefined}
++          isSample={data.isSample}
+         />
+ 
+         {state.view === 'year' && (
+diff --git a/src/BackupFile.test.tsx b/src/BackupFile.test.tsx
+new file mode 100644
+index 0000000..fd90117
+--- /dev/null
++++ b/src/BackupFile.test.tsx
+@@ -0,0 +1,26 @@
++import { fireEvent, render, screen } from '@testing-library/react'
++import { beforeEach, describe, expect, it } from 'vitest'
++import { BackupFile } from './BackupFile'
++import { loadSampleData } from './data/loadData'
++
++const choose = (text: string) =>
++  fireEvent.change(screen.getByLabelText('Backup file'), { target: { files: [new File([text], 'backup.json')] } })
++
++describe('BackupFile', () => {
++  beforeEach(() => window.history.replaceState(null, '', '/?backup'))
++
++  it('opens the calendar with the rows of the chosen file, not the sample badge', async () => {
++    const { events } = loadSampleData()
++    render(<BackupFile />)
++    choose(JSON.stringify(events))
++    expect(await screen.findByTestId('year-poster')).toBeInTheDocument()
++    expect(screen.queryByText('SAMPLE DATA · not real events')).not.toBeInTheDocument()
++    expect(screen.getByText(/This is a backup file: edits stay in this browser tab/)).toBeInTheDocument()
++  })
++
++  it('says when the file is not a backup', async () => {
++    render(<BackupFile />)
++    choose('not json')
++    expect(await screen.findByRole('alert')).toHaveTextContent('This file is not JSON.')
++  })
++})
+diff --git a/src/BackupFile.tsx b/src/BackupFile.tsx
+new file mode 100644
+index 0000000..a5f8eb8
+--- /dev/null
++++ b/src/BackupFile.tsx
+@@ -0,0 +1,53 @@
++import { useState } from 'react'
++import App from './App'
++import { GateScreen } from './components/GateScreen'
++import type { LoadedData } from './data/loadData'
++import { readImport } from './domain/backup'
++
++/*
++ * ?backup (Phase 7): a backup from the Dashboard, or a research file such as
++ * data/events-2027.json, opened in this tab only. For printing the A1 poster
++ * without logging in, and for `npm run poster`. Nothing reaches the shared
++ * calendar: the rows come from the file, through the same zod checks as an
++ * import, and edits stay in the tab.
++ */
++export function BackupFile() {
++  const [data, setData] = useState<LoadedData | null>(null)
++  const [message, setMessage] = useState('')
++
++  const choose = async (file: File | undefined) => {
++    if (!file) return
++    const result = readImport(await file.text(), { events: [], trainings: [] })
++    if (!result.ok) {
++      setMessage(result.message)
++      return
++    }
++    // Deleted rows come too, as in the backup; the views show only the others.
++    const { file: rows, errors } = result.plan
++    setData({ events: rows.events, trainings: rows.trainings, errors, isSample: false })
++  }
++
++  if (data) return <App data={data} />
++  return (
++    <GateScreen heading="Open a backup">
++      <p className="text-sm">
++        Shows a backup from the Dashboard, or a research file, in this tab: to print the A1 poster or to look back.
++        Nothing is saved to the shared calendar.
++      </p>
++      <label className="flex flex-col gap-2 text-sm">
++        Backup file
++        <input
++          type="file"
++          accept=".json,application/json"
++          onChange={(event) => void choose(event.target.files?.[0])}
++          className="text-bone file:mr-3 file:border file:border-gold file:bg-panel file:px-3 file:py-1 file:font-display file:text-sm file:uppercase file:tracking-widest file:text-gold"
++        />
++      </label>
++      {message && (
++        <p role="alert" className="text-sm text-alert">
++          {message}
++        </p>
++      )}
++    </GateScreen>
++  )
++}
+diff --git a/src/Root.tsx b/src/Root.tsx
+index 5f110f6..1acc0dd 100644
+--- a/src/Root.tsx
++++ b/src/Root.tsx
+@@ -1,5 +1,6 @@
+ import { useState } from 'react'
+ import App from './App'
++import { BackupFile } from './BackupFile'
+ import { LiveGate } from './LiveGate'
+ import { NotConnected } from './components/NotConnected'
+ import { dataSourceFromSearch, loadSampleData, type LoadedData } from './data/loadData'
+@@ -8,17 +9,20 @@ import { createSupabase, supabaseSettings } from './data/supabase'
+ 
+ /**
+  * Picks what the page shows (Phase 6): `?sample` opens the sample data, edited
+- * in this tab only. Otherwise the shared calendar, behind the team login, or a
++ * in this tab only; `?backup` a file the person picks (Phase 7). Otherwise the shared calendar, behind the team login, or a
+  * "not connected" page when .env.local has no Supabase settings.
+  */
+ type Page =
+   | { kind: 'sample'; data: LoadedData }
++  | { kind: 'backup' }
+   | { kind: 'live'; backend: LiveBackend }
+   | { kind: 'not-connected'; problem?: string }
+ 
+ /** Read once: the page reloads to switch between them. */
+ function choosePage(search: string, env: Record<string, unknown>): Page {
+-  if (dataSourceFromSearch(search) === 'sample') return { kind: 'sample', data: loadSampleData() }
++  const source = dataSourceFromSearch(search)
++  if (source === 'sample') return { kind: 'sample', data: loadSampleData() }
++  if (source === 'backup') return { kind: 'backup' }
+   const settings = supabaseSettings(env)
+   if (!settings) return { kind: 'not-connected' }
+   // supabase-js throws on a URL it can't use. That shows here, and the sample data still opens (R6).
+@@ -32,6 +36,7 @@ function choosePage(search: string, env: Record<string, unknown>): Page {
+ export function Root() {
+   const [page] = useState(() => choosePage(window.location.search, import.meta.env))
+   if (page.kind === 'sample') return <App data={page.data} />
++  if (page.kind === 'backup') return <BackupFile />
+   if (page.kind === 'not-connected') return <NotConnected problem={page.problem} />
+   return <LiveGate backend={page.backend} />
+ }
+diff --git a/src/components/EditBar.tsx b/src/components/EditBar.tsx
+index ce89821..103536e 100644
+--- a/src/components/EditBar.tsx
++++ b/src/components/EditBar.tsx
+@@ -15,10 +15,22 @@ interface EditBarProps {
+   notice: string
+   /** True on the shared calendar, where every change is saved as it is made (Phase 6). */
+   isLive?: boolean
++  /** True on the sample data. Neither: a backup file opened in this tab (Phase 7). */
++  isSample?: boolean
+ }
+ 
+ /** Add, the Future event chip, Undo and Redo, and the status line. */
+-export function EditBar({ canUndo, canRedo, onUndo, onRedo, onAddEvent, onAddFuture, notice, isLive = false }: EditBarProps) {
++export function EditBar({
++  canUndo,
++  canRedo,
++  onUndo,
++  onRedo,
++  onAddEvent,
++  onAddFuture,
++  notice,
++  isLive = false,
++  isSample = true,
++}: EditBarProps) {
+   return (
+     <div className="mb-4 flex flex-col gap-2 print:hidden">
+       <div className="flex flex-wrap items-center gap-2">
+@@ -45,7 +57,9 @@ export function EditBar({ canUndo, canRedo, onUndo, onRedo, onAddEvent, onAddFut
+       <p className="text-xs text-bone/60">
+         {isLive
+           ? 'Drag events to move them. Every change is saved for the whole team as you make it.'
+-          : 'Drag events to move them. This is sample data: edits stay in this browser tab, and reloading the page discards them.'}
++          : isSample
++            ? 'Drag events to move them. This is sample data: edits stay in this browser tab, and reloading the page discards them.'
++            : 'Drag events to move them. This is a backup file: edits stay in this browser tab and are never saved to the shared calendar.'}
+       </p>
+     </div>
+   )
+diff --git a/src/components/NotConnected.tsx b/src/components/NotConnected.tsx
+index 182b661..67b2913 100644
+--- a/src/components/NotConnected.tsx
++++ b/src/components/NotConnected.tsx
+@@ -25,6 +25,9 @@ export function NotConnected({ problem }: { problem?: string }) {
+       >
+         Open the sample data
+       </a>
++      <a href="?backup" className="self-start text-sm text-gold underline focus-visible:outline-2 focus-visible:outline-gold">
++        Open a backup file
++      </a>
+     </GateScreen>
+   )
+ }
+diff --git a/src/data/loadData.test.ts b/src/data/loadData.test.ts
+index a5e4dbd..e164b9f 100644
+--- a/src/data/loadData.test.ts
++++ b/src/data/loadData.test.ts
+@@ -68,6 +68,11 @@ describe('dataSourceFromSearch', () => {
+     expect(dataSourceFromSearch('?sample')).toBe('sample')
+     expect(dataSourceFromSearch('?sample=1&foo=2')).toBe('sample')
+   })
++
++  it('selects a backup file with ?backup (Phase 7)', () => {
++    expect(dataSourceFromSearch('?backup')).toBe('backup')
++    expect(dataSourceFromSearch('?backup&view=year')).toBe('backup')
++  })
+ })
+ 
+ describe('buildLoadedData', () => {
+diff --git a/src/data/loadData.ts b/src/data/loadData.ts
+index d33cfaf..46b127d 100644
+--- a/src/data/loadData.ts
++++ b/src/data/loadData.ts
+@@ -11,8 +11,11 @@ import type { CalendarEvent, Training } from '../domain/types'
+  *   database once, with the Dashboard's Import button.
+  * - sample: the obviously fake files in data/sample-*.json, edited in this tab
+  *   only. Used by the tests and the visual snapshot; open the app with ?sample.
++ * - backup: a backup or research file the person picks, edited in this tab only
++ *   (Phase 7): for printing the poster without logging in, and for
++ *   `npm run poster`. Open the app with ?backup.
+  */
+-export type DataSource = 'live' | 'sample'
++export type DataSource = 'live' | 'sample' | 'backup'
+ 
+ export interface LoadedData {
+   events: CalendarEvent[]
+@@ -39,9 +42,11 @@ export function buildLoadedData(rawEvents: unknown, rawTrainings: unknown, isSam
+   }
+ }
+ 
+-/** `?sample` in the page URL selects the sample data; anything else is live. */
++/** `?sample` in the page URL selects the sample data, `?backup` a file; anything else is live. */
+ export function dataSourceFromSearch(search: string): DataSource {
+-  return new URLSearchParams(search).has('sample') ? 'sample' : 'live'
++  const params = new URLSearchParams(search)
++  if (params.has('sample')) return 'sample'
++  return params.has('backup') ? 'backup' : 'live'
+ }
+ 
+ /** The sample data, through the zod parsers. */
+diff --git a/tsconfig.node.json b/tsconfig.node.json
+index 5921a55..d350add 100644
+--- a/tsconfig.node.json
++++ b/tsconfig.node.json
+@@ -24,6 +24,7 @@
+     "vite.config.ts",
+     "playwright.config.ts",
+     "eslint.config.js",
+-    "e2e"
++    "e2e",
++    "scripts"
+   ]
+ }
