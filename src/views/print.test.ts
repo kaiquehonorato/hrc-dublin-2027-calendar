@@ -14,6 +14,8 @@ describe('pageSetup', () => {
   it('prints the Year on the chosen paper, landscape', () => {
     expect(pageLabel(pageSetup('year', 'A4'))).toBe('A4 landscape')
     expect(pageLabel(pageSetup('year', 'A3'))).toBe('A3 landscape')
+    expect(pageLabel(pageSetup('year', 'A1'))).toBe('A1 landscape')
+    expect(pageSetup('month', 'A1')).toEqual({ paper: 'A4', orientation: 'landscape' })
   })
 
   it('has no Print button on the Dashboard', () => {
@@ -29,6 +31,12 @@ describe('pageCss', () => {
     )
     expect(pageCss({ paper: 'A3', orientation: 'landscape' })).toContain('--print-area-height: 277mm')
     expect(pageCss({ paper: 'A4', orientation: 'portrait' })).toContain('--print-area-height: 277mm')
+  })
+
+  it('gives A1 in millimetres, as CSS has no A1 keyword (Phase 7)', () => {
+    expect(pageCss({ paper: 'A1', orientation: 'landscape' })).toBe(
+      '@media print {\n  @page { size: 841mm 594mm; margin: 10mm; }\n  :root { --print-area-height: 574mm; }\n}',
+    )
   })
 
   it('applies only in print, so a screen-media PDF keeps its own paper (R5V)', () => {

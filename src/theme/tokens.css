@@ -55,11 +55,12 @@
  * Light, ink-saving palette for A4 and A3 prints (user, R5): white paper, dark
  * text, gold shades for impact. Ink stays dark, because it is the text colour on
  * gold, training and alert fills. Contrast on white: bone 17:1, gold 5.4:1,
- * gold-soft 7.4:1, alert 4.4:1 (ink on alert 4.5:1). The A1 poster (Phase 7)
- * keeps black and gold: it is made with screen media.
+ * gold-soft 7.4:1, alert 4.4:1 (ink on alert 4.5:1).
+ * The A1 poster keeps black and gold (Phase 7): App.tsx marks <main> with
+ * data-paper="A1", and this palette then stays off.
  */
 @media print {
-  :root {
+  :root:not(:has(main[data-paper='A1'])) {
     --color-page: #ffffff;
     --color-panel: #ffffff;
     --color-line: #d4d4d4;

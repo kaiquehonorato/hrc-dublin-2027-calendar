@@ -1,10 +1,10 @@
-import { PAPERS, pageLabel, type PageSetup, type Paper } from '../views/print'
+import { PAPERS, PAPER_OPTION_LABEL, pageLabel, type PageSetup, type Paper } from '../views/print'
 import { BUTTON } from './formStyles'
 
 interface PrintControlsProps {
   /** The paper the current view prints on. */
   setup: PageSetup
-  /** Only the Year view lets you choose the paper (A4 or A3). */
+  /** Only the Year view lets you choose the paper (A4, A3 or the A1 poster). */
   canChoosePaper: boolean
   onPaperChange: (paper: Paper) => void
   onPrint: () => void
@@ -23,7 +23,7 @@ export function PrintControls({ setup, canChoosePaper, onPaperChange, onPrint }:
         >
           {PAPERS.map((paper) => (
             <option key={paper} value={paper}>
-              {`${paper} landscape`}
+              {PAPER_OPTION_LABEL[paper]}
             </option>
           ))}
         </select>

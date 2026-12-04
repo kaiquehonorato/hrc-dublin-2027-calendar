@@ -104,7 +104,7 @@ function App({ data, live }: AppProps) {
   const [drawer, setDrawer] = useState<DrawerState | null>(null)
   const [trainingDrawer, setTrainingDrawer] = useState<TrainingDrawerState | null>(null)
   const [notice, setNotice] = useState('')
-  // The Year prints on A4 or A3; every other view has one paper (src/views/print.ts).
+  // The Year prints on A4, A3 or the A1 poster; every other view has one paper (src/views/print.ts).
   const [yearPaper, setYearPaper] = useState<Paper>('A4')
   // The print header's date. It is read again as printing starts (the Print button or Ctrl+P), so a tab left open
   // overnight prints today's date. flushSync renders it before the browser lays out the page (R5V fix).
@@ -329,7 +329,8 @@ function App({ data, live }: AppProps) {
   const page = pageSetup(state.view, yearPaper)
 
   return (
-    <main className="min-h-dvh bg-page p-4 print:min-h-0 print:p-0">
+    // data-paper: the A1 poster keeps black and gold in print (src/theme/tokens.css).
+    <main data-paper={page.paper} className="min-h-dvh bg-page p-4 print:min-h-0 print:p-0">
       {/* The paper for the current view. A print is what the screen shows. */}
       <style>{pageCss(page)}</style>
       <AppBar

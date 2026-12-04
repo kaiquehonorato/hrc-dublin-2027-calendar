@@ -34,6 +34,25 @@ test('the Year prints on one A4 landscape page, or one A3 page', async ({ page }
   expect(problems).toEqual([])
 })
 
+test('the Year prints on one A1 page in black and gold, while A4 stays light (Phase 7)', async ({ page }) => {
+  const problems = watchProblems(page)
+  const paper = page.getByRole('combobox', { name: 'Paper' })
+  const printedBackground = async () => {
+    await page.emulateMedia({ media: 'print' })
+    const color = await page.locator('main').evaluate((main) => getComputedStyle(main).backgroundColor)
+    // null, not 'screen': with screen media emulated, page.pdf() prints with it and skips the @page rule.
+    await page.emulateMedia({ media: null })
+    return color
+  }
+  await page.goto('/?sample')
+  await expect(paper.getByRole('option', { name: 'A1 poster (print shop)' })).toBeAttached()
+  expect(await printedBackground()).toBe('rgb(255, 255, 255)')
+  await paper.selectOption('A1')
+  expect(await printed(page)).toEqual({ pages: 1, width: 841, height: 594 })
+  expect(await printedBackground()).toBe('rgb(10, 10, 10)')
+  expect(problems).toEqual([])
+})
+
 test('the Month, Week and Training views print on one A4 landscape page each', async ({ page }) => {
   const problems = watchProblems(page)
   for (const url of ['/?sample&view=month&month=6', '/?sample&view=week&week=2027-06-07', '/?sample&view=training&month=7']) {

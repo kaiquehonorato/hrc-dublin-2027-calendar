@@ -10,8 +10,16 @@ import type { View, ViewState } from './viewState'
  * print header; App.tsx renders them, and src/theme/print.css does the rest.
  */
 
-export const PAPERS = ['A4', 'A3'] as const
+/** A4 and A3 from an office printer; A1 is the black-and-gold poster for a print shop (Phase 7). */
+export const PAPERS = ['A4', 'A3', 'A1'] as const
 export type Paper = (typeof PAPERS)[number]
+
+/** The Paper menu's words for each paper (only the Year chooses). */
+export const PAPER_OPTION_LABEL: Record<Paper, string> = {
+  A4: 'A4 landscape',
+  A3: 'A3 landscape',
+  A1: 'A1 poster (print shop)',
+}
 
 export interface PageSetup {
   paper: Paper
@@ -22,6 +30,7 @@ export interface PageSetup {
 const PAPER_MM: Record<Paper, { short: number; long: number }> = {
   A4: { short: 210, long: 297 },
   A3: { short: 297, long: 420 },
+  A1: { short: 594, long: 841 },
 }
 
 export const PRINT_MARGIN_MM = 10
@@ -31,7 +40,7 @@ export function isPrintable(view: View): boolean {
   return view !== 'dashboard'
 }
 
-/** Day on A4 portrait; Week, Month and Training on A4 landscape; Year on A4 or A3 landscape. */
+/** Day on A4 portrait; Week, Month and Training on A4 landscape; Year on A4, A3 or A1 landscape. */
 export function pageSetup(view: View, yearPaper: Paper): PageSetup {
   if (view === 'year') return { paper: yearPaper, orientation: 'landscape' }
   if (view === 'day' || view === 'dashboard') return { paper: 'A4', orientation: 'portrait' }
@@ -51,10 +60,13 @@ export function pageLabel(setup: PageSetup): string {
  */
 export function pageCss(setup: PageSetup): string {
   const sides = PAPER_MM[setup.paper]
-  const height = (setup.orientation === 'portrait' ? sides.long : sides.short) - 2 * PRINT_MARGIN_MM
+  const [width, length] = setup.orientation === 'portrait' ? [sides.short, sides.long] : [sides.long, sides.short]
+  const height = length - 2 * PRINT_MARGIN_MM
+  // CSS names A5 to A3 but not A1: a size keyword it doesn't know drops the rule, and Chrome falls back to Letter.
+  const size = setup.paper === 'A1' ? `${width}mm ${length}mm` : `${setup.paper} ${setup.orientation}`
   return (
     `@media print {\n` +
-    `  @page { size: ${setup.paper} ${setup.orientation}; margin: ${PRINT_MARGIN_MM}mm; }\n` +
+    `  @page { size: ${size}; margin: ${PRINT_MARGIN_MM}mm; }\n` +
     `  :root { --print-area-height: ${height}mm; }\n` +
     `}`
   )
