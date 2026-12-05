@@ -24,6 +24,24 @@ export interface EventDraft {
 }
 
 export type DraftField = keyof EventDraft
+
+/** The form's field labels: in the drawer, its error summary and its conflict message. */
+export const EVENT_FIELD_LABEL: Record<DraftField, string> = {
+  title: 'Title',
+  short_title: 'Short title',
+  start_date: 'Start date',
+  end_date: 'End date',
+  category: 'Category',
+  venue: 'Venue',
+  impact: 'Impact',
+  status: 'Status',
+  expected_attendance: 'Expected attendance',
+  source_url: 'Source URL',
+  notes: 'Notes',
+}
+
+/** Fields a conflict treats as one: a date range is taken whole, from one person (src/domain/rebase.ts). */
+export const EVENT_FIELD_GROUPS: readonly (readonly DraftField[])[] = [['start_date', 'end_date']]
 /** The first error message per field. */
 export type DraftErrors = Partial<Record<DraftField, string>>
 export type DraftResult = { ok: true; event: CalendarEvent } | { ok: false; errors: DraftErrors }

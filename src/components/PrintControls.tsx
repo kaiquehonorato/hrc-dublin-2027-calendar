@@ -13,7 +13,7 @@ interface PrintControlsProps {
 /** The Print button and the paper it prints on. Never printed itself. */
 export function PrintControls({ setup, canChoosePaper, onPaperChange, onPrint }: PrintControlsProps) {
   return (
-    <div className="ml-auto flex items-center gap-2 print:hidden">
+    <div className="flex items-center gap-2 print:hidden">
       {canChoosePaper ? (
         <select
           aria-label="Paper"

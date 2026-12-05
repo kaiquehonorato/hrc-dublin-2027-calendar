@@ -9,14 +9,16 @@
  * use a browser that is already installed, as for the e2e tests.
  */
 import { chromium } from '@playwright/test'
-import { mkdir, rename } from 'node:fs/promises'
+import { mkdir, rename, rm } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { preview } from 'vite'
 
 const PORT = 4175
-// npm runs scripts from the package root; INIT_CWD is where the command was typed, so a relative file means
-// what the person meant (Phase 8 fix).
-const source = resolve(process.env.INIT_CWD ?? process.cwd(), process.argv[2] ?? 'data/events-2027.json')
+// npm runs scripts from the package root. A file the person names is read from where they typed the command
+// (INIT_CWD); the default is in the package (Phase 8 fix).
+const source = process.argv[2]
+  ? resolve(process.env.INIT_CWD ?? process.cwd(), process.argv[2])
+  : resolve('data/events-2027.json')
 const output = resolve('poster/hrc-dublin-2027-A1.pdf')
 // Written next to the poster, then renamed: a run that fails never replaces the last good PDF (Phase 8 fix).
 const partial = `${output}.part`
@@ -50,6 +52,8 @@ try {
   await rename(partial, output)
   console.log(`Poster from ${source}\nWrote ${output}`)
 } finally {
+  // Gone after a good run (renamed); a failed run leaves nothing half-written next to the last good PDF.
+  await rm(partial, { force: true })
   await browser.close()
   await new Promise<void>((done, fail) => server.httpServer.close((error) => (error ? fail(error) : done())))
 }

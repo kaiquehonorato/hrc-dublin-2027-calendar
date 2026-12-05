@@ -98,6 +98,20 @@ describe('App on the shared calendar', () => {
     expect(backend.write).toHaveBeenLastCalledWith({ entity: 'event', row: { ...arena, impact: 'low', updated_by: 'Alex' } }, 3, 'Sam')
   })
 
+  it('names a field both people changed, and shows the typed value (Phase 8 review)', async () => {
+    const { backend, change, arena } = renderLive()
+    fireEvent.click(screen.getAllByRole('button', { name: /^Sample: Arena concert/ })[0]!)
+    const dialog = screen.getByRole('dialog', { name: 'Edit event' })
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Title' }), { target: { value: 'Sample: Arena gig' } })
+    backend.fetchRow.mockResolvedValueOnce({ target: { entity: 'event', row: { ...arena, title: 'Sample: Arena show', updated_by: 'Alex' } }, version: 2 })
+    act(() => change('event', arena.id))
+    await screen.findByText('Alex changed Sample: Arena show')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('You both changed Title: the form shows yours, and saving replaces theirs.')
+    expect(within(dialog).getByRole('textbox', { name: 'Title' })).toHaveValue('Sample: Arena gig')
+    expect(backend.write).not.toHaveBeenCalled()
+  })
+
   it('closes a drawer whose row someone else deleted while it was open, and says so (Phase 8)', async () => {
     const { backend, change, arena } = renderLive()
     fireEvent.click(screen.getAllByRole('button', { name: /^Sample: Arena concert/ })[0]!)

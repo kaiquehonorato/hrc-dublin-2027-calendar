@@ -58,7 +58,10 @@ describe('TrainingDrawer', () => {
     const props = renderDrawer()
     fireEvent.change(screen.getByRole('textbox', { name: 'Title' }), { target: { value: 'Sample: Management refresher' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    expect(props.onSave).toHaveBeenCalledWith({ ...BRIEFING, title: 'Sample: Management refresher' })
+    expect(props.onSave).toHaveBeenCalledWith(
+      { ...BRIEFING, title: 'Sample: Management refresher' },
+      { ...draftFromTraining(BRIEFING), title: 'Sample: Management refresher' },
+    )
   })
 
   it('names the blank fields and does not save', () => {

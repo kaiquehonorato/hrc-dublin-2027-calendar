@@ -24,6 +24,25 @@ export interface TrainingDraft {
 }
 
 export type TrainingDraftField = keyof TrainingDraft
+
+/** The form's field labels, in the order the error summary lists them. Also in the conflict message. */
+export const TRAINING_FIELD_LABEL: Record<TrainingDraftField, string> = {
+  title: 'Title',
+  department: 'Department',
+  trainer: 'Trainer',
+  date: 'Date',
+  start_time: 'Start',
+  end_time: 'End',
+  location: 'Location',
+  capacity: 'Capacity',
+  attendees: 'Attendees',
+  mandatory: 'Mandatory',
+  status: 'Status',
+  notes: 'Notes',
+}
+
+/** Fields a conflict treats as one: a time range is taken whole, from one person (src/domain/rebase.ts). */
+export const TRAINING_FIELD_GROUPS: readonly (readonly TrainingDraftField[])[] = [['start_time', 'end_time']]
 export type TrainingDraftErrors = Partial<Record<TrainingDraftField, string>>
 export type TrainingDraftResult = { ok: true; training: Training } | { ok: false; errors: TrainingDraftErrors }
 

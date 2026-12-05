@@ -21,7 +21,7 @@ export function ThemeToggle() {
       type="button"
       aria-pressed={on}
       onClick={toggle}
-      className={`ml-auto border px-3 py-1 font-display text-sm uppercase tracking-widest focus-visible:outline-2 focus-visible:outline-gold print:hidden ${
+      className={`border px-3 py-1 font-display text-sm uppercase tracking-widest focus-visible:outline-2 focus-visible:outline-gold print:hidden ${
         on ? 'border-gold text-gold' : 'border-line text-bone/80 hover:text-gold'
       }`}
     >

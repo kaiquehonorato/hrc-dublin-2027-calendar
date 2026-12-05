@@ -6,6 +6,7 @@ import { DEPARTMENTS, TRAINING_STATUSES } from '../domain/schemas'
 import { clashOnDay, suggestQuietDays } from '../domain/training'
 import type { CalendarEvent, Training } from '../domain/types'
 import {
+  TRAINING_FIELD_LABEL,
   trainingFromDraft,
   type TrainingDraft,
   type TrainingDraftErrors,
@@ -15,21 +16,6 @@ import { Drawer } from './Drawer'
 import { FormField } from './FormField'
 import { BUTTON, DANGER_BUTTON, INPUT, PRIMARY_BUTTON } from './formStyles'
 
-/** Field labels, also used in the error summary. The summary lists them in this order. */
-const LABELS: Record<TrainingDraftField, string> = {
-  title: 'Title',
-  department: 'Department',
-  trainer: 'Trainer',
-  date: 'Date',
-  start_time: 'Start',
-  end_time: 'End',
-  location: 'Location',
-  capacity: 'Capacity',
-  attendees: 'Attendees',
-  mandatory: 'Mandatory',
-  status: 'Status',
-  notes: 'Notes',
-}
 
 interface TrainingDrawerProps {
   /** 'Edit training' or 'New training'. */
@@ -41,7 +27,8 @@ interface TrainingDrawerProps {
   events: CalendarEvent[]
   /** Live trainings, for the quiet-day suggestions. */
   trainings: Training[]
-  onSave: (training: Training) => void
+  /** The checked session, and the form as typed (for a conflict, src/domain/rebase.ts). */
+  onSave: (training: Training, typed: TrainingDraft) => void
   /** Only for an existing session. */
   onDelete?: () => void
   onClose: () => void
@@ -86,11 +73,11 @@ export function TrainingDrawer({
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const result = trainingFromDraft(draft, base)
-    if (result.ok) onSave(result.training)
+    if (result.ok) onSave(result.training, draft)
     else setErrors(result.errors)
   }
 
-  const errorFields = (Object.keys(LABELS) as TrainingDraftField[]).filter((field) => errors[field])
+  const errorFields = (Object.keys(TRAINING_FIELD_LABEL) as TrainingDraftField[]).filter((field) => errors[field])
 
   const active = draft.status === 'planned' || draft.status === 'confirmed'
   const clash = isIsoDate(draft.date) && active ? clashOnDay(events, draft.date) : undefined
@@ -119,13 +106,13 @@ export function TrainingDrawer({
         )}
         {errorFields.length > 0 && (
           <p role="alert" className="border border-alert p-2 text-sm text-alert">
-            {`Check ${errorFields.map((field) => LABELS[field]).join(', ')}.`}
+            {`Check ${errorFields.map((field) => TRAINING_FIELD_LABEL[field]).join(', ')}.`}
           </p>
         )}
-        <FormField id="training-title" label={LABELS.title} error={errors.title}>
+        <FormField id="training-title" label={TRAINING_FIELD_LABEL.title} error={errors.title}>
           <input {...control('title')} value={draft.title} onChange={(e) => set('title', e.target.value)} className={INPUT} />
         </FormField>
-        <FormField id="training-department" label={LABELS.department} error={errors.department}>
+        <FormField id="training-department" label={TRAINING_FIELD_LABEL.department} error={errors.department}>
           <select
             {...control('department')}
             value={draft.department}
@@ -139,11 +126,11 @@ export function TrainingDrawer({
             ))}
           </select>
         </FormField>
-        <FormField id="training-trainer" label={LABELS.trainer} error={errors.trainer}>
+        <FormField id="training-trainer" label={TRAINING_FIELD_LABEL.trainer} error={errors.trainer}>
           <input {...control('trainer')} value={draft.trainer} onChange={(e) => set('trainer', e.target.value)} className={INPUT} />
         </FormField>
         <div className="grid grid-cols-3 gap-3">
-          <FormField id="training-date" label={LABELS.date} error={errors.date}>
+          <FormField id="training-date" label={TRAINING_FIELD_LABEL.date} error={errors.date}>
             <input
               {...control('date')}
               type="date"
@@ -154,7 +141,7 @@ export function TrainingDrawer({
               className={INPUT}
             />
           </FormField>
-          <FormField id="training-start_time" label={LABELS.start_time} error={errors.start_time}>
+          <FormField id="training-start_time" label={TRAINING_FIELD_LABEL.start_time} error={errors.start_time}>
             <input
               {...control('start_time')}
               type="time"
@@ -163,7 +150,7 @@ export function TrainingDrawer({
               className={INPUT}
             />
           </FormField>
-          <FormField id="training-end_time" label={LABELS.end_time} error={errors.end_time}>
+          <FormField id="training-end_time" label={TRAINING_FIELD_LABEL.end_time} error={errors.end_time}>
             <input
               {...control('end_time')}
               type="time"
@@ -196,10 +183,10 @@ export function TrainingDrawer({
           )}
         </div>
 
-        <FormField id="training-location" label={LABELS.location} error={errors.location}>
+        <FormField id="training-location" label={TRAINING_FIELD_LABEL.location} error={errors.location}>
           <input {...control('location')} value={draft.location} onChange={(e) => set('location', e.target.value)} className={INPUT} />
         </FormField>
-        <FormField id="training-capacity" label={LABELS.capacity} error={errors.capacity}>
+        <FormField id="training-capacity" label={TRAINING_FIELD_LABEL.capacity} error={errors.capacity}>
           <input
             {...control('capacity')}
             inputMode="numeric"
@@ -210,7 +197,7 @@ export function TrainingDrawer({
         </FormField>
         <FormField
           id="training-attendees"
-          label={LABELS.attendees}
+          label={TRAINING_FIELD_LABEL.attendees}
           hint="One name per line."
           error={errors.attendees}
         >
@@ -231,7 +218,7 @@ export function TrainingDrawer({
           />
           Mandatory
         </label>
-        <FormField id="training-status" label={LABELS.status} error={errors.status}>
+        <FormField id="training-status" label={TRAINING_FIELD_LABEL.status} error={errors.status}>
           <select
             {...control('status')}
             value={draft.status}
@@ -245,7 +232,7 @@ export function TrainingDrawer({
             ))}
           </select>
         </FormField>
-        <FormField id="training-notes" label={LABELS.notes} error={errors.notes}>
+        <FormField id="training-notes" label={TRAINING_FIELD_LABEL.notes} error={errors.notes}>
           <textarea
             {...control('notes')}
             rows={3}

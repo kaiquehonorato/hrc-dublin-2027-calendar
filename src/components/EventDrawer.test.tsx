@@ -39,7 +39,7 @@ describe('EventDrawer', () => {
     const props = renderDrawer()
     fireEvent.change(screen.getByRole('textbox', { name: 'Title' }), { target: { value: 'Sample: Gig' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    expect(props.onSave).toHaveBeenCalledWith({ ...SHOW, title: 'Sample: Gig' })
+    expect(props.onSave).toHaveBeenCalledWith({ ...SHOW, title: 'Sample: Gig' }, { ...draftFromEvent(SHOW), title: 'Sample: Gig' })
   })
 
   it('keeps the length when the start date changes', () => {

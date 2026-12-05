@@ -24,7 +24,15 @@ import { mergeRows, type ImportPlan } from './domain/backup'
 import { conflictMessage, rebaseDraft, type DrawerConflict } from './domain/rebase'
 import { isInYear } from './domain/calendar'
 import { addEventChange, deleteEventChange, editEventChange, grabbedDay, moveEvent } from './domain/eventEdits'
-import { draftFromEvent, newEventDraft, sameEventFields, type EventDraft, type NewEventKind } from './domain/eventForm'
+import {
+  EVENT_FIELD_GROUPS,
+  EVENT_FIELD_LABEL,
+  draftFromEvent,
+  newEventDraft,
+  sameEventFields,
+  type EventDraft,
+  type NewEventKind,
+} from './domain/eventForm'
 import { isFiltering, filterEvents, type EventFilters } from './domain/filters'
 import { findGaps, quietWeekends } from './domain/gaps'
 import { editorReducer, hasEdits, initEditor, liveRows, sameContent, type Change, type EditorState } from './domain/history'
@@ -32,6 +40,8 @@ import { IMPACT_LABEL } from './domain/labels'
 import { trainingClash, trainingClashes } from './domain/training'
 import { addTrainingChange, deleteTrainingChange, editTrainingChange, moveTraining } from './domain/trainingEdits'
 import {
+  TRAINING_FIELD_GROUPS,
+  TRAINING_FIELD_LABEL,
   duplicateDraft,
   draftFromTraining,
   newTrainingDraft,
@@ -280,7 +290,7 @@ function App({ data, live }: AppProps) {
     const training = trainings.find((candidate) => candidate.id === id)
     if (training) setTrainingDrawer({ mode: 'new', id: newId(), draft: duplicateDraft(training) })
   }
-  const handleSaveTraining = (saved: Training) => {
+  const handleSaveTraining = (saved: Training, typed: TrainingDraft) => {
     if (trainingDrawer?.mode === 'edit') {
       const opened = trainingDrawer.training
       const stale = changedMeanwhile(opened, editor.trainings)
@@ -288,8 +298,9 @@ function App({ data, live }: AppProps) {
         setNotice(goneNotice(opened.title, 'save'))
       } else if (stale) {
         // Not saved, and nothing typed is lost: the drawer stays open on their version with these changes on top.
-        const draft = rebaseDraft(draftFromTraining(opened), draftFromTraining(saved), draftFromTraining(stale.now))
-        setTrainingDrawer({ mode: 'edit', training: stale.now, conflict: { message: conflictMessage(opened.title, 'save'), draft } })
+        const { draft, both } = rebaseDraft(draftFromTraining(opened), typed, draftFromTraining(stale.now), TRAINING_FIELD_GROUPS)
+        const message = conflictMessage(opened.title, 'save', both.map((field) => TRAINING_FIELD_LABEL[field]))
+        setTrainingDrawer({ mode: 'edit', training: stale.now, conflict: { message, draft } })
         return
       } else if (sameTrainingFields(opened, saved)) {
         // Save with nothing changed adds no undo step (and, from Phase 6, no audit row).
@@ -319,7 +330,7 @@ function App({ data, live }: AppProps) {
     }
     setTrainingDrawer(null)
   }
-  const handleSave = (saved: CalendarEvent) => {
+  const handleSave = (saved: CalendarEvent, typed: EventDraft) => {
     if (drawer?.mode === 'edit') {
       const opened = drawer.event
       const stale = changedMeanwhile(opened, editor.events)
@@ -327,8 +338,10 @@ function App({ data, live }: AppProps) {
         setNotice(goneNotice(opened.title, 'save'))
       } else if (stale) {
         // Not saved, and nothing typed is lost: the drawer stays open on their version with these changes on top.
-        const draft = rebaseDraft(draftFromEvent(opened), draftFromEvent(saved), draftFromEvent(stale.now))
-        setDrawer({ mode: 'edit', event: stale.now, conflict: { message: conflictMessage(opened.title, 'save'), draft } })
+        // `typed` is the form as typed, so it compares field for field with the draft the drawer opened with.
+        const { draft, both } = rebaseDraft(draftFromEvent(opened), typed, draftFromEvent(stale.now), EVENT_FIELD_GROUPS)
+        const message = conflictMessage(opened.title, 'save', both.map((field) => EVENT_FIELD_LABEL[field]))
+        setDrawer({ mode: 'edit', event: stale.now, conflict: { message, draft } })
         return
       } else if (sameEventFields(opened, saved)) {
         setNotice(`No changes to ${saved.title}`)

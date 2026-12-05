@@ -54,9 +54,12 @@ export function AppBar({ view, onViewChange, isSample, children, account }: AppB
       {isSample && (
         <span className="border border-gold px-2 py-0.5 text-xs uppercase tracking-widest text-gold">Sample data</span>
       )}
-      <ThemeToggle />
-      {children}
-      {account}
+      {/* One group at the right: a flex row would share its free space among several ml-auto items. */}
+      <div className="ml-auto flex flex-wrap items-center gap-4">
+        <ThemeToggle />
+        {children}
+        {account}
+      </div>
     </header>
   )
 }

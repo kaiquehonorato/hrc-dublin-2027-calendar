@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { YEAR_END, YEAR_START } from '../domain/calendar'
 import {
+  EVENT_FIELD_LABEL,
   eventFromDraft,
   setDraftStart,
   type DraftErrors,
@@ -15,27 +16,14 @@ import { Drawer } from './Drawer'
 import { FormField } from './FormField'
 import { BUTTON, DANGER_BUTTON, INPUT, PRIMARY_BUTTON } from './formStyles'
 
-/** Field labels, also used in the error summary. */
-const LABELS: Record<DraftField, string> = {
-  title: 'Title',
-  short_title: 'Short title',
-  start_date: 'Start date',
-  end_date: 'End date',
-  category: 'Category',
-  venue: 'Venue',
-  impact: 'Impact',
-  status: 'Status',
-  expected_attendance: 'Expected attendance',
-  source_url: 'Source URL',
-  notes: 'Notes',
-}
 
 interface EventDrawerProps {
   heading: string
   initial: EventDraft
   /** The id and, for an existing event, its fields the form doesn't show. */
   base: { id: string } & Partial<CalendarEvent>
-  onSave: (event: CalendarEvent) => void
+  /** The checked event, and the form as typed (for a conflict, src/domain/rebase.ts). */
+  onSave: (event: CalendarEvent, typed: EventDraft) => void
   /** Only for an existing event. */
   onDelete?: () => void
   onClose: () => void
@@ -74,7 +62,7 @@ export function EventDrawer({ heading, initial, base, onSave, onDelete, onClose,
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const result = eventFromDraft(draft, base)
-    if (result.ok) onSave(result.event)
+    if (result.ok) onSave(result.event, draft)
     else setErrors(result.errors)
   }
 
@@ -90,15 +78,15 @@ export function EventDrawer({ heading, initial, base, onSave, onDelete, onClose,
         )}
         {errorFields.length > 0 && (
           <p role="alert" className="border border-alert p-2 text-sm text-alert">
-            {`Check ${errorFields.map((field) => LABELS[field]).join(', ')}.`}
+            {`Check ${errorFields.map((field) => EVENT_FIELD_LABEL[field]).join(', ')}.`}
           </p>
         )}
-        <FormField id="event-title" label={LABELS.title} error={errors.title}>
+        <FormField id="event-title" label={EVENT_FIELD_LABEL.title} error={errors.title}>
           <input {...control('title')} value={draft.title} onChange={(e) => set('title', e.target.value)} className={INPUT} />
         </FormField>
         <FormField
           id="event-short_title"
-          label={LABELS.short_title}
+          label={EVENT_FIELD_LABEL.short_title}
           hint={`Shown on short poster bars. Up to ${SHORT_TITLE_MAX} characters.`}
           error={errors.short_title}
         >
@@ -111,7 +99,7 @@ export function EventDrawer({ heading, initial, base, onSave, onDelete, onClose,
           />
         </FormField>
         <div className="grid grid-cols-2 gap-3">
-          <FormField id="event-start_date" label={LABELS.start_date} error={errors.start_date}>
+          <FormField id="event-start_date" label={EVENT_FIELD_LABEL.start_date} error={errors.start_date}>
             <input
               {...control('start_date')}
               type="date"
@@ -122,7 +110,7 @@ export function EventDrawer({ heading, initial, base, onSave, onDelete, onClose,
               className={INPUT}
             />
           </FormField>
-          <FormField id="event-end_date" label={LABELS.end_date} error={errors.end_date}>
+          <FormField id="event-end_date" label={EVENT_FIELD_LABEL.end_date} error={errors.end_date}>
             <input
               {...control('end_date')}
               type="date"
@@ -135,7 +123,7 @@ export function EventDrawer({ heading, initial, base, onSave, onDelete, onClose,
           </FormField>
         </div>
         <div className="grid grid-cols-3 gap-3">
-          <FormField id="event-category" label={LABELS.category} error={errors.category}>
+          <FormField id="event-category" label={EVENT_FIELD_LABEL.category} error={errors.category}>
             <select
               {...control('category')}
               value={draft.category}
@@ -149,7 +137,7 @@ export function EventDrawer({ heading, initial, base, onSave, onDelete, onClose,
               ))}
             </select>
           </FormField>
-          <FormField id="event-impact" label={LABELS.impact} error={errors.impact}>
+          <FormField id="event-impact" label={EVENT_FIELD_LABEL.impact} error={errors.impact}>
             <select
               {...control('impact')}
               value={draft.impact}
@@ -163,7 +151,7 @@ export function EventDrawer({ heading, initial, base, onSave, onDelete, onClose,
               ))}
             </select>
           </FormField>
-          <FormField id="event-status" label={LABELS.status} error={errors.status}>
+          <FormField id="event-status" label={EVENT_FIELD_LABEL.status} error={errors.status}>
             <select
               {...control('status')}
               value={draft.status}
@@ -178,10 +166,10 @@ export function EventDrawer({ heading, initial, base, onSave, onDelete, onClose,
             </select>
           </FormField>
         </div>
-        <FormField id="event-venue" label={LABELS.venue} error={errors.venue}>
+        <FormField id="event-venue" label={EVENT_FIELD_LABEL.venue} error={errors.venue}>
           <input {...control('venue')} value={draft.venue} onChange={(e) => set('venue', e.target.value)} className={INPUT} />
         </FormField>
-        <FormField id="event-expected_attendance" label={LABELS.expected_attendance} error={errors.expected_attendance}>
+        <FormField id="event-expected_attendance" label={EVENT_FIELD_LABEL.expected_attendance} error={errors.expected_attendance}>
           <input
             {...control('expected_attendance')}
             inputMode="numeric"
@@ -192,7 +180,7 @@ export function EventDrawer({ heading, initial, base, onSave, onDelete, onClose,
         </FormField>
         <FormField
           id="event-source_url"
-          label={LABELS.source_url}
+          label={EVENT_FIELD_LABEL.source_url}
           hint="Needed when the status is Confirmed, except for HRC promo and Private event."
           error={errors.source_url}
         >
@@ -204,7 +192,7 @@ export function EventDrawer({ heading, initial, base, onSave, onDelete, onClose,
             className={INPUT}
           />
         </FormField>
-        <FormField id="event-notes" label={LABELS.notes} error={errors.notes}>
+        <FormField id="event-notes" label={EVENT_FIELD_LABEL.notes} error={errors.notes}>
           <textarea
             {...control('notes')}
             rows={3}
