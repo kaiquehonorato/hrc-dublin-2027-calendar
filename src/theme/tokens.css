@@ -8,7 +8,8 @@
   --color-page: #0a0a0a;
   --color-ink: #0a0a0a;
   --color-panel: #141414;
-  --color-line: #2a2a2a;
+  /* Cell lines: #2a2a2a until Phase 8, when a Saturday and Sunday read as one block (user: "see and identify the elements"). */
+  --color-line: #444444;
 
   --color-gold: #e3bf7f;
   --color-gold-soft: #f1ddb4;
@@ -25,8 +26,8 @@
 
   --color-training: #8fb3c9;
   --color-gap: #5a5a5a;
-  /* Stronger than the first #1c1c1c, which vanished on paper (Phase 7 print proof). */
-  --color-weekend: #262626;
+  /* Weekend columns: #1c1c1c vanished on paper (Phase 7 print proof), #262626 sat too close to the lines (Phase 8). */
+  --color-weekend: #2a2a2a;
   /* Form errors (Phase 5) and training clashes (Phase 5T). 6.1:1 on panel, 6.5:1 under ink text. */
   --color-alert: #ef6c4a;
   /* Behind the QR code's ink modules, on screen and on every paper: phones read dark on light. */
@@ -92,7 +93,8 @@
   @variant light {
     --color-page: #ffffff;
     --color-panel: #ffffff;
-    --color-line: #d4d4d4;
+    /* #d4d4d4 until Phase 8: stronger, so the Saturday-Sunday line shows on weekend grey and on paper. */
+    --color-line: #c4c4c4;
     /* Stronger than the first #f0f0f0 (Phase 7 print proof). */
     --color-weekend: #e8e8e8;
     --color-bone: #1a1a1a;
