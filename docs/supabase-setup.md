@@ -71,4 +71,4 @@ The researched files stay in the repository as the research record. The page no 
   3. Put it back on the team list (step 5).
   4. Give the team the new password. No settings change, so the page needs no rebuild.
 - **Free projects** can be paused by Supabase after a week or so with no use. Restore the project from the dashboard; the data is kept.
-- **Publishing** (Phase 9, only when you say "publish"): the page is built on your computer from `.env.local`, so Netlify needs no Supabase settings.
+- **Publishing:** Phase 9 puts the site online before Supabase is set up. Phase 10 (only when you say "publish") rebuilds it on your computer from `.env.local` and deploys it again, so Netlify itself needs no Supabase settings.
